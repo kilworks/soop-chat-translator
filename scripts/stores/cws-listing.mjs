@@ -606,7 +606,8 @@ async function create(zip) {
   if (!zip || !fs.existsSync(zip)) throw new Error(`zip not found: ${zip}`);
   const cdp = await Cdp.open('/devconsole/');
   const home = `https://chrome.google.com/webstore/devconsole/${publisher()}`;
-  if (!(await cdp.eval('location.href')).startsWith(home)) {
+  // An item's page starts with the same address and has no "add" button.
+  if ((await cdp.eval('location.href')).split(/[?#]/)[0] !== home) {
     await cdp.send('Page.navigate', { url: home });
     await sleep(6000);
   }

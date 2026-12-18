@@ -7,7 +7,7 @@ description: Ship SOOP Chat Translator to the Chrome Web Store and addons.mozill
 
 | What | Value |
 |---|---|
-| Chrome Web Store item | none yet: `create` from a throwaway 0.0.1 zip, then commit the id in `constants.ts` before the tag |
+| Chrome Web Store item | `gadeogiimembkjpkgdbnnokgcabfcohc`, created on 2026-12-18 from a throwaway 0.0.1 draft (`create`) |
 | AMO slug | `soop-chat-translator`, to confirm when the add-on is created |
 | Repository | `kilworks/soop-chat-translator` (private until publication; never a viewer's name in any commit, so the same history can go public) |
 | Release workflow | `.github/workflows/release.yml`, on a `v*` tag |
@@ -23,7 +23,7 @@ One publisher account owns the Kick, Twitch, Douyin, Bilibili and SOOP items, so
 ```bash
 K=$HOME/.config/kick-chat-translator
 export CWS_SA_KEY=$K/cws-service-account.json AMO_API_KEY=$K/amo-api.json CWS_PROFILE=$K/cws-browser \
-  AMO_SLUG=soop-chat-translator CWS_ITEM_ID=<the SOOP item, once it exists>
+  AMO_SLUG=soop-chat-translator CWS_ITEM_ID=gadeogiimembkjpkgdbnnokgcabfcohc
 export CWS_PUBLISHER_ID="$(node -p "require(process.env.HOME + '/.config/kick-chat-translator/cws.json').publisherId")"
 ```
 

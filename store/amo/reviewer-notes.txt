@@ -36,7 +36,8 @@ script file, read from the manifest, on play.sooplive.com tabs already open, so 
 does not leave them with a disconnected script.
 Second, on the compose.write message: scripting.executeScript with world MAIN and
 func set to writeToSOOPComposer (src/background/soopWrite.ts), a packaged function,
-with the translated text as its only argument, in the frame that sent the message.
+with two strings as arguments (the translated text, and the box's text when asked, so
+words typed since are never overwritten), in the frame that sent the message.
 It writes into SOOP's message box, whose state the isolated world cannot reach.
 Nothing is evaluated from a string. The message box exists only for a signed-in
 SOOP user.
