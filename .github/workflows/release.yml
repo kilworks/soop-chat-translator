@@ -2,7 +2,8 @@ name: Release
 
 # A tag vX.Y.Z builds the release and publishes it on GitHub. The stores are
 # sent by hand from these zips (see scripts/stores): this
-# repository holds no store key. Run by hand, only the build job runs: a dry run.
+# repository holds no store key. Run by hand, only the build job runs:
+# its zips are the ones a first publication sends before the tag.
 on:
   push:
     tags:
