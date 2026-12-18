@@ -20,7 +20,7 @@ if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
   process.exit(2);
 }
 
-const ROW = '.webcast-chatroom___item';
+const ROW = 'div.chatting-list-item[user-type]';
 const LIST = '[data-kt-rows]';
 const TR = '.kt-translation, .kt-translation-inline, .kt-translation-replace';
 const rowHtml = (t) => messageRow(t);
@@ -40,12 +40,12 @@ async function run(mode) {
   });
   const out = {};
   try {
-    await routeSOOP(ctx, { page: () => soopPage(rowHtml('大家晚上好')) });
+    await routeSOOP(ctx, { page: () => soopPage(rowHtml('다들 좋은 저녁이에요')) });
     await ctx.route('**://translate.googleapis.com/**', (r) => {
       const q = r.request();
       const post = q.method() === 'POST';
       const lines = post ? new URLSearchParams(q.postData() ?? '').getAll('q') : [new URL(q.url()).searchParams.get('q') ?? ''];
-      const body = post ? lines.map((l) => ['ZZTRADUIT:' + l, 'zh-CN']) : [lines.map((l) => ['ZZTRADUIT:' + l, l, null, null, 10]), null, 'zh-CN'];
+      const body = post ? lines.map((l) => ['ZZTRADUIT:' + l, 'ko']) : [lines.map((l) => ['ZZTRADUIT:' + l, l, null, null, 10]), null, 'ko'];
       return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     });
     const sw = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker', { timeout: 20000 }));
@@ -65,9 +65,9 @@ async function run(mode) {
     await page.goto(roomUrl(), { waitUntil: 'domcontentloaded' });
     await page.bringToFront();
     await page.waitForTimeout(3000);
-    await add(page, '主播今天唱什么歌啊');
+    await add(page, '오늘 무슨 노래 불러요');
     await page.waitForTimeout(5000);
-    out.before = await shown(page, '主播今天唱什么歌啊');
+    out.before = await shown(page, '오늘 무슨 노래 불러요');
     const label = () => page.evaluate(() => document.querySelector('#kt-floating-bar .kt-float-label')?.textContent ?? null);
     out.labelBefore = await label();
     out.askBefore = (await ask('start.state'))?.waiting;
@@ -75,9 +75,9 @@ async function run(mode) {
     out.askAfter = (await ask('start.state'))?.waiting;
     await page.waitForTimeout(500);
     out.labelAfter = await label();
-    await add(page, '这首歌真的很好听');
+    await add(page, '이 노래 진짜 좋네요');
     await page.waitForTimeout(6000);
-    out.after = await shown(page, '这首歌真的很好听');
+    out.after = await shown(page, '이 노래 진짜 좋네요');
   } finally {
     await ctx.close().catch(() => undefined);
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });

@@ -38,7 +38,7 @@ export const uk: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Авто: вхідний чат читається вашою мовою, яку визначено за браузером.',
   'Write my messages in': 'Мова моїх повідомлень',
   "Auto (the channel's language)": 'Авто (мова каналу)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Авто пише китайською, мовою чатів SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Авто пише корейською, мовою чатів SOOP.',
   'Below': 'Знизу',
   'On a new line under the message.': 'З нового рядка під повідомленням.',
   'Inline': 'У рядку',

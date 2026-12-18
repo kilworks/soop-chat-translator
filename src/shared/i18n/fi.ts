@@ -38,7 +38,7 @@ export const fi: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Automaattinen lukee saapuvaa chattia omalla kielelläsi, joka haetaan selaimesta.',
   'Write my messages in': 'Omien viestien kieli',
   "Auto (the channel's language)": 'Automaattinen (kanavan kieli)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Automaattinen kirjoittaa kiinaksi, SOOP-chattien kielellä.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Automaattinen kirjoittaa koreaksi, SOOP-chattien kielellä.',
   'Below': 'Alla',
   'On a new line under the message.': 'Uudella rivillä viestin alla.',
   'Inline': 'Samalla rivillä',

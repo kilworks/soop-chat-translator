@@ -77,23 +77,23 @@ const port = srv.address().port;
  *            measured 649 to 681px.
  */
 const STATES = {
-  live: { url: 'https://play.sooplive.com/100000000001', asked: false, paused: false, fresh: false, needs: ['ask'] },
-  usual: { url: 'https://play.sooplive.com/100000000001', asked: true, paused: false, fresh: false, needs: [] },
-  paused: { url: 'https://play.sooplive.com/100000000001', asked: true, paused: true, fresh: false, needs: ['resume'] },
+  live: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: false, paused: false, fresh: false, needs: ['ask'] },
+  usual: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, needs: [] },
+  paused: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: true, fresh: false, needs: ['resume'] },
   firstrun: { url: 'https://example.com/', asked: false, paused: false, fresh: true, needs: ['openSOOP'], bans: ['ask'] },
   // A channel list keeps this channel out. Like the pause, its card takes the
   // place of the stats question and of the day's numbers (both together: 652
   // to 664px).
-  blocked: { url: 'https://play.sooplive.com/100000000001', asked: false, paused: false, fresh: false, blocked: true, needs: ['filters'], bans: ['ask'] },
-  blockedasked: { url: 'https://play.sooplive.com/100000000001', asked: true, paused: false, fresh: false, blocked: true, needs: ['filters'] },
+  blocked: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: false, paused: false, fresh: false, blocked: true, needs: ['filters'], bans: ['ask'] },
+  blockedasked: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, blocked: true, needs: ['filters'] },
   // The language allowlist left lines of this chat untranslated: one line with
   // a link to its Options card, on top of the usual cards (a working allowlist
   // gives nothing up), and beside the stats question when that is asked.
-  langblocked: { url: 'https://play.sooplive.com/100000000001', asked: true, paused: false, fresh: false, langBlocked: 4, needs: ['langs'] },
-  langblockedask: { url: 'https://play.sooplive.com/100000000001', asked: false, paused: false, fresh: false, langBlocked: 4, needs: ['ask', 'langs'] },
+  langblocked: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, langBlocked: 4, needs: ['langs'] },
+  langblockedask: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: false, paused: false, fresh: false, langBlocked: 4, needs: ['ask', 'langs'] },
   // An update is offered: its link takes the place of the day's numbers (the
   // engines stay), and the stats question waits (both on top: 612 to 642px).
-  update: { url: 'https://play.sooplive.com/100000000001', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
+  update: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
 };
 
 // Every key the schema defines, from the schema itself, as snapshot.mjs does:
@@ -121,8 +121,8 @@ function shim([locale, st, defaults]) {
     deeplApiKey: '', deeplPlan: 'free',
     usageStats: false, usageStatsAsked: st.asked,
     sourceLangAllowlist: st.langBlocked ? ['ko'] : [],
-    pausedChannels: st.paused ? ['100000000001'] : [],
-    whitelistChannels: st.blocked ? ['100000000002'] : [], blacklistChannels: [],
+    pausedChannels: st.paused ? ['ktstreamer1'] : [],
+    whitelistChannels: st.blocked ? ['ktstreamer2'] : [], blacklistChannels: [],
   };
   const stats = st.fresh
     ? { totalRequests: 0, totalCacheHits: 0, totalErrors: 0, byLang: {}, byProvider: {},
@@ -163,7 +163,7 @@ function shim([locale, st, defaults]) {
         return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined;
       },
       create: async (o) => {
-        if (/soop\.com/.test(o?.url ?? '')) seen.push('openSOOP');
+        if (/sooplive\.com/.test(o?.url ?? '')) seen.push('openSOOP');
         if (/#filters$/.test(o?.url ?? '')) seen.push('filters');
         if (/#filters-langs$/.test(o?.url ?? '')) seen.push('langs');
       },

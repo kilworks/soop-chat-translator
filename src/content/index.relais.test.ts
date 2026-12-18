@@ -84,7 +84,7 @@ describe('deux copies vivantes du script dans un onglet', () => {
     recues.length = 0;
 
     document
-      .querySelector('.webcast-chatroom___list')!
+      .querySelector('#chat_area')!
       .insertAdjacentHTML('beforeend', rangee('seguimos aqui despues de actualizar', 1));
     await attendre(100);
 
@@ -111,7 +111,7 @@ describe('deux copies vivantes du script dans un onglet', () => {
     recues.length = 0;
 
     document
-      .querySelector('.webcast-chatroom___list')!
+      .querySelector('#chat_area')!
       .insertAdjacentHTML('beforeend', rangee('seguimos aqui despues de actualizar', 1));
     await attendre(100);
 
@@ -149,7 +149,7 @@ describe('une copie remplacee', () => {
     expect(signals.length).toBeGreaterThan(0);
     // La premiere copie s'en apercoit a la ligne suivante.
     document
-      .querySelector('.webcast-chatroom___list')!
+      .querySelector('#chat_area')!
       .insertAdjacentHTML('beforeend', rangee('seguimos aqui despues de actualizar', 1));
     await attendre(100);
 

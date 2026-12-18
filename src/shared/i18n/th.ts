@@ -38,7 +38,7 @@ export const th: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'โหมดอัตโนมัติจะอ่านแชทที่เข้ามาเป็นภาษาของคุณเอง โดยตรวจจากเบราว์เซอร์',
   'Write my messages in': 'เขียนข้อความของฉันเป็น',
   'Auto (the channel\'s language)': 'อัตโนมัติ (ภาษาของช่อง)',
-  'Auto writes in Chinese, the language of SOOP chats.': 'อัตโนมัติจะเขียนเป็นภาษาจีน ซึ่งเป็นภาษาของแชทใน SOOP',
+  'Auto writes in Korean, the language of SOOP chats.': 'อัตโนมัติจะเขียนเป็นภาษาเกาหลี ซึ่งเป็นภาษาของแชทใน SOOP',
   'Below': 'ด้านล่าง',
   'On a new line under the message.': 'ขึ้นบรรทัดใหม่ใต้ข้อความ',
   'Inline': 'ในบรรทัด',

@@ -38,7 +38,7 @@ export const nl: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Automatisch: je leest de chat in je eigen taal, herkend via je browser.',
   'Write my messages in': 'Mijn berichten schrijven in',
   "Auto (the channel's language)": 'Automatisch (taal van het kanaal)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Automatisch schrijft in het Chinees, de taal van de chats op SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Automatisch schrijft in het Koreaans, de taal van de chats op SOOP.',
   'Below': 'Eronder',
   'On a new line under the message.': 'Op een nieuwe regel onder het bericht.',
   'Inline': 'Inline',

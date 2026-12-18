@@ -34,7 +34,7 @@ vi.mock('./pipeline', () => ({
 }));
 
 const rangee = (texte: string, i: number): string => messageRow(texte, `pseudo${i}`);
-const liste = (): Element => document.querySelector('.webcast-chatroom___list')!;
+const liste = (): Element => document.querySelector('#chat_area')!;
 const attendre = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 async function injecter(copie: string): Promise<void> {

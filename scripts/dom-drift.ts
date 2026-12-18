@@ -31,7 +31,6 @@ else {
   const list = sel.findChatContainer(win.document as unknown as Document);
   const rows = list ? sel.findAllRows(list) : [];
   const spoken = rows.filter((r) => sel.extractMessageText(r));
-  // A masked name reads as '': the author was found. Only undefined means it was not.
   const authors = spoken.filter((r) => sel.extractUsername(r) !== undefined).length;
   const targets = spoken.filter((r) => sel.pickInjectionTarget(r) !== r).length;
   if (!list) miss.push('no list');

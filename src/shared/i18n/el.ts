@@ -38,7 +38,7 @@ export const el: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Με την επιλογή «Αυτόματα», η εισερχόμενη συνομιλία εμφανίζεται στη δική σου γλώσσα, όπως την ανιχνεύει το πρόγραμμα περιήγησης.',
   'Write my messages in': 'Γράφω τα μηνύματά μου στα',
   "Auto (the channel's language)": 'Αυτόματα (η γλώσσα του καναλιού)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Το Αυτόματα γράφει στα κινεζικά, τη γλώσσα των συνομιλιών στο SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Το Αυτόματα γράφει στα κορεατικά, τη γλώσσα των συνομιλιών στο SOOP.',
   'Below': 'Από κάτω',
   'On a new line under the message.': 'Σε νέα γραμμή κάτω από το μήνυμα.',
   'Inline': 'Στην ίδια γραμμή',

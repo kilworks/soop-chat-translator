@@ -38,7 +38,7 @@ export const ko: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': '자동으로 설정하면 브라우저에서 감지한 언어로 받은 채팅을 번역합니다.',
   'Write my messages in': '내 메시지를 쓸 언어',
   "Auto (the channel's language)": '자동(채널 언어)',
-  "Auto writes in Chinese, the language of SOOP chats.": '자동으로 설정하면 SOOP 채팅의 언어인 중국어로 작성합니다.',
+  "Auto writes in Korean, the language of SOOP chats.": '자동으로 설정하면 SOOP 채팅의 언어인 한국어로 작성합니다.',
   'Below': '원문 아래',
   'On a new line under the message.': '메시지 아래 새 줄에 표시합니다.',
   'Inline': '원문 옆',

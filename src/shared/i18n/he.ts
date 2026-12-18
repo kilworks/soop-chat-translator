@@ -38,7 +38,7 @@ export const he: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': "במצב אוטומטי הצ'אט הנכנס מוצג בשפה שלך, כפי שהדפדפן מזהה אותה.",
   'Write my messages in': 'כתוב את ההודעות שלי ב',
   "Auto (the channel's language)": 'אוטומטי (שפת הערוץ)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'במצב אוטומטי הכתיבה היא בסינית, שפת הצ\'אט ב-SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.": 'במצב אוטומטי הכתיבה היא בקוריאנית, שפת הצ\'אט ב-SOOP.',
   'Below': 'מתחת',
   'On a new line under the message.': 'בשורה חדשה מתחת להודעה.',
   'Inline': 'באותה שורה',

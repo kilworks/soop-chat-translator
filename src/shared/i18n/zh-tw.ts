@@ -45,8 +45,8 @@ export const zh_tw: Record<string, string> = {
     '自動依瀏覽器偵測到的語言，把收到的聊天內容翻譯成你的語言。',
   'Write my messages in': '送出訊息使用的語言',
   "Auto (the channel's language)": '自動（直播間語言）',
-  "Auto writes in Chinese, the language of SOOP chats.":
-    '自動會以中文書寫，也就是SOOP聊天室的語言。',
+  "Auto writes in Korean, the language of SOOP chats.":
+    '自動會以韓文書寫，也就是SOOP聊天室的語言。',
   'Below': '下方',
   'On a new line under the message.': '顯示在訊息下方的新一行。',
   'Inline': '同行',

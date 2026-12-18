@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'مع الخيار التلقائي تُقرأ الدردشة الواردة بلغتك، وتؤخذ اللغة من المتصفح.',
   'Write my messages in': 'لغة كتابة رسائلي',
   'Auto (the channel\'s language)': 'تلقائي (لغة القناة)',
-  'Auto writes in Chinese, the language of SOOP chats.': 'يكتب الخيار التلقائي بالصينية، لغة الدردشة على SOOP.',
+  'Auto writes in Korean, the language of SOOP chats.': 'يكتب الخيار التلقائي بالكورية، لغة الدردشة على SOOP.',
   'Below': 'أسفل',
   'On a new line under the message.': 'في سطر جديد أسفل الرسالة.',
   'Inline': 'ضمن السطر',

@@ -1,47 +1,46 @@
 /**
- * SOOP chat rows for the offline gates. Copied from src/content/soopFixtures.ts (cut from the
- * recon of 2026-12-14) so the harnesses can use them without importing TS.
+ * SOOP chat rows for the offline gates. Copied from src/content/soopFixtures.ts (captures of
+ * 2026-12-18) so the harnesses can use them without importing TS.
  * src/content/soopFixtures.parity.test.ts fails when the row shapes drift apart.
  */
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-let nextIndex = 0;
+let nextId = 0;
 
-const BADGES =
-  '<span style="cursor: pointer; display: inline-block; height: 20px; vertical-align: middle;"><span class="eReAkD7x"><span class="uVbVarFF"><img alt="" src="data:," height="18"></span><span class="uVbVarFF"><img src="data:," height="18"></span></span></span>';
-
-/** A viewer's message: badges, the name with its full-width colon, then the body. */
-export function messageRow(text, user = '观众甲', extra = '') {
-  const body = text ? `<span class="webcast-chatroom___content-with-emoji-text">${esc(text)}</span>` : '';
-  return `<div data-index="${nextIndex++}"><div class="webcast-chatroom___item webcast-chatroom___item_new"><div class="Cl4EfhXg webcast-chatroom___item-wrapper"><div class="NkS2Invn">${BADGES}<span class="v8LY0gZF">${esc(user)}：</span><span class="cL385mHb">${body}${extra}</span></div></div></div></div>`;
+/** An emoticon inside a message: the image, then its code in a hidden span. */
+export function emoji(code = '/샤방/') {
+  return `<img class="emoticon" src="data:," data-default-img="data:," data-static-img="data:,"><span style="display:none;">${esc(code)}</span>`;
 }
 
-/** An emoji as SOOP draws it, beside the text runs. */
-export function emoji(alt = '[赞]') {
-  return `<div class="webcast-chatroom___content-with-emoji-emoji "><img draggable="false" src="data:," alt="${esc(alt)}"></div>`;
+const author = (user, grade = 'fan') =>
+  `<div class="username"><button user_id="kt${nextId}" user_nick="${esc(user)}" grade="${grade}" is_subscriber="false"><span class="grade-badge-fan" tip="팬클럽">F</span><span class="author random-color3" data-color="EB500D">${esc(user)}</span></button></div>`;
+
+/** SOOP's own translation, hidden and empty until the viewer asks for one. */
+const OWN_TRANSLATION =
+  '<div class="message-translation" style="display:none;"><p class="msg"></p><button type="button" class="btn-border">원문 복사</button></div>';
+
+/** A viewer's message: rank badge and name, then the words. `extra` is markup put after them. */
+export function messageRow(text, user = '시청자1', extra = '') {
+  return `<div class="chatting-list-item" user-type="fan"><div class="message-container">${author(user)}<div class="message-text" id="chat-kt${nextId++}"><p class="msg" id="message-original"><span class="text-original">${esc(text)}${extra}</span><span class="text-translated" style="display: none;"></span></p>${OWN_TRANSLATION}</div></div></div>`;
 }
 
-/** The like and arrival notices, shown one at a time under the list. */
-export function bottomRow(kind, user = '@*****') {
-  const said = kind === 'like' ? '为主播点赞了' : '来了';
-  return `<div class="webcast-chatroom___item webcast-chatroom___item_new webcast-chatroom___bottom_message fade fade-enter-done" data-id="7719193530019876402"><div class="NkS2Invn">${BADGES}<span class="v8LY0gZF">${esc(user)}：</span><span class="cL385mHb">${said}</span></div></div>`;
+/** A gift: SOOP's own words around a viewer's name. */
+export function giftRow(user = '시청자1') {
+  return `<div class="chatting-list-item" user-type=""><div class="donation-container"><div class="donation-bubble"><div class="info-box"><button type="button" class="name" user_id="kt" user_nick="${esc(user)}">${esc(user)}</button><span class="money">별풍선 100개</span></div></div></div></div>`;
 }
 
-/** A system line of the room (rules, announcements), wrapped like a viewer's row. */
+/** A notice of the site. */
 export function roomMessage(text) {
-  return `<div data-index="${nextIndex++}"><div class="webcast-chatroom___item webcast-chatroom___item_new"><div class="Cl4EfhXg webcast-chatroom___item-wrapper"><div class="webcast-chatroom__room-message">${esc(text)}</div></div></div></div>`;
+  return `<div class="chatting-list-item"><div class="bubble-container notice"><strong class="title"><i class="ic-notice"></i>공지</strong><p class="msg">${esc(text)}</p></div></div>`;
 }
 
-/**
- * The chat column. Without a composer it is what a signed-out viewer gets. `data-kt-rows` is the
- * harness's own mark on the element that holds the rows; the product ignores it.
- */
-export function soopChat(rows, { composer = false } = {}) {
-  const foot = composer
-    ? '<div class="webcast-chatroom___input-container"><textarea class="webcast-chatroom___textarea"></textarea><button class="webcast-chatroom___send-btn">发送</button></div>'
-    : '<div class="Iz6UoXRy">需先登录，才能开始聊天</div>';
-  return `<div class="webcast-chatroom U2qEGdDQ"><div class="pZzS8QUV"><div class="Y3jYZAlL HAgZv_dK"><div class="S3vewJ9R Ij9il8sm webcast-chatroom___list"><div class="gOr3NRD4"><div data-kt-rows>${rows}</div></div><div class="webcast-chatroom___bottom-message"></div></div></div></div>${foot}</div>`;
+/** The chat column around the rows. Without a composer it is what a signed-out viewer gets.
+ * `data-kt-rows` is the harness's own mark on the element that holds the rows; the product ignores it. */
+export function soopChat(rows, opts = {}) {
+  const header = opts.composer ? '' : '<div class="serviceUtil"><button type="button" class="btn-login">로그인</button></div>';
+  const said = opts.composer ? '' : '로그인이 필요합니다.';
+  return `${header}<div id="chatting_area"><div id="chatbox" class="chatbox"><div class="chatting-item-wrap"><div id="chat_area" class="chatting-viewer" data-kt-rows>${rows}</div><div class="chat_scroll_down" style="display: none;"><button id="chat-bottom-preview" type="button" class="chatting-list-item" user-type="" style="display: none;"></button></div></div><div id="actionbox" class="actionbox"><div id="chat_write" class="chat_write"><div class="input_chat"><div id="write_area" class="write_area" contenteditable="true">${said}</div><span class="empty_chat" id="empty_chat">채팅 입력(c)</span></div><button type="button" id="btn_emo" class="btn_emoticon">이모티콘 레이어 열기</button><button type="button" id="btn_send" class="btn_send"><span>보내기</span></button></div></div></div></div>`;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -49,23 +48,31 @@ export function soopChat(rows, { composer = false } = {}) {
 // the page is served from a route on a play.sooplive.com address.
 // ---------------------------------------------------------------------------------------
 
-/** Made-up room numbers. Never a real room. */
-export const ROOM_ONE = '100000000001';
-export const ROOM_TWO = '100000000002';
+/** Made-up streamers. The site's path also carries a broadcast number, the same here for both. */
+export const ROOM_ONE = 'ktstreamer1';
+export const ROOM_TWO = 'ktstreamer2';
 
-export const roomUrl = (room = ROOM_ONE) => `https://play.sooplive.com/${room}`;
+export const roomUrl = (room = ROOM_ONE) => `https://play.sooplive.com/${room}/100000001`;
+
+/** The rules of SOOP's own chat.css that shape a line. */
+export const ROW_CSS = `p{margin:0}button{font:inherit;color:inherit;background:none;border:0;padding:0}
+.chatting-list-item{display:inline-block;position:relative;width:100%;word-break:break-all}.message-container{margin:4px 0}
+.username{display:inline-block;margin-right:8px;vertical-align:middle}.author{color:#8ce7ff;font-size:13px;font-weight:600}
+.message-text,.msg{display:inline}.emoticon{width:28px;height:26px}`;
 
 /** A whole SOOP live page around a chat built from the fixtures above: dark, the chat on the right. */
 export function soopPage(rows = '', { composer = false, style = '', head = '', after = '' } = {}) {
-  return `<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>kt fixture</title>
-<style>*{box-sizing:border-box}html,body{margin:0;background:#161823;color:#fff;font:14px/22px system-ui}
-/* The chat docked to the right edge, its foot at the bottom, as on a live page. */
-.webcast-chatroom{position:fixed;top:0;right:0;bottom:0;width:340px;display:flex;flex-direction:column;word-break:break-all}
-.pZzS8QUV{flex:1;min-height:0}.Y3jYZAlL,.webcast-chatroom___list{height:100%}.webcast-chatroom___list{overflow:auto;position:relative}
-.webcast-chatroom___item{padding:2px 12px}.v8LY0gZF{color:#8ce7ff}
-.webcast-chatroom___content-with-emoji-emoji{display:inline-block}
-.Iz6UoXRy,.webcast-chatroom___input-container{padding:8px;min-height:48px}
-.webcast-chatroom___textarea{width:100%;min-height:40px;background:#252632;color:#fff;border:1px solid #444}${style}</style>${head}</head>
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>kt fixture</title>
+<style>*{box-sizing:border-box}html,body{margin:0;background:#0c0d0e;color:#e2e4e9;font:14px/22px system-ui}
+.serviceUtil{position:fixed;top:0;left:0}
+/* The chat docked to the right edge, its foot at the bottom. */
+#chatbox{position:fixed;top:0;right:0;bottom:0;width:340px;display:flex;flex-direction:column}
+.chatting-item-wrap{flex:1;min-height:0}#chat_area{height:100%;overflow:auto;padding:0 12px}
+${ROW_CSS}
+.chat_write{display:flex;align-items:center;position:relative;background:#1c1e22;height:50px;margin:6px 11px;padding:0 12px;border-radius:12px}
+.input_chat{flex:0 1 auto;position:relative;width:100%;height:100%}.empty_chat{display:none}
+.write_area{position:absolute;top:50%;left:0;width:100%;max-height:100%;padding:5px 0;overflow:hidden scroll;transform:translate(0,-50%);word-break:break-all;outline:none;scrollbar-width:none}
+.btn_emoticon,.btn_send{flex:0 0 auto;width:32px;height:32px;margin-left:8px;font-size:0;background:#464a53;border-radius:8px}${style}</style>${head}</head>
 <body>${soopChat(rows, { composer })}${after}</body></html>`;
 }
 
@@ -77,7 +84,7 @@ export function soopPage(rows = '', { composer = false, style = '', head = '', a
  */
 export async function routeSOOP(ctx, { page } = {}) {
   const sorties = [];
-  await ctx.route(/^https?:\/\/([\w-]+\.)*soop\.com\//, async (route) => {
+  await ctx.route(/^https?:\/\/([\w-]+\.)*sooplive\.com\//, async (route) => {
     const req = route.request();
     if (req.resourceType() === 'document') {
       await route.fulfill({ status: 200, contentType: 'text/html', body: page ? page() : soopPage() });

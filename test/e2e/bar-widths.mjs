@@ -27,14 +27,14 @@ const EXT = process.env.KT_EXT ?? path.resolve('dist');
 const LARGEURS = [1500, 1280, 1024, 900, 760, 600, 480, 420, 375, 340];
 
 const MSGS = [
-  ['观众甲', '大家晚上好今天过得怎么样'],
-  ['观众乙', '刚才那个操作真的太厉害了'],
-  ['观众丙', '有人知道比赛几点开始吗'],
+  ['시청자1', '다들 좋은 저녁 오늘 어땠어요'],
+  ['시청자2', '방금 플레이 진짜 대단했어요'],
+  ['시청자3', '경기 몇 시에 시작하는지 아는 사람'],
 ];
 // The chat as SOOP lays it out: the video on the left, a 340px chat panel on the right.
 const PAGE = () => soopPage(MSGS.map(([u, t]) => messageRow(t, u)).join(''), {
   style: `#video{position:fixed;inset:0 340px 0 0;background:#14181b}
-.webcast-chatroom{background:#101013}`,
+#chatbox{background:#101013}`,
   after: '<div id="video"></div>',
 });
 

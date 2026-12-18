@@ -38,7 +38,7 @@ export const lv: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Automātiskais režīms lasa ienākošo čatu tavā valodā, ko nosaka pēc pārlūka.',
   'Write my messages in': 'Manas ziņas rakstīt valodā',
   'Auto (the channel\'s language)': 'Automātiski (kanāla valoda)',
-  'Auto writes in Chinese, the language of SOOP chats.': 'Automātiski raksta ķīniski, SOOP čatu valodā.',
+  'Auto writes in Korean, the language of SOOP chats.': 'Automātiski raksta korejiski, SOOP čatu valodā.',
   'Below': 'Apakšā',
   'On a new line under the message.': 'Jaunā rindā zem ziņas.',
   'Inline': 'Rindā',

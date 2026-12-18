@@ -41,7 +41,7 @@ function loadFakeChat(): FakeChat {
   return api;
 }
 
-const ROWS = '.webcast-chatroom___item';
+const ROWS = 'div.chatting-list-item';
 
 beforeEach(() => {
   // One real-shaped row, because findChatContainer only accepts a container that
@@ -69,7 +69,7 @@ describe('the synthetic Cantonese chat', () => {
     expect(extractUsername(row)).toBeTruthy();
     // Not the row itself: the translation has to land inside the message container.
     expect(pickInjectionTarget(row)).not.toBe(row);
-    expect(pickInjectionTarget(row).parentElement?.className).toContain('webcast-chatroom___item-wrapper');
+    expect(pickInjectionTarget(row).className).toContain('message-text');
   });
 
   it('appends a new node per line', () => {

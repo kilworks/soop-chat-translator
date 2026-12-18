@@ -68,7 +68,7 @@ vi.mock('./stats', () => ({
 type Listener = (msg: RuntimeMessage, sender: chrome.runtime.MessageSender, reply: (r: RuntimeResponse) => void) => unknown;
 
 const EXT = 'chrome-extension://abcdefghijklmnop/';
-const SOOP_TAB: chrome.runtime.MessageSender = { tab: { id: 1 } as chrome.tabs.Tab, url: 'https://play.sooplive.com/100000000001' };
+const SOOP_TAB: chrome.runtime.MessageSender = { tab: { id: 1 } as chrome.tabs.Tab, url: 'https://play.sooplive.com/ktstreamer1/100000001' };
 const OPTIONS_PAGE: chrome.runtime.MessageSender = { url: `${EXT}src/options/index.html` };
 
 async function loadWorker(

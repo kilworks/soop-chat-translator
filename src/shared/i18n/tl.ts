@@ -38,7 +38,7 @@ export const tl: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Sa Auto, isasalin ang papasok na chat sa sarili mong wika, na natutukoy mula sa browser.',
   'Write my messages in': 'Isulat ang mga mensahe ko sa',
   "Auto (the channel's language)": 'Auto (wika ng channel)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Sa Auto, Chinese ang gagamitin, ang wika ng mga chat sa SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Sa Auto, Korean ang gagamitin, ang wika ng mga chat sa SOOP.',
   'Below': 'Sa ilalim',
   'On a new line under the message.': 'Sa bagong linya sa ilalim ng mensahe.',
   'Inline': 'Sa tabi',

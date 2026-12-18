@@ -44,11 +44,11 @@ if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
 
 const TRADUIT = 'ZZTRADUCTIONZZ';
 const LISTE = '[data-kt-rows]';
-const TEXTE_RANGEE = '.webcast-chatroom___content-with-emoji-text';
+const TEXTE_RANGEE = '.text-original';
 
-const rangee = (texte, i) => messageRow(texte, `观众${i}`);
+const rangee = (texte, i) => messageRow(texte, `시청자${i}`);
 
-const FIXTURE = soopPage(rangee('大家晚上好啊', 0));
+const FIXTURE = soopPage(rangee('다들 좋은 저녁이에요', 0));
 
 // `KT_BROWSER` pointe sur un autre binaire Chromium, Brave par exemple. kilworks
 // tourne sur Brave et tout ce qui precede a ete mesure sur le Chromium de
@@ -75,7 +75,7 @@ await ctx.route('**://translate.googleapis.com/**', async (route) => {
   const SAUT = String.fromCharCode(10);
   const lignes = q.split(SAUT);
   const segments = lignes.map((l, k) => [`${TRADUIT}:${l}` + (k < lignes.length - 1 ? SAUT : ''), l, null, null, 10]);
-  await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([segments, null, 'zh-CN']) });
+  await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([segments, null, 'ko']) });
 });
 await routeSOOP(ctx, { page: () => FIXTURE });
 
@@ -90,7 +90,7 @@ await page.waitForSelector(SEL_TR, { timeout: 20000 }).catch(() => {});
 async function etat(texteAttendu) {
   return page.evaluate(
     ({ sel, texte, selTexte }) => {
-      const rangees = [...document.querySelectorAll('.webcast-chatroom___item')];
+      const rangees = [...document.querySelectorAll('div.chatting-list-item[user-type]')];
       const cible = rangees.find((r) => (r.querySelector(selTexte)?.textContent ?? '') === texte);
       return {
         traduite: !!cible?.querySelector(sel),
@@ -112,7 +112,7 @@ async function naviguer({ vers, texte, index, remplacerConteneur }) {
         // Le chat est retire et un neuf est construit, comme le fait la navigation du site.
         const tmp = document.createElement('div');
         tmp.innerHTML = chat;
-        document.querySelector('.webcast-chatroom').replaceWith(tmp.firstElementChild);
+        document.querySelector('#chatbox').replaceWith(tmp.querySelector('#chatbox'));
       } else {
         // Le composant est reutilise : le conteneur reste, son contenu change.
         document.querySelector(liste).innerHTML = html;
@@ -130,7 +130,7 @@ async function naviguer({ vers, texte, index, remplacerConteneur }) {
   return etat(texte);
 }
 
-const depart = await etat('大家晚上好啊');
+const depart = await etat('다들 좋은 저녁이에요');
 const patch = await page.evaluate(() => String(history.pushState).includes('[native code]'));
 
 // ── La pause AVANT toute navigation, et voici pourquoi l'ordre compte ───────
@@ -164,17 +164,17 @@ async function poser(texte, index) {
 }
 
 const barreApresClic = await cliquerPause();
-const enPause = await poser('今天播到几点', 1);
+const enPause = await poser('오늘 몇 시까지 방송해요', 1);
 
 // La chaine suivante ne doit PAS heriter de la pause.
-const C = await naviguer({ vers: '/1002', texte: '主播早上好', index: 2, remplacerConteneur: false });
+const C = await naviguer({ vers: '/1002', texte: '방송인님 좋은 아침', index: 2, remplacerConteneur: false });
 // Et le retour sur la chaine mise en pause doit la retrouver en pause.
-const D = await naviguer({ vers: '/1001', texte: '现在还是暂停吗', index: 3, remplacerConteneur: false });
+const D = await naviguer({ vers: '/1001', texte: '지금도 멈춰 있나요', index: 3, remplacerConteneur: false });
 // Reprise explicite, puis les deux formes de navigation sur une chaine active.
 await cliquerPause();
-const reprise = await poser('这首歌叫什么名字', 4);
-const A = await naviguer({ vers: '/1003', texte: '我先下了明天见', index: 5, remplacerConteneur: true });
-const B = await naviguer({ vers: '/1004', texte: '我又回来看直播了', index: 6, remplacerConteneur: false });
+const reprise = await poser('이 노래 제목이 뭐예요', 4);
+const A = await naviguer({ vers: '/1003', texte: '먼저 갈게요 내일 봐요', index: 5, remplacerConteneur: true });
+const B = await naviguer({ vers: '/1004', texte: '방송 보러 다시 왔어요', index: 6, remplacerConteneur: false });
 
 // E. Le cas ou deux listes coexistent : l'ancienne reste dans la page, masquee,
 // AVEC ses lignes, et la nouvelle arrive devant elle, vide, ses messages un peu
@@ -183,22 +183,22 @@ const B = await naviguer({ vers: '/1004', texte: '我又回来看直播了', ind
 // traduit jusqu'a un rechargement (0 sur 13 lignes mesure sur un vrai chat).
 await page.evaluate(({ chat }) => {
   history.pushState({}, '', '/1005');
-  const ancien = document.querySelector('.webcast-chatroom');
+  const ancien = document.querySelector('#chatbox');
   const tmp = document.createElement('div');
   tmp.innerHTML = chat;
-  const neuf = tmp.firstElementChild;
+  const neuf = tmp.querySelector('#chatbox');
   ancien.style.display = 'none';
   ancien.before(neuf);
 }, { chat: soopChat('') });
 await page.waitForTimeout(1500);
 await page.evaluate(({ html, liste }) => {
-  const vivant = [...document.querySelectorAll('.webcast-chatroom')].find((s) => s.style.display !== 'none');
+  const vivant = [...document.querySelectorAll('#chatbox')].find((s) => s.style.display !== 'none');
   vivant.querySelector(liste).insertAdjacentHTML('beforeend', html);
-}, { html: rangee('这个主播太有意思了', 7), liste: LISTE });
+}, { html: rangee('이 방송인 너무 재밌어요', 7), liste: LISTE });
 await page.waitForTimeout(9000);
 const E = await page.evaluate(({ sel, selTexte }) => {
-  const vivant = [...document.querySelectorAll('.webcast-chatroom')].find((s) => s.style.display !== 'none');
-  const cible = [...vivant.querySelectorAll('.webcast-chatroom___item')].find((r) => (r.querySelector(selTexte)?.textContent ?? '') === '这个主播太有意思了');
+  const vivant = [...document.querySelectorAll('#chatbox')].find((s) => s.style.display !== 'none');
+  const cible = [...vivant.querySelectorAll('div.chatting-list-item[user-type]')].find((r) => (r.querySelector(selTexte)?.textContent ?? '') === '이 방송인 너무 재밌어요');
   return { traduite: !!cible?.querySelector(sel), barre: !!vivant.querySelector('#kt-floating-bar'), url: location.pathname };
 }, { sel: SEL_TR, selTexte: TEXTE_RANGEE });
 

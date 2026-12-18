@@ -1,88 +1,71 @@
 /**
- * SOOP web live (`play.sooplive.com/<room id>`): every selector the content script reads.
+ * SOOP web live (`play.sooplive.com/<streamer id>/<broadcast number>`): every selector the
+ * content script reads.
  *
- * Seen signed out on real rooms on 2026-12-14.
- * SOOP ships hashed class names (`NkS2Invn`, `v8LY0gZF`...) that change with each build:
- * nothing here may name one. Only the `webcast-chatroom*` classes and the structure are read.
+ * Seen signed out on real lives on 2026-12-18, and checked against the script that draws the
+ * chat (`LiveView.js` of that day) for what those lives did not show: stickers, whispers,
+ * gifts. The chat is a plain list: rows are appended at the end, the oldest go past 200.
  */
 
 export const PLATFORM_NAME = 'SOOP';
 
-/** The chat list: a virtual list, rows absolutely placed inside it, each under a `[data-index]`. */
-export const LIST_SELECTORS = ['.webcast-chatroom___list'] as const;
+/** The chat list, the element that scrolls. Rows sit in it, or one level down in a "frozen" chat. */
+export const LIST_SELECTORS = ['#chat_area'] as const;
 
 /**
- * A viewer's message. The like and arrival notices carry the same item class plus
- * `___bottom_message` and are left out: they are SOOP's own words, not a viewer's.
+ * A viewer's message, `user-type` holding their rank (empty for none). Notices and whispers
+ * carry no such attribute; gifts and arrivals may, but have no message text, so nothing is read
+ * from them. The preview of the last message, drawn while the viewer scrolls up, is a `button`
+ * of the same class and stays out.
  */
-export const ROW_SELECTOR = '.webcast-chatroom___item:not(.webcast-chatroom___bottom_message)';
+export const ROW_SELECTOR = 'div.chatting-list-item[user-type]';
 
-/** SOOP live has no replay chat. */
+/** The chat of a replay (`vod.sooplive.com`) is another page, not covered. */
 export const REPLAY_ROW_SELECTOR = ':not(*)';
 
-/** The text runs of a message body; emoji are images beside them and stay out. */
-export const TEXT_SELECTOR = '.webcast-chatroom___content-with-emoji-text, [data-a-target="chat-message-text"]';
+/**
+ * The words as sent, beside SOOP's own translation (`.text-translated`), never read. The Twitch
+ * marker is for the tests shared with the sister extensions; SOOP never draws it.
+ */
+export const TEXT_SELECTOR = '.message-text .text-original, [data-a-target="chat-message-text"]';
 
 /**
- * Notices SOOP draws exactly like a viewer's message (recon2: a follow), so only the whole
- * text tells them apart. 来了 ("arrived") is left out: viewers type it themselves. A gift
- * (送出, never seen) must carry a count: viewers also start a sentence with that word.
+ * Inside the words but not said by the viewer: SOOP's "translate" button, and the hidden code
+ * (`/name/`) that follows each emoticon image.
  */
-export const NOTICE_TEXT = /^(?:关注了|为主播点赞了|送出了?(?:\s*\d+\s*个.{0,12}|.{1,12}?\s*[xX×]\s*\d+))$/;
+export const NOT_TEXT_SELECTOR = 'button, .emoticon + span';
 
-/** No deletion mark was seen in the recon of 2026-12-14. */
+/** SOOP's notices have their own containers (above): no text needs telling apart. */
+export const NOTICE_TEXT = /(?!)/;
+
+/** No deletion mark was seen, and the script that draws the chat has none. */
 export const DELETED_SELECTOR = ':not(*)';
 
-/** No attribute carries the author: the name is read from the structure (selectors.ts). */
-export const USERNAME_ATTRS = [] as const;
-export const USERNAME_SELECTORS = [] as const;
+/** The author's button. The name drawn on screen comes with badges and a subscriber card. */
+export const USERNAME_SELECTOR = '.username > [user_nick]';
+export const USERNAME_ATTR = 'user_nick';
 
-/** Both text and emoji runs: the block that holds them follows the name. */
-export const BODY_PART_SELECTOR = `${TEXT_SELECTOR}, .webcast-chatroom___content-with-emoji-emoji`;
+/** The body is laid out inline after the name: the translation goes at its end. */
+export const INJECTION_TARGETS = ['.message-text'] as const;
 
-/**
- * The block inside the wrapper, which lays the name and the body out as inline runs: a
- * translation put after that block could not share their line. Its own class is hashed.
- */
-export const INJECTION_TARGETS = ['.webcast-chatroom___item-wrapper > div', '.webcast-chatroom___item-wrapper'] as const;
+/** The chat column: header, the list above, the message box. */
+export const CHAT_PANEL_SELECTOR = '#chatbox';
 
-/** The chat column: header tabs, the list, and the message box or the sign-in notice. */
-export const CHAT_PANEL_SELECTOR = '.webcast-chatroom';
+/** The message box, an editable block. Drawn signed out too, holding a sign-in notice. */
+export const COMPOSE_SELECTORS = ['#write_area[contenteditable="true"]'];
 
-/** The editable block itself, `plaintext-only` included; never the emoji search, an `input`. */
-const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
+/** The sign-in button of the page header: nobody can write while it is there. */
+export const SIGNED_OUT_SELECTOR = '.serviceUtil .btn-login';
 
-/**
- * The message box of a signed-in viewer. Never seen: writing needs a SOOP account
- * Community userscripts disagree on its shape (a textarea, SOOP's own
- * `zone-container` editor, Slate) and on its place, so each shape is looked for in each
- * place, the narrowest first.
- */
-export const COMPOSE_SELECTORS = [
-  'textarea.webcast-chatroom___textarea',
-  `.webcast-chatroom___textarea${EDITABLE}`,
-  ...[
-    '.webcast-chatroom___textarea',
-    '.webcast-chatroom___input-container',
-    '#chatInput',
-    '.webcast-chatroom',
-    '[data-e2e="live-chatting"]',
-  ].flatMap((place) => [`${place} textarea`, `${place} ${EDITABLE}`]),
-];
-
-/** The row of the message box, where the language chip sits. Drawn for a signed-in viewer only. */
-export const ACTION_BAR_SELECTOR = '.webcast-chatroom___input-container';
-
-
-/** Site sections that sit where a room id would. */
-const NOT_A_ROOM = new Set(['search', 'category']);
+/** The row of the message box, where the language chip sits. */
+export const ACTION_BAR_SELECTOR = '#chat_write';
 
 /**
- * The room of a live page, `/100000000001`: a single path segment. Only numeric rooms were
- * seen (recon 2026-12-14), a room named by a word is not ruled out, so a word is read too.
+ * The streamer of a live page: `/<streamer id>/<broadcast number>`, or `/<streamer id>` alone
+ * (both seen). The broadcast number changes with every live, the streamer id does not.
  */
 export function channelFromPath(pathname: string): string | undefined {
-  const parts = pathname.split('/').filter(Boolean);
-  const room = parts.length === 1 ? parts[0] : undefined;
-  return room && /^\w+$/.test(room) && !NOT_A_ROOM.has(room) ? room : undefined;
+  const [streamer, broadcast, ...rest] = pathname.split('/').filter(Boolean);
+  if (!streamer || rest.length > 0 || !/^\w+$/.test(streamer)) return undefined;
+  return broadcast === undefined || /^\d+$/.test(broadcast) ? streamer : undefined;
 }

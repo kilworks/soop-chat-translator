@@ -45,8 +45,8 @@ export const sk: Record<string, string> = {
     'Automaticky zobrazuje prichádzajúci chat vo tvojom jazyku, ktorý sa zistí z prehliadača.',
   'Write my messages in': 'Moje správy prekladať do',
   "Auto (the channel's language)": 'Automaticky (jazyk kanála)',
-  "Auto writes in Chinese, the language of SOOP chats.":
-    'Automaticky znamená po čínsky, teda jazykom chatov na SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.":
+    'Automaticky znamená po kórejsky, teda jazykom chatov na SOOP.',
   'Below': 'Pod správou',
   'On a new line under the message.': 'Na novom riadku pod správou.',
   'Inline': 'V riadku',

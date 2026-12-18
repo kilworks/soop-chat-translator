@@ -80,8 +80,8 @@
   const COLOURS = ['#53fc18', '#ff9d00', '#00d4ff', '#ff5ec7', '#ffd400'];
 
   // The list the extension binds to (src/content/platform/soop.ts).
-  const SELECTORS = ['.webcast-chatroom___list'];
-  const ROW = '.webcast-chatroom___item:not(.webcast-chatroom___bottom_message)';
+  const SELECTORS = ['#chat_area'];
+  const ROW = 'div.chatting-list-item[user-type]';
 
   /** The same list the extension binds to: the first candidate holding a row. */
   function findContainer() {
@@ -103,9 +103,8 @@
   }
 
   /**
-   * A row shaped the way the extension reads one: a `[data-index]` wrapper holding
-   * `.webcast-chatroom___item > .webcast-chatroom___item-wrapper`, the name in the span just
-   * before the body, the text in `.webcast-chatroom___content-with-emoji-text`. Getting it wrong
+   * A row shaped the way the extension reads one: `.chatting-list-item[user-type]`, the name in
+   * the `user_nick` of its button, the words in `.message-text .text-original`. Getting it wrong
    * produces a row that looks right and is silently skipped, which is the failure mode this
    * comment exists to prevent.
    */
@@ -113,24 +112,26 @@
     const handle = HANDLES[sent % HANDLES.length];
     const colour = COLOURS[sent % COLOURS.length];
     sent += 1;
-    const wrapper = el('div');
-    wrapper.setAttribute('data-index', String(100000 + sent));
-    const item = el('div', 'webcast-chatroom___item');
-    const box = el('div', 'webcast-chatroom___item-wrapper');
-    const line = el('div');
-    const name = el('span', '', `${handle}：`);
-    name.style.color = colour;
-    const body = el('span');
-    body.append(el('span', 'webcast-chatroom___content-with-emoji-text', text));
-    line.append(name, body);
-    box.append(line);
+    const item = el('div', 'chatting-list-item');
+    item.setAttribute('user-type', '');
+    const box = el('div', 'message-container');
+    const name = el('div', 'username');
+    const button = el('button');
+    button.setAttribute('user_nick', handle);
+    const author = el('span', 'author', handle);
+    author.style.color = colour;
+    button.append(author);
+    name.append(button);
+    const body = el('div', 'message-text');
+    const words = el('p', 'msg');
+    words.append(el('span', 'text-original', text));
+    body.append(words);
+    box.append(name, body);
     item.append(box);
-    wrapper.append(item);
-    wrapper.setAttribute(MARK, '1');
-    item.style.padding = '4px 8px';
+    item.setAttribute(MARK, '1');
     // A left edge so a fake line is never mistaken for a real one on a busy chat.
     item.style.borderLeft = '3px solid #8b5cf6';
-    return wrapper;
+    return item;
   }
 
   function send(text) {
@@ -140,8 +141,8 @@
       return false;
     }
     const row = buildRow(text);
-    // Beside the rows SOOP placed, inside its virtual list.
-    (container.querySelector('[data-index]')?.parentElement ?? container).append(row);
+    // Beside the rows SOOP placed: in the list, or one level down in a frozen chat.
+    (container.querySelector(ROW)?.parentElement ?? container).append(row);
     row.scrollIntoView({ block: 'nearest' });
     return true;
   }

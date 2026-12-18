@@ -70,15 +70,15 @@ describe('a move to another SOOP room', () => {
     vi.stubGlobal('chrome', {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
-    history.replaceState(null, '', '/100000000001');
-    document.body.innerHTML = soopChat(messageRow('第一个房间的消息内容', '观众甲'));
+    history.replaceState(null, '', '/streamer01/100000001');
+    document.body.innerHTML = soopChat(messageRow('첫 번째 방송의 채팅 내용입니다', '시청자1'));
     vi.resetModules();
     await import('./index');
     await wait(50);
     history.pushState(null, '', '/222222222222');
-    document.body.innerHTML = soopChat(messageRow('第二个房间的第一条消息', '观众乙'));
+    document.body.innerHTML = soopChat(messageRow('두 번째 방송의 첫 채팅입니다', '시청자2'));
     await wait(1500);
-    expect(delivered).toContainEqual(['222222222222', '第二个房间的第一条消息']);
+    expect(delivered).toContainEqual(['222222222222', '두 번째 방송의 첫 채팅입니다']);
     vi.unstubAllGlobals();
     await wait(600);
   });
@@ -98,14 +98,14 @@ describe('a move to another SOOP room', () => {
       }
     }
     const watching = (match: (n: Node) => boolean) => [...live.values()].filter((nodes) => nodes.some(match)).length;
-    const onList = () => watching((n) => n instanceof Element && n.matches('.webcast-chatroom___list'));
+    const onList = () => watching((n) => n instanceof Element && n.matches('#chat_area'));
     const onBody = () => watching((n) => n === document.body);
     vi.stubGlobal('MutationObserver', Counting);
     vi.stubGlobal('chrome', {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
     history.replaceState(null, '', '/3000');
-    document.body.innerHTML = soopChat(messageRow('第一个房间的消息内容', '观众甲'));
+    document.body.innerHTML = soopChat(messageRow('첫 번째 방송의 채팅 내용입니다', '시청자1'));
     vi.resetModules();
     await import('./index');
     await wait(50);
@@ -113,7 +113,7 @@ describe('a move to another SOOP room', () => {
     expect(onList()).toBe(1);
     for (let i = 1; i <= 4; i++) {
       history.pushState(null, '', `/${3000 + i}`);
-      document.body.innerHTML = soopChat(messageRow(`第${i}个房间的第一条消息内容`, '观众乙'));
+      document.body.innerHTML = soopChat(messageRow(`${i}번째 방송의 첫 채팅 내용입니다`, '시청자2'));
       await wait(600);
     }
     expect([onList(), onBody()]).toEqual([1, bodyAtStart]);

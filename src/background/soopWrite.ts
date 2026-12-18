@@ -6,7 +6,7 @@
  * (content/composeUi). The content is selected and replaced by `insertText`, the
  * path a real keystroke takes, so an editor that keeps its own model sees it.
  * SOOP's box needs a SOOP account, so this never ran against the real one
- * (recon 2026-12-14, anonymous).
+ * (recon 2026-12-18, signed out).
  *
  * Returns false when there is no box, when it no longer holds `before` (the viewer typed
  * on), or when the browser refused the insert: the caller then falls back to a DOM write,

@@ -11,7 +11,7 @@ import {
   matchesMessageRow,
   pickInjectionTarget,
 } from './selectors';
-import { bottomRow, soopChat, emoji, mentionRow, messageRow, roomMessage } from './soopFixtures';
+import { arrivalRow, emoji, giftRow, messageRow, roomMessage, soopChat, stickerRow, whisperRow } from './soopFixtures';
 
 /** Mount markup and return the first row it holds. */
 function mount(html: string): Element {
@@ -24,103 +24,100 @@ afterEach(() => {
 });
 
 describe('rows', () => {
-  it('counts the viewer messages and leaves the like and arrival notices out', () => {
-    document.body.innerHTML = soopChat(messageRow('你好') + messageRow('九万'), { bottom: bottomRow('like') });
-    expect(findAllRows(document.body)).toHaveLength(2);
-    const like = document.querySelector('.webcast-chatroom___bottom_message')!;
-    expect(matchesMessageRow(like)).toBe(false);
+  it('counts the viewer messages, and leaves notices, whispers and the preview button out', () => {
+    document.body.innerHTML = soopChat(messageRow('안녕하세요') + roomMessage('공지입니다') + whisperRow('비밀이에요') + messageRow('반가워요'));
+    expect(findAllRows(document.body).map(extractMessageText)).toEqual(['안녕하세요', '반가워요']);
     expect(matchesMessageRow(findAllRows(document.body)[0]!)).toBe(true);
+    expect(matchesMessageRow(document.querySelector('#chat-bottom-preview')!)).toBe(false);
   });
 
-  // SOOP wraps the room announcement like a viewer's row (recon2): it is a row with no
-  // message text, which the observer skips.
-  it('reads no message text from a room announcement', () => {
-    document.body.innerHTML = soopChat(roomMessage('欢迎来到直播间！请遵守社区规范'));
-    const rows = findAllRows(document.body);
-    expect(rows).toHaveLength(1);
-    expect(extractMessageText(rows[0]!)).toBe('');
+  // Gifts and arrivals may carry a rank like a message does: nothing is read from them.
+  it.each([
+    ['a gift', giftRow()],
+    ['an arrival', arrivalRow()],
+    ['a sticker', stickerRow()],
+  ])('reads no message text from %s', (_name, html) => {
+    document.body.innerHTML = soopChat(html);
+    for (const row of findAllRows(document.body)) expect(extractMessageText(row)).toBe('');
   });
 
-  // The name and the body are inline runs of one block inside the wrapper (measured live on
-  // 2026-12-14). A translation put after that block starts a new line whatever its style.
-  it('injects in the block that holds the name and the body, so "same line" stays on the line', () => {
-    const row = mount(soopChat(messageRow('你好', '观众甲')));
-    const target = pickInjectionTarget(row);
-    expect(target.parentElement?.classList.contains('webcast-chatroom___item-wrapper')).toBe(true);
-    expect([...target.children].some((c) => c.textContent === '观众甲：')).toBe(true);
-    expect([...target.children].some((c) => c.textContent === '你好')).toBe(true);
-  });
-
-  it('falls back to the wrapper when the row holds no inner block', () => {
-    const row = mount(soopChat(messageRow('你好')));
-    const wrapper = row.querySelector('.webcast-chatroom___item-wrapper')!;
-    wrapper.innerHTML = '<span class="webcast-chatroom___content-with-emoji-text">你好</span>';
-    expect(pickInjectionTarget(row)).toBe(wrapper);
+  // The name and the body are inline runs (SOOP's own stylesheet): a translation put in the body
+  // can stay on the line.
+  it('injects in the body, after the words', () => {
+    const target = pickInjectionTarget(mount(soopChat(messageRow('안녕하세요'))));
+    expect(target.className).toBe('message-text');
   });
 });
 
 describe('extractMessageText', () => {
-  it('reads the body without the badges, the name or its colon', () => {
-    expect(extractMessageText(mount(soopChat(messageRow('九万', 'Y*****'))))).toBe('九万');
+  it('reads the body without the badge or the name', () => {
+    expect(extractMessageText(mount(soopChat(messageRow('구만원', '시청자1'))))).toBe('구만원');
   });
 
-  it('keeps emoji out of a mixed message', () => {
-    const row = mount(soopChat(messageRow('主播好', '观众甲', emoji('[赞]'))));
-    expect(extractMessageText(row)).toBe('主播好');
+  // The image is followed by its code in a hidden span: `/샤방/` is not something said.
+  it('keeps an emoticon and its hidden code out of a mixed message', () => {
+    const row = mount(soopChat(messageRow('방송 잘 보고 있어요 ', '시청자1', `${emoji()} 최고`)));
+    expect(extractMessageText(row)).toBe('방송 잘 보고 있어요 최고');
   });
 
-  it('reads nothing from a message made only of emoji', () => {
-    const row = mount(soopChat(messageRow('', '观众甲', emoji('[赞]') + emoji('[比心]'))));
-    expect(extractMessageText(row)).toBe('');
+  it('reads nothing from a message made only of emoticons', () => {
+    expect(extractMessageText(mount(soopChat(messageRow('', '시청자1', emoji() + emoji('/하트/')))))).toBe('');
+  });
+
+  // Drawn inside the words for a fan whose SOOP is set to another language.
+  it("leaves out the label of SOOP's own translate button", () => {
+    const row = mount(soopChat(messageRow('안녕하세요', '시청자1', '<button type="button" id="btn-translate" class="btn-basic">번역</button>')));
+    expect(extractMessageText(row)).toBe('안녕하세요');
+  });
+
+  it("does not read SOOP's own translation beside the words", () => {
+    const row = mount(soopChat(messageRow('안녕하세요')));
+    row.querySelector('.text-translated')!.textContent = 'Hello';
+    row.querySelector('.message-translation .msg')!.textContent = 'Hello';
+    expect(extractMessageText(row)).toBe('안녕하세요');
+  });
+
+  it('puts a space where the message breaks its line', () => {
+    expect(extractMessageText(mount(soopChat(messageRow('첫 줄', '시청자1', '<br>둘째 줄'))))).toBe('첫 줄 둘째 줄');
   });
 
   it('never reads our own translation back', () => {
-    const row = mount(soopChat(messageRow('你好')));
-    pickInjectionTarget(row).insertAdjacentHTML(
-      'beforeend',
-      '<div class="kt-translation"><span class="webcast-chatroom___content-with-emoji-text">hello</span></div>',
-    );
-    expect(extractMessageText(row)).toBe('你好');
+    const row = mount(soopChat(messageRow('안녕하세요')));
+    pickInjectionTarget(row).insertAdjacentHTML('beforeend', '<div class="kt-translation"><span class="text-original">hello</span></div>');
+    expect(extractMessageText(row)).toBe('안녕하세요');
   });
 });
 
 describe('extractUsername', () => {
-  it('reads a visible name without the full-width colon, in lower case', () => {
+  it('reads the name without the badge, in lower case', () => {
     expect(extractUsername(mount(soopChat(messageRow('x', 'Miss Wu'))))).toBe('miss wu');
   });
 
-  // SOOP masks names for anonymous viewers. A masked name says nothing about who wrote
-  // the line, so nothing may key on it (the pipeline's per-author dedup is off for '').
-  it('returns an empty name when SOOP masks it', () => {
-    expect(extractUsername(mount(soopChat(messageRow('x', 'Y*****'))))).toBe('');
+  it('reads the name of a sticker too', () => {
+    expect(extractUsername(mount(soopChat(stickerRow('시청자2'))))).toBe('시청자2');
   });
 
-  it('reads the name of an emoji-only message too', () => {
-    expect(extractUsername(mount(soopChat(messageRow('', '观众乙', emoji()))))).toBe('观众乙');
-  });
-});
-
-// Live capture 2026-12-14: a message naming another viewer lost its author.
-describe('a message that mentions another viewer', () => {
-  it('keeps its author, not the viewer it names', () => {
-    expect(extractUsername(mount(soopChat(mentionRow('笑死我了', '琦花', '月岁'))))).toBe('月岁');
-  });
-
-  it('reads the words, not the mention', () => {
-    expect(extractMessageText(mount(soopChat(mentionRow('笑死我了', '琦花'))))).toBe('笑死我了');
+  it('names nobody on a row without an author', () => {
+    expect(extractUsername(mount(soopChat(arrivalRow())))).toBeUndefined();
   });
 });
 
 describe('findChatContainer', () => {
-  it('finds the virtual list', () => {
+  it('finds the list that scrolls, whether the rows sit in it or one level down', () => {
     document.body.innerHTML = soopChat(messageRow('a'));
-    expect(findChatContainer(document)?.classList.contains('webcast-chatroom___list')).toBe(true);
+    expect(findChatContainer(document)?.id).toBe('chat_area');
+    const bander = document.createElement('div');
+    bander.className = 'chatting-bander';
+    const area = document.querySelector('#chat_area')!;
+    bander.append(...area.childNodes);
+    area.append(bander);
+    expect(findChatContainer(document)?.id).toBe('chat_area');
   });
 
   // Chat not rendered yet: returning null keeps the caller polling instead of
   // binding to an element that will never receive a message.
   it('returns null while the list holds no message', () => {
-    document.body.innerHTML = soopChat('', { bottom: bottomRow('enter') });
+    document.body.innerHTML = soopChat(roomMessage('공지입니다'));
     expect(findChatContainer(document)).toBeNull();
   });
 
@@ -129,9 +126,8 @@ describe('findChatContainer', () => {
     expect(findChatContainer(document)?.textContent).toContain('new');
   });
 
-  // The home page, a category or a search: no chat, nothing to bind to.
   it('finds neither list nor panel on a page without a live', () => {
-    document.body.innerHTML = '<div class="live-list"><a href="/100000000001">live</a></div>';
+    document.body.innerHTML = '<div class="live-list"><a href="/streamer01/299368221">live</a></div>';
     expect(findChatContainer(document)).toBeNull();
     expect(findChatPanel(document)).toBeNull();
   });
@@ -139,59 +135,41 @@ describe('findChatContainer', () => {
 
 describe('findChatPanel', () => {
   it('takes the chat column holding the messages', () => {
-    document.body.innerHTML = `<div style="display:none"><div class="webcast-chatroom" data-which="dead"></div></div>${soopChat(messageRow('hello'))}`;
-    expect(findChatPanel(document)?.querySelector('.webcast-chatroom___list')).not.toBeNull();
+    document.body.innerHTML = `<div style="display:none"><div id="chatbox" data-which="dead"></div></div>${soopChat(messageRow('hello'))}`;
+    expect(findChatPanel(document)?.querySelector('#chat_area')).not.toBeNull();
   });
 
   it('still finds the only panel when the chat has no messages yet', () => {
     document.body.innerHTML = soopChat('');
-    expect(findChatPanel(document)?.classList.contains('webcast-chatroom')).toBe(true);
+    expect(findChatPanel(document)?.id).toBe('chatbox');
   });
 });
 
 describe('findComposer', () => {
-  it('finds nothing for an anonymous viewer', () => {
+  // The box is there signed out, editable, holding "로그인이 필요합니다." (sign in first).
+  it('finds nothing for a signed-out viewer, although the box is drawn', () => {
     document.body.innerHTML = soopChat(messageRow('a'));
-    expect(findComposer()).toBeNull();
-  });
-
-  // The shapes community userscripts describe; which one a real account gets is not known.
-  it.each([
-    ['an editable box of the old class', '<div class="webcast-chatroom___textarea" id="box" contenteditable="true"></div>'],
-    ['the box inside a plain wrapper', '<div class="webcast-chatroom___textarea"><div id="box" contenteditable="true"></div></div>'],
-    [
-      "SOOP's own editor",
-      '<div class="webcast-chatroom"><div class="zone-container editor-kit-container" id="box" contenteditable="true"></div></div>',
-    ],
-    ['a plain-text box', '<div class="webcast-chatroom___input-container"><div id="box" contenteditable="plaintext-only"></div></div>'],
-    ['a box under #chatInput', '<div id="chatInput"><div id="box" contenteditable="true"></div></div>'],
-    ['a box in the chat section', '<div data-e2e="live-chatting"><div id="box" contenteditable="true"></div></div>'],
-  ])('finds %s', (_name, html) => {
-    document.body.innerHTML = html;
-    expect(findComposer()?.id).toBe('box');
-  });
-
-  it('takes neither the emoji search nor a locked block for the message box', () => {
-    document.body.innerHTML =
-      '<div class="webcast-chatroom"><input type="text"><div contenteditable="false">x</div></div>' +
-      '<textarea></textarea><div contenteditable="true"></div>';
+    expect(document.querySelector('#write_area')).not.toBeNull();
     expect(findComposer()).toBeNull();
   });
 
   it('finds the message box of a signed-in viewer', () => {
     document.body.innerHTML = soopChat(messageRow('a'), { composer: true });
-    expect(findComposer()?.tagName).toBe('TEXTAREA');
+    expect(findComposer()?.id).toBe('write_area');
+  });
+
+  it('takes no other editable block for the message box', () => {
+    document.body.innerHTML = '<div id="chatbox"><input type="text"></div><textarea></textarea><div contenteditable="true"></div>';
+    expect(findComposer()).toBeNull();
   });
 });
 
 describe('buildSyntheticId', () => {
-  // Anonymous viewers all look alike (masked names), so the same words twice are two
-  // messages: both must be translated, not the second dropped as already seen.
   it('tells apart two rows with the same author and text', () => {
-    document.body.innerHTML = soopChat(messageRow('666', 'A*****') + messageRow('666', 'A*****'));
+    document.body.innerHTML = soopChat(messageRow('ㅋㅋㅋ', '시청자1') + messageRow('ㅋㅋㅋ', '시청자1'));
     const [a, b] = findAllRows(document.body);
-    expect(buildSyntheticId(a!, '', '666')).not.toBe(buildSyntheticId(b!, '', '666'));
-    expect(buildSyntheticId(a!, '', '666')).toBe(buildSyntheticId(a!, '', '666'));
+    expect(buildSyntheticId(a!, '', 'ㅋㅋㅋ')).not.toBe(buildSyntheticId(b!, '', 'ㅋㅋㅋ'));
+    expect(buildSyntheticId(a!, '', 'ㅋㅋㅋ')).toBe(buildSyntheticId(a!, '', 'ㅋㅋㅋ'));
   });
 
   it('changes when the text of the same row changes', () => {

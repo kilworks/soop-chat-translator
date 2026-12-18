@@ -45,8 +45,8 @@ describe('popup, blocked room on a SOOP live', () => {
   });
 
   it.each([
-    ['https://play.sooplive.com/100000000001', '100000000001'],
-    ['https://play.sooplive.com/100000000001?enter_from_merge=web_live', '100000000001'],
+    ['https://play.sooplive.com/ktstreamer1/100000001', 'ktstreamer1'],
+    ['https://play.sooplive.com/ktstreamer1/100000001?from=home', 'ktstreamer1'],
   ])('shows the card on %s', async (url, key) => {
     settings = { ...defaultSettings(), enabled: true, usageStatsAsked: true, blacklistChannels: [key] };
     stubTab(url);
@@ -55,8 +55,8 @@ describe('popup, blocked room on a SOOP live', () => {
 
   // Control: the same routes with another channel on the list show no card.
   it.each([
-    'https://play.sooplive.com/100000000001',
-    'https://play.sooplive.com/100000000001?enter_from_merge=web_live',
+    'https://play.sooplive.com/ktstreamer1/100000001',
+    'https://play.sooplive.com/ktstreamer1/100000001?from=home',
   ])('shows no card on %s when another channel is listed', async (url) => {
     settings = { ...defaultSettings(), enabled: true, usageStatsAsked: true, blacklistChannels: ['kt_other'] };
     stubTab(url);

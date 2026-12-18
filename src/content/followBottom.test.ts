@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { followBottom } from './followBottom';
+import { followBottom, type Follower } from './followBottom';
 
 /** A list 500 px tall whose content height the test sets; a resize is what the browser would report. */
 let resized: () => void = () => {};
 let height = 1000;
+let watched: Set<Element>;
 let list: HTMLElement;
-let stop: () => void;
+let follower: Follower;
 
 const scrollTo = (top: number): void => {
   list.scrollTop = top;
@@ -23,13 +24,19 @@ beforeEach(() => {
       constructor(cb: () => void) {
         resized = cb;
       }
-      observe(): void {}
+      observe(el: Element): void {
+        watched.add(el);
+      }
+      unobserve(el: Element): void {
+        watched.delete(el);
+      }
       disconnect(): void {
         resized = () => {};
       }
     },
   );
   height = 1000;
+  watched = new Set();
   document.body.innerHTML = '<div><div></div></div>';
   list = document.body.firstElementChild as HTMLElement;
   let top = 0;
@@ -39,11 +46,11 @@ beforeEach(() => {
     scrollTop: { get: () => top, set: (v: number) => (top = Math.max(0, Math.min(v, height - 500))) },
   });
   list.scrollTop = 500;
-  stop = followBottom(list);
+  follower = followBottom(list);
 });
 
 afterEach(() => {
-  stop();
+  follower.stop();
   vi.unstubAllGlobals();
 });
 
@@ -128,8 +135,26 @@ describe('the chat list when translations make it taller', () => {
     expect(list.scrollTop).toBe(840);
   });
 
+  it('watches the rows the site adds to the list, and no longer those it removes', () => {
+    const row = document.createElement('div');
+    follower.rowsChanged([row], []);
+    expect(watched.has(row)).toBe(true);
+    follower.rowsChanged([], [row]);
+    expect(watched.has(row)).toBe(false);
+  });
+
+  it('keeps following when the site drops the oldest rows while translations arrive', () => {
+    height = 900;
+    list.scrollTop = 400;
+    follower.rowsChanged([], [list.firstElementChild!]);
+    height = 1000;
+    list.dispatchEvent(new Event('scroll'));
+    resized();
+    expect(list.scrollTop).toBe(500);
+  });
+
   it('lets go when stopped', () => {
-    stop();
+    follower.stop();
     grow(1340);
     expect(list.scrollTop).toBe(500);
   });

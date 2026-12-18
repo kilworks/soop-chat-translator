@@ -38,7 +38,7 @@ export const hu: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Automatikus módban a beérkező csevegést a saját nyelveden olvasod, amelyet a böngészőből észlel.',
   'Write my messages in': 'Üzeneteim nyelve',
   "Auto (the channel's language)": 'Automatikus (a csatorna nyelve)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Automatikus módban kínaiul ír, ez a SOOP-csevegések nyelve.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Automatikus módban koreaiul ír, ez a SOOP-csevegések nyelve.',
   'Below': 'Alatta',
   'On a new line under the message.': 'Új sorban az üzenet alatt.',
   'Inline': 'Sorban',

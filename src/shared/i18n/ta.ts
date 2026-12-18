@@ -38,7 +38,7 @@ export const ta: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'தானியங்கி என்றால் வரும் அரட்டை உங்கள் சொந்த மொழியில் படிக்கப்படும்; அந்த மொழி உலாவியிலிருந்து கண்டறியப்படும்.',
   'Write my messages in': 'என் செய்திகளை எழுதும் மொழி',
   'Auto (the channel\'s language)': 'தானியங்கி (சேனலின் மொழி)',
-  'Auto writes in Chinese, the language of SOOP chats.': 'தானியங்கி சீன மொழியில் எழுதும், அதுவே SOOP அரட்டைகளின் மொழி.',
+  'Auto writes in Korean, the language of SOOP chats.': 'தானியங்கி கொரிய மொழியில் எழுதும், அதுவே SOOP அரட்டைகளின் மொழி.',
   'Below': 'கீழே',
   'On a new line under the message.': 'செய்திக்குக் கீழே புதிய வரியில்.',
   'Inline': 'வரிக்குள்',

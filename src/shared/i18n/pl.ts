@@ -45,8 +45,8 @@ export const pl: Record<string, string> = {
     'Tryb automatyczny pokazuje czat w Twoim języku, wykrytym na podstawie przeglądarki.',
   'Write my messages in': 'Tłumacz moje wiadomości na',
   "Auto (the channel's language)": 'Automatycznie (język kanału)',
-  "Auto writes in Chinese, the language of SOOP chats.":
-    'Automatycznie oznacza chiński, czyli język czatów na SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.":
+    'Automatycznie oznacza koreański, czyli język czatów na SOOP.',
   'Below': 'Pod spodem',
   'On a new line under the message.': 'W nowym wierszu pod wiadomością.',
   'Inline': 'W linii',

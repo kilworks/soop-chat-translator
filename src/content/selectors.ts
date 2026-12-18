@@ -3,20 +3,23 @@
  * ones the Kick code used, so observer, pipeline and injector did not have to change; what
  * they find is SOOP's live chat, described in `platform/soop.ts`.
  *
- * SOOP draws the chat in a virtual list (`[data-index]` rows under a translated block), so a
- * row node can be unmounted and drawn again: the observer re-delivers a row it meets anew.
+ * SOOP appends rows to a plain list and drops the oldest past 200: a row node is never filled
+ * with another message.
  */
 import {
-  BODY_PART_SELECTOR,
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
+  NOT_TEXT_SELECTOR,
   NOTICE_TEXT,
   REPLAY_ROW_SELECTOR,
   ROW_SELECTOR,
+  SIGNED_OUT_SELECTOR,
   TEXT_SELECTOR,
+  USERNAME_ATTR,
+  USERNAME_SELECTOR,
 } from './platform';
 
 export const SELECTORS = {
@@ -26,8 +29,12 @@ export const SELECTORS = {
 
 export const COMPOSE_SELECTORS = COMPOSERS;
 
-/** Find the chat composer element, or null when not present (e.g. not on a channel page). */
+/**
+ * Find the chat composer element, or null when not present (e.g. not on a channel page). Signed
+ * out, SOOP draws the box all the same, with a sign-in notice inside: that is no composer.
+ */
 export function findComposer(root: ParentNode = document): HTMLElement | null {
+  if (document.querySelector(SIGNED_OUT_SELECTOR)) return null;
   const el = pickFirst(root, COMPOSE_SELECTORS);
   return el instanceof HTMLElement ? el : null;
 }
@@ -120,6 +127,18 @@ export function matchesMessageRow(el: Element): boolean {
   return el instanceof HTMLElement && el.matches(ROW_SELECTOR);
 }
 
+/** The text of a fragment, a line break read as a space, without what `NOT_TEXT_SELECTOR` names. */
+function readWords(el: Element): string {
+  if (!el.firstElementChild) return el.textContent ?? '';
+  let out = '';
+  for (const n of el.childNodes) {
+    if (!(n instanceof Element)) out += n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '') : '';
+    else if (n.tagName === 'BR') out += ' ';
+    else if (!n.matches(NOT_TEXT_SELECTOR)) out += readWords(n);
+  }
+  return out;
+}
+
 /**
  * The message body as text: fragments, mentions and links, without the username, badges,
  * timestamp, separator or emote images. Nothing inside our own artifacts is read. Empty for a
@@ -130,7 +149,7 @@ export function extractMessageText(row: Element): string {
   const matched = new Set<Element>(all);
   // Walks from each fragment up to the row, not to the document root: `closest` on a
   // miss, the usual case, climbed the site's whole DOM twice per fragment.
-  // A class token starting with kt- is ours; SOOP's hashed classes never start so. A fragment inside another one is read through its parent.
+  // A class token starting with kt- is ours; SOOP's classes never start so. A fragment inside another one is read through its parent.
   const parts = all.filter((el) => {
     for (let p: Element | null = el; p; p = p.parentElement) {
       if (p !== el && matched.has(p)) return false;
@@ -141,28 +160,17 @@ export function extractMessageText(row: Element): string {
     return true;
   });
   const text = parts
-    .map((e) => e.textContent ?? '')
+    .map(readWords)
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
   return NOTICE_TEXT.test(text) ? '' : text;
 }
 
-/**
- * The author of a row: the run ending in a colon just before the message body, colon taken
- * off. Climbs from the first body part, because a message that names a viewer nests its body
- * one level deeper with the `@name` first. SOOP masks names for anonymous viewers
- * (`Y*****`); a masked name is no name, so it reads as ''.
- */
+/** The author of a row, as its button states it. SOOP shows names whole, signed out included. */
 export function extractUsername(row: Element): string | undefined {
-  for (let el = row.querySelector(BODY_PART_SELECTOR); el && el !== row; el = el.parentElement) {
-    const raw = el.previousElementSibling?.textContent?.trim();
-    if (!raw || !/[：:]$/.test(raw)) continue;
-    const name = raw.replace(/[：:]$/, '').trim();
-    if (!name) return undefined;
-    return name.includes('*') ? '' : name.toLowerCase();
-  }
-  return undefined;
+  const name = row.querySelector(USERNAME_SELECTOR)?.getAttribute(USERNAME_ATTR)?.trim();
+  return name ? name.toLowerCase() : undefined;
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */
@@ -178,9 +186,8 @@ const rowSerial = new WeakMap<Element, number>();
 let nextSerial = 0;
 
 /**
- * An id for the row. SOOP rows carry no message id, so the node itself is the identity: a
- * serial per node, plus a hash of author and text so a node the virtual list fills with
- * another message is seen again.
+ * An id for the row: a serial per node, plus a hash of author and text. SOOP rows do carry
+ * their own id (`#chat-<uuid>`); the node serial needs no attribute.
  */
 export function buildSyntheticId(row: Element, username: string, text: string): string {
   const seed = `${username}::${text}`;

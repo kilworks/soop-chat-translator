@@ -3,25 +3,23 @@ import { channelFromPath, PLATFORM_NAME } from './soop';
 import { detectExtensions } from './detect';
 
 describe('channelFromPath', () => {
-  it('reads the room id of a live page', () => {
-    expect(channelFromPath('/100000000001')).toBe('100000000001');
-    expect(channelFromPath('/100000000001/')).toBe('100000000001');
+  it('reads the streamer of a live page, with or without the broadcast number', () => {
+    expect(channelFromPath('/streamer01/299368221')).toBe('streamer01');
+    expect(channelFromPath('/streamer01/299368221/')).toBe('streamer01');
+    expect(channelFromPath('/streamer01')).toBe('streamer01');
   });
 
-  // Only numeric rooms were seen (recon 2026-12-14); a named one is not ruled out, and the
-  // shared tests (sister.txt) key a channel by a word.
-  it('reads a room named by a word as well', () => {
-    expect(channelFromPath('/chaine')).toBe('chaine');
-    expect(channelFromPath('/some_room')).toBe('some_room');
+  // The broadcast number changes with every live: two lives of one streamer are one channel.
+  it('names the same channel for two lives of a streamer', () => {
+    expect(channelFromPath('/streamer01/1')).toBe(channelFromPath('/streamer01/2'));
   });
 
-  it('names no room on the home page, a category or a search', () => {
+  it('names no channel on the home page or under another path', () => {
     expect(channelFromPath('/')).toBeUndefined();
     expect(channelFromPath('')).toBeUndefined();
-    expect(channelFromPath('/search')).toBeUndefined();
-    expect(channelFromPath('/category/1_2_3_4')).toBeUndefined();
-    expect(channelFromPath('/search/abc')).toBeUndefined();
-    expect(channelFromPath('/100000000001/extra')).toBeUndefined();
+    expect(channelFromPath('/streamer01/embed')).toBeUndefined();
+    expect(channelFromPath('/streamer01/299368221/extra')).toBeUndefined();
+    expect(channelFromPath('/a.html')).toBeUndefined();
   });
 });
 

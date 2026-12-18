@@ -76,8 +76,8 @@ export const sv: Record<string, string> = {
     'Språk för mina meddelanden',
   'Auto (the channel\'s language)':
     'Auto (kanalens språk)',
-  'Auto writes in Chinese, the language of SOOP chats.':
-    'Auto skriver på kinesiska, språket i SOOP:s chattar.',
+  'Auto writes in Korean, the language of SOOP chats.':
+    'Auto skriver på koreanska, språket i SOOP:s chattar.',
   'Below':
     'Under',
   'On a new line under the message.':

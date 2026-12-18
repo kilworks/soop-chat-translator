@@ -31,12 +31,12 @@ if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
 
 const TRADUIT = 'ZZTRADUCTIONZZ';
 const LISTE = '[data-kt-rows]';
-const TEXTE_RANGEE = '.webcast-chatroom___content-with-emoji-text';
-const COMPOSEUR = '.webcast-chatroom___textarea';
+const TEXTE_RANGEE = '.text-original';
+const COMPOSEUR = '#write_area';
 
-const rangee = (texte, i) => messageRow(texte, `观众${i}`);
+const rangee = (texte, i) => messageRow(texte, `시청자${i}`);
 
-const FIXTURE = soopPage(rangee('主播今天唱什么歌', 0), { composer: true });
+const FIXTURE = soopPage(rangee('오늘 무슨 노래 불러요', 0), { composer: true });
 
 // `KT_EXT_AVANT` pointe sur un paquet deja publie, decompresse. La sonde le
 // charge, puis met le build courant a sa place avant de recharger : c'est une
@@ -70,7 +70,7 @@ await ctx.route('**://translate.googleapis.com/**', async (route) => {
   const SAUT = String.fromCharCode(10);
   const lignes = q.split(SAUT);
   const segments = lignes.map((l, k) => [`${TRADUIT}:${l}` + (k < lignes.length - 1 ? SAUT : ''), l, null, null, 10]);
-  await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([segments, null, 'zh-CN']) });
+  await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([segments, null, 'ko']) });
 });
 await routeSOOP(ctx, { page: () => FIXTURE });
 
@@ -84,7 +84,7 @@ await page.bringToFront();
 // de #14, 3 lancements sur 4). Le plancher de 4 s est celui d'origine.
 const montee = Date.now();
 await page
-  .waitForSelector('.webcast-chatroom___item :is(.kt-translation, .kt-translation-inline, .kt-translation-replace)', { timeout: 20000 })
+  .waitForSelector('div.chatting-list-item[user-type] :is(.kt-translation, .kt-translation-inline, .kt-translation-replace)', { timeout: 20000 })
   .catch(() => undefined);
 await page
   .waitForFunction(
@@ -103,7 +103,7 @@ const SEL_TR = '.kt-translation, .kt-translation-inline, .kt-translation-replace
 async function etat(texte) {
   return page.evaluate(
     ({ sel, texte, selTexte }) => {
-      const rangees = [...document.querySelectorAll('.webcast-chatroom___item')];
+      const rangees = [...document.querySelectorAll('div.chatting-list-item[user-type]')];
       const cible = rangees.find((r) => (r.querySelector(selTexte)?.textContent ?? '') === texte);
       return {
         traduite: !!cible?.querySelector(sel),
@@ -132,7 +132,7 @@ async function etat(texte) {
  */
 async function copies(texte) {
   return page.evaluate(({ texte, selTexte }) => {
-    const r = [...document.querySelectorAll('.webcast-chatroom___item')].find(
+    const r = [...document.querySelectorAll('div.chatting-list-item[user-type]')].find(
       (x) => (x.querySelector(selTexte)?.textContent ?? '') === texte,
     );
     return new Set((r?.__ktMarques ?? []).map((m) => m.split(':')[0])).size;
@@ -158,10 +158,10 @@ async function poser(texte, index) {
   return { ...(await etat(texte)), copies: await copies(texte) };
 }
 
-const avant = await etat('主播今天唱什么歌');
+const avant = await etat('오늘 무슨 노래 불러요');
 const diagMuette = await page.evaluate(() => ({
   vis: document.visibilityState,
-  marque: document.querySelector('.webcast-chatroom___item')?.getAttribute('data-kt-id') ?? null,
+  marque: document.querySelector('div.chatting-list-item[user-type]')?.getAttribute('data-kt-id') ?? null,
   instance: document.documentElement.getAttribute('data-kt-instance'),
   bar: !!document.querySelector('#kt-floating-bar'),
 }));
@@ -272,7 +272,7 @@ if (process.env.KT_DOUBLE || process.argv.includes('--firefox')) {
   console.log('seconde injection :', r);
   await page.waitForTimeout(3000);
 }
-const apres = await poser('更新以后还能继续翻译吗', 1);
+const apres = await poser('업데이트 후에도 번역이 되나요', 1);
 const saisieApres = await ecrire('see you all tomorrow');
 console.log('SAISIE', JSON.stringify({ avant: saisieAvant, apres: saisieApres }));
 

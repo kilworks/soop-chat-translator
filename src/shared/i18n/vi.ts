@@ -38,7 +38,7 @@ export const vi: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Ở chế độ tự động, chat đến được đọc bằng ngôn ngữ của bạn, nhận từ trình duyệt.',
   'Write my messages in': 'Tôi viết tin nhắn bằng',
   "Auto (the channel's language)": 'Tự động (ngôn ngữ của kênh)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Tự động viết bằng tiếng Trung, ngôn ngữ của chat trên SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Tự động viết bằng tiếng Hàn, ngôn ngữ của chat trên SOOP.',
   'Below': 'Bên dưới',
   'On a new line under the message.': 'Trên dòng mới, ngay dưới tin nhắn.',
   'Inline': 'Cùng dòng',

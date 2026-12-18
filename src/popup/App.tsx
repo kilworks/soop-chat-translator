@@ -264,7 +264,7 @@ export function App() {
         {firstRun && (
           <section class="kt-card flex items-center justify-between gap-2">
             <span class="text-xs text-kick-text">{t('Open a SOOP channel: its chat is translated as it arrives.')}</span>
-            <button class="kt-btn shrink-0" onClick={() => void chrome.tabs.create({ url: 'https://play.sooplive.com/' })}>
+            <button class="kt-btn shrink-0" onClick={() => void chrome.tabs.create({ url: 'https://www.sooplive.com/' })}>
               {t('Open SOOP')}
             </button>
           </section>

@@ -7,18 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-15
+## [1.0.0] - 2026-12-18
 
 ### Added
 
-- Live chat translation for SOOP web lives (`play.sooplive.com`), built from Twitch Chat Translator 1.4.0 (`758f2e7`), with which it
-  shares 326 files byte for byte.
-- A platform layer for SOOP's chat (`src/content/platform/soop.ts`), measured signed out on real rooms: no hashed class
-  name, SOOP's own notices (arrivals, likes, gifts, follows, room rules) left alone, masked viewer names read as no name,
-  room language always Chinese.
-- The compose preview in Chinese and the writer for SOOP's message box. Not tested on the real site, which asks for a SOOP
+- Live chat translation for SOOP lives (`play.sooplive.com`), built from Douyin Chat Translator 1.0.0, itself a sister of
+  Twitch Chat Translator.
+- A platform layer for SOOP's chat (`src/content/platform/soop.ts`), read signed out on real lives: notices, gifts, stickers
+  and arrivals left alone, emoticon codes kept out of the text, channel language taken as Korean.
+- The compose preview in Korean and the writer for SOOP's message box. Not tested on the real site, which asks for a SOOP
   account; the settings say so.
-- The interface in 43 languages with SOOP's name (SOOP in Chinese) and a cyan accent.
+- The interface in 43 languages and a cyan accent.
 - A live tool (`test/e2e/soop_live.py`) and a drift check (`scripts/dom-drift.ts`) for the day SOOP changes its page.
 
 ### Removed

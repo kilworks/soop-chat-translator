@@ -38,7 +38,7 @@ export const sl: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Samodejno: dohodni klepet berete v svojem jeziku, ki ga zazna iz brskalnika.',
   'Write my messages in': 'Svoja sporočila pišem v',
   "Auto (the channel's language)": 'Samodejno (jezik kanala)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Samodejno piše v kitajščini, jeziku klepetov na SOOP-u.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Samodejno piše v korejščini, jeziku klepetov na SOOP-u.',
   'Below': 'Pod sporočilom',
   'On a new line under the message.': 'V novi vrstici pod sporočilom.',
   'Inline': 'V vrstici',

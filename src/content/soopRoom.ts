@@ -1,10 +1,12 @@
 /**
- * The language a room is spoken in.
+ * The language a channel is spoken in.
  *
- * SOOP is the mainland China service: a room states no language anywhere on the page, and
- * the chat read live is Chinese. Asynchronous and keyed by room, the shape the sister
- * extensions ask their platform with, so a room that ever states one needs no caller change.
+ * SOOP is a Korean service and every live read on 2026-12-18 was tagged and written in Korean.
+ * Asynchronous and keyed by channel, the shape the sister extensions ask their platform with.
+ *
+ * shortcut: the live page does state a language (`#hashtag [name="btn-lang-tags"]`), in words
+ * of the reader's own SOOP language; read it when a live in another language is reported.
  */
-export function channelLanguage(_room: string): Promise<'zh'> {
-  return Promise.resolve('zh');
+export function channelLanguage(_channel: string): Promise<'ko'> {
+  return Promise.resolve('ko');
 }

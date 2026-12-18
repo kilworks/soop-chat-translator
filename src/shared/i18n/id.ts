@@ -38,7 +38,7 @@ export const id: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Otomatis: chat masuk dibaca dalam bahasa Anda sendiri, sesuai deteksi dari browser.',
   'Write my messages in': 'Saya menulis pesan dalam',
   "Auto (the channel's language)": 'Otomatis (bahasa channel)',
-  "Auto writes in Chinese, the language of SOOP chats.": 'Otomatis menulis dalam bahasa Mandarin, bahasa chat di SOOP.',
+  "Auto writes in Korean, the language of SOOP chats.": 'Otomatis menulis dalam bahasa Korea, bahasa chat di SOOP.',
   'Below': 'Di bawah',
   'On a new line under the message.': 'Di baris baru tepat di bawah pesan.',
   'Inline': 'Sebaris',

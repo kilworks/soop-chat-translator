@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from './playwright.mjs';
 import { poserLangueCible } from './kick-actions.mjs';
-import { soopChat, soopPage, messageRow, ROOM_TWO, roomMessage, roomUrl, routeSOOP } from './soop-dom.mjs';
+import { giftRow, soopChat, soopPage, messageRow, ROOM_TWO, roomMessage, roomUrl, routeSOOP } from './soop-dom.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // Par defaut le repertoire de build. `KT_EXT` permet de pointer sur un paquet
@@ -61,7 +61,7 @@ if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
     ailleurs par accident. */
 const TRADUIT = 'ZZTRADUCTIONZZ';
 const REPLI = 'ZZREPLIZZ';
-const SOURCE = '主播今天唱什么歌';
+const SOURCE = '오늘 무슨 노래 불러요';
 
 /**
  * Deux modes. Par defaut le premier moteur repond ; avec `--bascule` il rend un
@@ -77,8 +77,8 @@ const BASCULE = process.argv.includes('--bascule');
 
 /**
  * Troisieme mode, `--recyclage`. Kick recyclait ses rangees (le virtualiseur
- * reutilisait un `data-index` pour un autre message), et le chat de SOOP est une
- * liste virtuelle lui aussi. Ce que le mode garde : une rangee dont le TEXTE est
+ * reutilisait un `data-index` pour un autre message). SOOP ajoute des rangees neuves et
+ * retire les plus anciennes. Ce que le mode garde : une rangee dont le TEXTE est
  * remplace sur place, sans que le noeud change. La rangee doit
  * etre traduite A NOUVEAU, une seule fois, et la traduction qu'elle porte doit
  * etre celle du nouveau texte et pas celle de l'ancien.
@@ -165,12 +165,12 @@ const MAJ = process.argv.includes('--maj');
  * Dixieme mode, `--compose`. L'autre moitie du produit : on ecrit une reponse,
  * un apercu apparait dans la langue de la chaine, et Ctrl+Entree la met a la
  * place de ce qu'on a tape. La propriete qui compte n'est pas que l'apercu
- * s'affiche, c'est vers QUELLE langue il traduit : le chinois, la langue du chat, et
+ * s'affiche, c'est vers QUELLE langue il traduit : le coreen, la langue du chat, et
  * pas la langue du lecteur. Se tromper la envoie un message poli dans la
  * mauvaise langue devant tout le monde.
  *
- * La page porte le champ qu'un compte connecte voit, d'apres des scripts communautaires :
- * il n'a jamais ete observe en vrai.
+ * La page porte le champ qu'un compte connecte voit, d'apres le script du site :
+ * il n'a jamais ete essaye avec un vrai compte.
  */
 const COMPOSE = process.argv.includes('--compose');
 
@@ -216,19 +216,19 @@ const RANGEES = 8;
 // `soop-dom.mjs` (copie de `src/content/soopFixtures.ts`). Une rangee d'amorce
 // est presente des le depart, parce que `findChatContainer` ne retient une liste
 // qu'une fois qu'elle porte une rangee. Le champ de saisie n'existe que pour les
-// modes qui ecrivent : sans compte, SOOP n'en montre pas.
+// modes qui ecrivent : sans compte, SOOP le montre verrouille.
 const LISTE = '[data-kt-rows]';
-const SEL_RANGEE = '.webcast-chatroom___item';
-const SEL_SOURCE = '.webcast-chatroom___content-with-emoji-text';
+const SEL_RANGEE = 'div.chatting-list-item[user-type]';
+const SEL_SOURCE = '.text-original';
 
 const htmlRangee = (texte, pseudo) => messageRow(texte, pseudo);
 
-/** Les mots de SOOP et du salon, poses comme des rangees : jamais traduits. */
-const REGLEMENT = '欢迎来到直播间，请文明发言';
-const AVIS = '关注了';
+/** Les mots de SOOP et du salon, poses parmi les messages : jamais traduits. */
+const REGLEMENT = '방송 규칙을 지켜 주세요';
+const CADEAU = '별풍선 100개';
 
 const FIXTURE = soopPage(
-  roomMessage(REGLEMENT) + htmlRangee('大家早上好', 'pseudo0') + htmlRangee(AVIS, 'pseudo00'),
+  roomMessage(REGLEMENT) + htmlRangee('다들 좋은 아침이에요', 'pseudo0') + giftRow('pseudo00'),
   { composer: COMPOSE || ESQUIVE },
 );
 
@@ -301,7 +301,7 @@ await ctx.route('**://translate.googleapis.com/**', async (route) => {
         null,
         10,
       ]);
-      return JSON.stringify([segments, null, 'zh-CN']);
+      return JSON.stringify([segments, null, 'ko']);
     })(),
   });
 });
@@ -384,7 +384,7 @@ async function remplacerTextes(textes, depart = 1) {
 }
 
 /** Le champ de saisie d'un compte connecte (jamais vu). */
-const COMPOSEUR = '.webcast-chatroom___textarea';
+const COMPOSEUR = '#write_area';
 
 const SEL_TR = '.kt-translation, .kt-translation-inline, .kt-translation-replace';
 
@@ -442,7 +442,7 @@ if (OVERRIDE) {
 
   traductionVue = rendue;
 } else if (RECYCLAGE) {
-  const premiers = Array.from({ length: RANGEES }, (_, i) => `第${i}首歌叫什么名字`);
+  const premiers = Array.from({ length: RANGEES }, (_, i) => `${i}번째 노래 제목이 뭐예요`);
   await poserRangees(premiers);
   await page
     .waitForFunction(
@@ -453,7 +453,7 @@ if (OVERRIDE) {
     .catch(() => {});
 
   // Le remplacement sur place : memes noeuds de rangee, autres messages.
-  const seconds = Array.from({ length: RANGEES }, (_, i) => `主播再唱${i}首好不好`);
+  const seconds = Array.from({ length: RANGEES }, (_, i) => `방송인 노래 ${i}곡 더 불러 주세요`);
   await remplacerTextes(seconds);
   await page.waitForTimeout(6000);
   rangees = await lireRangees();
@@ -541,15 +541,14 @@ if (OVERRIDE) {
   }
   if (versChaine.length === 0)
     fails0.push('ce qui a ete tape n a jamais ete envoye au moteur : pas d apercu possible');
-  else if (!versChaine.every((c) => c.startsWith('zh')))
+  else if (!versChaine.every((c) => c.startsWith('ko')))
     fails0.push(
       `l apercu ne part pas vers la langue de la chaine : demande [${versChaine
         .map((c) => c.split('|')[0])
-        .join(',')}] au lieu du chinois`,
+        .join(',')}] au lieu du coreen`,
     );
 
-  // Tab writes it, in a real browser: happy-dom has no insertText. Then the same in the editable
-  // block userscripts describe, outside the old container (a real box needs a SOOP account).
+  // Tab writes it, in a real browser: happy-dom has no insertText.
   const apercuPret = () =>
     page.evaluate(() => {
       const p = document.querySelector('.kt-compose[data-state="ready"]');
@@ -564,20 +563,7 @@ if (OVERRIDE) {
     console.log(`ecriture         ${forme} : ${exact ? 'la traduction, une fois' : JSON.stringify(ecrit.slice(0, 80))}`);
     if (!exact) fails0.push(`${forme} : Tab a laisse ${JSON.stringify(ecrit)} au lieu de ${JSON.stringify(attenduChamp)}`);
   };
-  await ecrire('textarea', saisie, () => saisie.inputValue());
-  await page.evaluate(() => {
-    const bloc = document.createElement('div');
-    bloc.className = 'zone-container editor-kit-container';
-    bloc.contentEditable = 'true';
-    bloc.style.minHeight = '40px';
-    document.querySelector('.webcast-chatroom___input-container').replaceWith(bloc);
-  });
-  await page.waitForTimeout(1500);
-  const bloc = page.locator('.zone-container');
-  await bloc.click();
-  await bloc.type(`${ECRIT} today`, { delay: 25 });
-  await page.waitForTimeout(6000);
-  await ecrire('bloc editable', bloc, () => bloc.innerText());
+  await ecrire('bloc editable', saisie, () => saisie.innerText());
   traductionVue = 'sans objet';
 } else if (MAJ || COMPOSE || ESQUIVE) {
   const sw = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker', { timeout: 20000 }));
@@ -629,7 +615,7 @@ if (OVERRIDE) {
   // Ce mode ne juge pas la traduction.
   traductionVue = 'sans objet';
 } else if (CACHE) {
-  const REPETE = '这局比赛打得怎么样';
+  const REPETE = '이번 경기 어떻게 됐어요';
   await poserRangees([REPETE], 1);
   await page
     .waitForFunction(
@@ -684,7 +670,7 @@ if (OVERRIDE) {
     )
     .catch(() => {});
   // Suivi du bas : liste pleine (elle defile), lecteur en bas, traductions presentes.
-  const SEL_DEFIL = '.webcast-chatroom___list';
+  const SEL_DEFIL = '#chat_area';
   const ecart = () =>
     page.evaluate((s) => {
       const l = document.querySelector(s);
@@ -723,7 +709,7 @@ if (OVERRIDE) {
   // message, et `poserRangees` saute les rangees existantes.
   await page.mouse.wheel(0, 100000);
   await page.waitForTimeout(800);
-  await poserRangees(['再来一条不一样的消息', '最后一条确认一下'], 2);
+  await poserRangees(['이건 다른 메시지예요', '마지막으로 확인할게요'], 2);
   await page.waitForTimeout(6000);
   const ecart3 = await ecart();
   if (ecart3 > 30) fails0.push(`suivi du bas : revenu en bas, l ecart est ${ecart3} px apres de nouveaux messages`);
@@ -741,7 +727,7 @@ if (OVERRIDE) {
       `la nouvelle langue cible n a pas atteint la page : le moteur a recu [${apres.join(',')}] au lieu de fr`,
     );
   traductionVue =
-    rangees.find((r) => r.source === '再来一条不一样的消息')?.traductions[0] ?? null;
+    rangees.find((r) => r.source === '이건 다른 메시지예요')?.traductions[0] ?? null;
 } else if (SURVOL) {
   await poserRangees([SOURCE]);
   // Rien ne doit partir tant que la souris n'est pas passee. C'est l'argument
@@ -774,20 +760,20 @@ if (OVERRIDE) {
   // `/<salle>`, l'ancien chat est retire et un neuf est construit.
   await page.evaluate(({ login, html }) => {
     history.pushState({}, '', `/${login}`);
-    const ancien = document.querySelector('.webcast-chatroom');
+    const ancien = document.querySelector('#chatbox');
     const tmp = document.createElement('div');
     tmp.innerHTML = html;
-    ancien.replaceWith(tmp.firstElementChild);
-  }, { login: ROOM_TWO, html: soopChat(messageRow('大家早上好', 'pseudo0')) });
+    ancien.replaceWith(tmp.querySelector('#chatbox'));
+  }, { login: ROOM_TWO, html: soopChat(messageRow('다들 좋은 아침이에요', 'pseudo0')) });
   await page.waitForTimeout(4000);
 
-  await poserRangees(['今天就到这里下次再见']);
+  await poserRangees(['오늘은 여기까지 다음에 봐요']);
   await page.waitForTimeout(12000);
   rangees = await lireRangees();
   const apres = rangees.reduce((n, r) => n + r.traductions.length, 0);
   console.log(`navigation       ${avant} traductions avant, ${apres} apres sur ${rangees.length} rangees`);
   traductionVue =
-    rangees.find((r) => r.source === '今天就到这里下次再见')?.traductions[0] ?? null;
+    rangees.find((r) => r.source === '오늘은 여기까지 다음에 봐요')?.traductions[0] ?? null;
 } else {
   await poserRangees([SOURCE]);
   try {
@@ -801,13 +787,13 @@ if (OVERRIDE) {
 
   // Ce que SOOP et le salon ecrivent eux-memes ne part jamais au moteur et n'est jamais traduit.
   const vus = ciblesDemandees.map((c) => c.slice(c.indexOf('|') + 1));
-  for (const mots of [REGLEMENT, AVIS]) {
+  for (const mots of [REGLEMENT, CADEAU]) {
     if (vus.some((q) => q.split('\n').includes(mots))) fails0.push(`« ${mots} » n est pas un message de lecteur et est parti au moteur`);
   }
   const avisTraduits = await page.evaluate(
-    ({ mots, selTr, selRangee }) =>
-      [...document.querySelectorAll(selRangee)].filter((r) => mots.some((m) => r.textContent.includes(m)) && r.querySelector(selTr)).length,
-    { mots: [REGLEMENT, AVIS], selTr: SEL_TR, selRangee: SEL_RANGEE },
+    ({ mots, selTr }) =>
+      [...document.querySelectorAll('.chatting-list-item')].filter((r) => mots.some((m) => r.textContent.includes(m)) && r.querySelector(selTr)).length,
+    { mots: [REGLEMENT, CADEAU], selTr: SEL_TR },
   );
   console.log(`avis du salon    ${avisTraduits} traduit(s) sur 2`);
   if (avisTraduits) fails0.push(`${avisTraduits} avis du salon traduit(s)`);
@@ -841,7 +827,7 @@ if (RECYCLAGE) {
   // n appartient pas.
   const portees = rangees.reduce((n, r) => n + r.traductions.length, 0);
   // Le temoin du pilote : si le texte n'a pas ete remplace, la porte ne mesurerait rien.
-  if (rangees.length !== RANGEES || rangees.some((r) => !r.source.includes('主播再唱')))
+  if (rangees.length !== RANGEES || rangees.some((r) => !r.source.includes('방송인 노래')))
     fails.push(`le remplacement sur place n a pas touche les ${RANGEES} rangees (sources : ${rangees.map((r) => r.source).join(' / ')})`);
   if (portees > rangees.length)
     fails.push(`${portees} traductions pour ${rangees.length} rangees : il en reste des anciennes`);

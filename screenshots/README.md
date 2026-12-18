@@ -9,7 +9,7 @@ captures it.
 | `chat.png` | Incoming chat with a translation under each message, and the status bar above the list. |
 | `compose.png` | The compose box holding an English message, with the preview of the version that would be sent. |
 | `languages.png` | The language grid, searchable, in two columns with a filter. |
-| `demo.gif` | The chat filling up line by line, then a reply typed and swapped for its Chinese version. |
+| `demo.gif` | The chat filling up line by line, then a reply typed and swapped for its Korean version. |
 | `popup.png` | The toolbar popup: target language, display mode, providers, the day's counts. |
 
 Regenerate them all with:

@@ -38,7 +38,7 @@ export const it: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Con Automatica leggi la chat in arrivo nella tua lingua, rilevata dal browser.',
   'Write my messages in': 'Scrivi i miei messaggi in',
   'Auto (the channel\'s language)': 'Automatica (lingua del canale)',
-  'Auto writes in Chinese, the language of SOOP chats.': 'Con Automatica si scrive in cinese, la lingua delle chat di SOOP.',
+  'Auto writes in Korean, the language of SOOP chats.': 'Con Automatica si scrive in coreano, la lingua delle chat di SOOP.',
   'Below': 'Sotto',
   'On a new line under the message.': 'Su una nuova riga sotto il messaggio.',
   'Inline': 'Accanto',

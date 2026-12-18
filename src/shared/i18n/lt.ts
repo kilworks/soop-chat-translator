@@ -38,7 +38,7 @@ export const lt: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Automatinis režimas skaito gaunamą pokalbį tavo kalba, nustatyta pagal naršyklę.',
   'Write my messages in': 'Mano žinutes rašyti kalba',
   'Auto (the channel\'s language)': 'Automatinė (kanalo kalba)',
-  'Auto writes in Chinese, the language of SOOP chats.': 'Automatinė rašo kiniškai, SOOP pokalbių kalba.',
+  'Auto writes in Korean, the language of SOOP chats.': 'Automatinė rašo korėjietiškai, SOOP pokalbių kalba.',
   'Below': 'Apačioje',
   'On a new line under the message.': 'Naujoje eilutėje po žinute.',
   'Inline': 'Eilutėje',

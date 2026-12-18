@@ -38,7 +38,7 @@ export const tr: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Otomatik seçilirse gelen sohbet, tarayıcıdan algılanan kendi dilinde gösterilir.',
   'Write my messages in': 'Mesajlarımı şu dilde yaz',
   "Auto (the channel's language)": 'Otomatik (kanalın dili)',
-  "Auto writes in Chinese, the language of SOOP chats.": "Otomatik, SOOP sohbetlerinin dili olan Çince yazar.",
+  "Auto writes in Korean, the language of SOOP chats.": "Otomatik, SOOP sohbetlerinin dili olan Korece yazar.",
   'Below': 'Altında',
   'On a new line under the message.': 'Mesajın altında yeni bir satırda.',
   'Inline': 'Satır içi',

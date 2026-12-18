@@ -38,7 +38,7 @@ export const ca: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'Amb Auto, llegeixes el xat en el teu idioma, el que es detecta al navegador.',
   'Write my messages in': 'Escriu els meus missatges en',
   "Auto (the channel's language)": 'Auto (idioma del canal)',
-  "Auto writes in Chinese, the language of SOOP chats.": "Auto escriu en xinès, l'idioma dels xats de SOOP.",
+  "Auto writes in Korean, the language of SOOP chats.": "Auto escriu en coreà, l'idioma dels xats de SOOP.",
   'Below': 'Sota',
   'On a new line under the message.': 'En una línia nova, sota el missatge.',
   'Inline': 'A continuació',

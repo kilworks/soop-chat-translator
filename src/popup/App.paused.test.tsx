@@ -9,7 +9,7 @@ import { defaultSettings } from '~/shared/settings';
  * the row follows the active tab and that Resume writes the right list.
  */
 const sent: unknown[] = [];
-let settings = { ...defaultSettings(), usageStatsAsked: true, pausedChannels: ['100000000001', 'other'] };
+let settings = { ...defaultSettings(), usageStatsAsked: true, pausedChannels: ['ktstreamer1', 'other'] };
 let stats: Record<string, unknown> = {};
 const usedStats = { totalRequests: 3, totalCacheHits: 0, totalErrors: 0, byLang: {}, byProvider: {}, byChannel: {}, charsSent: 0, todayKey: 'today', history: [] };
 
@@ -49,7 +49,7 @@ const resumeButton = (root: HTMLElement) =>
 describe('popup on a paused channel', () => {
   beforeEach(() => {
     sent.length = 0;
-    settings = { ...defaultSettings(), usageStatsAsked: true, pausedChannels: ['100000000001', 'other'] };
+    settings = { ...defaultSettings(), usageStatsAsked: true, pausedChannels: ['ktstreamer1', 'other'] };
     stats = usedStats;
   });
   afterEach(() => {
@@ -58,7 +58,7 @@ describe('popup on a paused channel', () => {
   });
 
   it('says so and resumes only that channel', async () => {
-    stubTab('https://play.sooplive.com/100000000001');
+    stubTab('https://play.sooplive.com/ktstreamer1/100000001');
     const root = await mount();
     expect(root.textContent).toContain('Paused on this channel');
     // In place of the day's numbers, not on top of them: both together put the
@@ -80,7 +80,7 @@ describe('popup on a paused channel', () => {
   });
 
   it('stays quiet off SOOP, even on a path that matches a paused slug', async () => {
-    stubTab('https://example.com/100000000001');
+    stubTab('https://example.com/ktstreamer1');
     const root = await mount();
     expect(root.textContent).toContain('Target language');
     expect(resumeButton(root)).toBeUndefined();
@@ -127,7 +127,7 @@ describe('popup for someone who has translated nothing yet', () => {
 
   it('keeps the footer to the version on a SOOP tab', async () => {
     stats = { ...fresh, history: [{ day: 'yesterday', requests: 40 }] };
-    stubTab('https://play.sooplive.com/100000000001');
+    stubTab('https://play.sooplive.com/ktstreamer1/100000001');
     const root = await mount();
     expect(root.querySelector('footer')?.textContent).not.toContain(FIRST);
   });

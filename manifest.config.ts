@@ -42,8 +42,7 @@ export default defineManifest({
     : { service_worker: 'src/background/index.ts', type: 'module' },
   content_scripts: [
     {
-      // Web lives only (play.sooplive.com/<room id>). www.sooplive.com plays some lives too but
-      // was not measured yet.
+      // Lives only: play.sooplive.com/<streamer id>/<broadcast>. Recorded broadcasts are on vod.sooplive.com, not covered.
       matches: ['https://play.sooplive.com/*'],
       js: ['src/content/index.ts'],
       run_at: 'document_idle',

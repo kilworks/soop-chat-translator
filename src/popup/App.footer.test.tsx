@@ -44,7 +44,7 @@ beforeEach(() => {
   asked = true;
   vi.stubGlobal('chrome', {
     runtime: { getManifest: () => ({ version: '1.0.0' }), openOptionsPage: vi.fn() },
-    tabs: { query: vi.fn(async () => [{ url: 'https://play.sooplive.com/100000000001' }]) },
+    tabs: { query: vi.fn(async () => [{ url: 'https://play.sooplive.com/ktstreamer1/100000001' }]) },
   });
 });
 afterEach(() => {

@@ -18,12 +18,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { chromium } from './playwright.mjs';
 import { feuille } from './feuille.mjs';
-import { messageRow } from './soop-dom.mjs';
+import { messageRow, ROW_CSS } from './soop-dom.mjs';
 
-// Name and text already share one line in SOOP's markup; the badges would only add their own
-// width. `break-all` is what the site sets on its chat, and what our lines have to undo.
+// Name and text share one line by SOOP's own rules; the badges would only add their own width.
+// `break-all` is in those rules, and it is what our lines have to undo.
 const LAYOUT_RANGEE = `
-  .NkS2Invn>span:first-child{display:none}.chat{word-break:break-all}`;
+  [class^=grade-badge]{display:none}${ROW_CSS}`;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -60,7 +60,7 @@ const LINES = [
   ['eighth', '진짜 대박이다', 'ko', 'this is seriously amazing'],
 ];
 
-// Each line as a SOOP row (recon of 2026-12-14), the markup the product reads.
+// Each line as a SOOP row (recon of 2026-12-18), the markup the product reads.
 const HTML_LIGNES = LINES.map(([who, said]) => messageRow(said, who));
 
 const PAGE = (scheme) => `<!doctype html>
@@ -84,8 +84,8 @@ const PAGE = (scheme) => `<!doctype html>
   .col > h2 { margin:0 0 8px; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
               color:var(--dim); font-weight:600; }
   .chat { block-size:420px; overflow:hidden; }
-  .webcast-chatroom___item { padding:3px 4px; }${LAYOUT_RANGEE}
-  .v8LY0gZF { font-weight:700; color:var(--pseudo) !important; }
+  div.chatting-list-item[user-type] { padding:3px 4px; }${LAYOUT_RANGEE}
+  .author { font-weight:700; color:var(--pseudo) !important; }
 </style></head>
 <body><div id="cols"></div><script>${js}</script></body></html>`;
 
@@ -130,7 +130,7 @@ for (const scheme of ['dark', 'light']) {
             for (const [k, [who, said, lang, meaning]] of lines.entries()) {
               const holder = document.createElement('div');
               holder.innerHTML = htmls[k];
-              const row = holder.querySelector('.webcast-chatroom___item');
+              const row = holder.querySelector('div.chatting-list-item[user-type]');
               const target = pickInjectionTarget(row);
               chat.appendChild(holder);
               if (style === 'brut') continue;
@@ -161,7 +161,7 @@ for (const scheme of ['dark', 'light']) {
               );
             }
           }
-          const rows = [...chat.querySelectorAll('.webcast-chatroom___item')];
+          const rows = [...chat.querySelectorAll('div.chatting-list-item[user-type]')];
           const box = chat.getBoundingClientRect();
           const visible = rows.filter((r) => r.getBoundingClientRect().bottom <= box.bottom).length;
           const heights = rows.slice(0, 8).map((r) => +r.getBoundingClientRect().height.toFixed(1));

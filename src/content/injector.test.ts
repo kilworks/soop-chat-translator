@@ -375,7 +375,7 @@ describe('injector artifacts', () => {
     // A forgotten allowlist left the bar reading "Translating" over a chat
     // where no line was translated.
     it('says when a channel list keeps this channel out, and where to change it', () => {
-      history.pushState(null, '', '/100000000001');
+      history.pushState(null, '', '/streamer01/299368221');
       try {
         const host = twoPanels();
         mountFloatingBar(host, { ...defaultSettings(), enabled: true, whitelistChannels: ['222222222222'] }, barHandlers());
@@ -383,7 +383,7 @@ describe('injector artifacts', () => {
         expect(label.textContent).toBe('Not translated here');
         expect(label.title).toContain('not on your allowed list');
         // Control: the same bar on an allowed channel says it translates.
-        updateFloatingBar({ ...defaultSettings(), enabled: true, whitelistChannels: ['100000000001'] });
+        updateFloatingBar({ ...defaultSettings(), enabled: true, whitelistChannels: ['streamer01'] });
         expect(label.textContent).toBe('Translating');
       } finally {
         history.pushState(null, '', '/');
@@ -392,8 +392,8 @@ describe('injector artifacts', () => {
 
     // A SOOP room resolves to its numeric id, with or without a trailing slash.
     it.each([
-      ['/100000000001', '100000000001'],
-      ['/100000000001/', '100000000001'],
+      ['/streamer01', 'streamer01'],
+      ['/streamer01/299368221', 'streamer01'],
     ])('says a blocked channel is not translated on %s', (route, key) => {
       history.pushState(null, '', route);
       try {
@@ -732,7 +732,7 @@ describe('injector artifacts', () => {
       }
       expect(rule).not.toContain('~ .kt-translation');
       // The original is SOOP's text runs; the emoji images beside them stay.
-      expect(rule).toContain('.webcast-chatroom___content-with-emoji-text');
+      expect(rule).toContain('.text-original');
       expect(rule).not.toContain('data-a-target');
     });
 
@@ -843,7 +843,7 @@ describe('the rules that reach the message text', () => {
     const rules = injectCss.split('\n').filter((l) => l.includes('div:has(') || l.includes('[data-kt-tr]:has('));
     expect(rules.length, 'no rule reaches the message text').toBeGreaterThan(0);
     for (const rule of rules) {
-      expect(rule, `this rule misses SOOP: ${rule.trim()}`).toContain('.webcast-chatroom___content-with-emoji-text');
+      expect(rule, `this rule misses SOOP: ${rule.trim()}`).toContain('.text-original');
       expect(rule).not.toMatch(/data-a-target|text-token|seventv/);
     }
   });
@@ -1134,7 +1134,7 @@ describe('floating bar, language filter', () => {
   it('leaves a paused bar saying it is off', () => {
     showLangBlocked(5);
     document.body.innerHTML = soopChat('');
-    const panel = document.querySelector('.webcast-chatroom')!;
+    const panel = document.querySelector('#chatbox')!;
     mountFloatingBar(panel, { ...defaultSettings(), enabled: false }, {
       onToggle: () => {}, onTargetLang: () => {}, onOpenOptions: () => {}, onEnableLocal: () => {},
     });

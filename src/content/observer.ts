@@ -10,7 +10,7 @@ import {
   matchesMessageRow,
   pickInjectionTarget,
 } from './selectors';
-import { followBottom } from './followBottom';
+import { followBottom, type Follower } from './followBottom';
 import { markSkipped, removeAllArtifacts } from './injector';
 import { DELETED_SELECTOR, TEXT_SELECTOR } from './platform';
 import { rootLogger } from '~/shared/logger';
@@ -58,7 +58,7 @@ export class ChatObserver {
   private containerWatcher: MutationObserver | undefined;
   private container: Element | undefined;
   /** Outlives a reset on the same list: read again then, "at the end" is wrong while the translations are out. */
-  private followed: { list: Element; stop: () => void } | undefined;
+  private followed: { list: Element; by: Follower } | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private misses = 0;
   private cb: Callback;
@@ -81,7 +81,7 @@ export class ChatObserver {
   stop(): void {
     this.running = false;
     this.detach();
-    this.followed?.stop();
+    this.followed?.by.stop();
     this.followed = undefined;
   }
 
@@ -135,9 +135,9 @@ export class ChatObserver {
     log.debug('attached to', container.tagName, container.className);
     this.container = container;
     if (this.followed?.list !== container) {
-      this.followed?.stop();
-      this.followed = { list: container, stop: followBottom(container as HTMLElement) };
-    }
+      this.followed?.by.stop();
+      this.followed = { list: container, by: followBottom(container as HTMLElement) };
+    } else this.followed.by.rowsChanged(container.children, []); // rows that came while detached
 
     // Virtual scrollers recycle DOM nodes: when a row is reused its inner content
     // is REPLACED (a childList mutation on the subtree), or a lone text node is rewritten
@@ -147,6 +147,7 @@ export class ChatObserver {
     this.listObserver = new MutationObserver((mutations) => {
       const candidates = new Set<Element>();
       for (const mut of mutations) {
+        if (mut.type === 'childList' && mut.target === container) this.followed?.by.rowsChanged(mut.addedNodes, mut.removedNodes);
         // Only the words of a message: our own translation lives in the row too.
         if (mut.type === 'characterData' && !mut.target.parentElement?.closest(TEXT_SELECTOR)) continue;
         // A translation taken out by the site (the row drawn again)

@@ -45,8 +45,8 @@ export const yue: Record<string, string> = {
     '自動按瀏覽器偵測到嘅語言，將收到嘅聊天翻譯成你嘅語言。',
   'Write my messages in': '發送訊息用嘅語言',
   "Auto (the channel's language)": '自動（直播間語言）',
-  "Auto writes in Chinese, the language of SOOP chats.":
-    '自動會用中文寫，即係SOOP聊天室嘅語言。',
+  "Auto writes in Korean, the language of SOOP chats.":
+    '自動會用韓文寫，即係SOOP聊天室嘅語言。',
   'Below': '下方',
   'On a new line under the message.': '顯示喺訊息下面新一行。',
   'Inline': '同行',

@@ -257,7 +257,7 @@ export function DisplaySection({ settings, onPatch }: Props) {
           </select>
         </div>
         <p class="text-[12px] text-kick-muted">
-          {t("Auto writes in Chinese, the language of SOOP chats.")}
+          {t("Auto writes in Korean, the language of SOOP chats.")}
         </p>
         <Segmented
           label={t('Clicking the preview')}

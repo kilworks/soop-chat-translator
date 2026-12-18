@@ -38,7 +38,7 @@ export const bn: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'অটো মোডে আসা চ্যাট আপনার নিজের ভাষায় পড়া যায়; ভাষাটি ব্রাউজার থেকে শনাক্ত হয়।',
   'Write my messages in': 'আমার মেসেজ যে ভাষায় লিখব',
   'Auto (the channel\'s language)': 'অটো (চ্যানেলের ভাষা)',
-  'Auto writes in Chinese, the language of SOOP chats.': 'অটো মোডে চীনা ভাষায় লেখা হয়, SOOP চ্যাটের ভাষা এটাই।',
+  'Auto writes in Korean, the language of SOOP chats.': 'অটো মোডে কোরীয় ভাষায় লেখা হয়, SOOP চ্যাটের ভাষা এটাই।',
   'Below': 'নিচে',
   'On a new line under the message.': 'মেসেজের নিচে নতুন লাইনে।',
   'Inline': 'একই লাইনে',

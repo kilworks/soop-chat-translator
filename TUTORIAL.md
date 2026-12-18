@@ -49,36 +49,36 @@ Open a SOOP live and you're ready.
 
 ### Where it works
 
-The chat of a live opened at `play.sooplive.com/<number>`, signed in or not. Signed out, SOOP hides
+The chat of a live opened at `play.sooplive.com/<streamer>/<number>`, signed in or not. Signed out, SOOP locks
 part of each viewer's name; the messages themselves are complete. Lives played inside www.sooplive.com
 and the phone app are not covered.
 
 ### The bar at the top of chat
 
 - **Translating** means it is on.
-- Its buttons set the language you read in, pause or resume this room only, and open the **Options** (gear).
+- Its buttons set the language you read in, pause or resume this channel only, and open the **Options** (gear).
 
 ### Where translations show
 
 Under each message written in another language, by default:
 
-> **someone**: 主播唱得真好听
+> **someone**: 방송인 노래 진짜 잘한다
 > The streamer sings really well
 
-You always keep the original message. Emoji stay as they are. Room notices (follows, likes, gifts) and
-the host's pinned announcement are left in Chinese.
+You always keep the original message. Emoji stay as they are. The lines SOOP writes itself
+(notices, arrivals, gifts) are left as they are.
 
 ### Re-translate a message
 
 Hover a translation and click the small **⟳** to translate it again (handy if a result looks off:
 it asks again, ignoring the cache).
 
-### Write in Chinese
+### Write in Korean
 
 > **Not tested with a real account.** Writing in SOOP chat requires a SOOP account, and this part was
-> built and checked without one. Signed out, SOOP shows no message box and the extension adds nothing.
+> built and checked without one. Signed out, SOOP refuses messages and the extension adds nothing to the box.
 
-Type in your own language. A preview above the message box shows your message in Chinese. Press **Tab** or
+Type in your own language. A preview above the message box shows your message in Korean. Press **Tab** or
 click the preview, and that version replaces what you typed. **Ctrl/Cmd+Enter** always inserts it. Nothing
 is ever sent for you: you press send.
 
@@ -117,7 +117,7 @@ DeepL gives the nicest translations for European languages. The key is **free**;
 4. Done: chat now translates through DeepL.
 
 > No key? It still works with **Google** and **MyMemory** (free, no signup), just with stricter
-> limits in very busy rooms.
+> limits in very busy chats.
 
 ---
 
@@ -139,12 +139,12 @@ Where it isn't available, the extension uses the cloud chain instead. Nothing to
 
 In **Options**:
 
-- **Filters**: skip bots, mute users or rooms, hide lines containing a word, or translate only
+- **Filters**: skip bots, mute users or channels, hide lines containing a word, or translate only
   the languages you pick. *(Leave these empty if you want everything translated.)*
 - **Advanced**
   - **Pause when tab is hidden** (on by default): background tabs don't translate, so they never
     spend your DeepL quota while you're not watching.
-  - Cache size, speed, per-room limit, backup and restore.
+  - Cache size, speed, per-channel limit, backup and restore.
   - **Reset all settings to defaults**: fixes any odd state in one click.
 
 ---
@@ -154,13 +154,13 @@ In **Options**:
 Run down this list:
 
 1. **Does the bar say Translating?** If it says **"Translation off"**, press the play button on the bar to turn it on.
-2. **Is this room paused?** The pause button on the bar is per room. A room is the number in the
-   address: `play.sooplive.com/<number>`, and the lists in **Filters** take that number, not a name.
+2. **Is this channel paused?** The pause button on the bar is per channel. A channel is the streamer id in the
+   address: `play.sooplive.com/<streamer>/<number>`, and the lists in **Filters** take that id, not the display name.
 3. **Are you watching the tab?** Background tabs pause by design. Bring the tab to the front.
-4. **Filters**: if you set a room allowlist or a source-language allowlist earlier, it may be
+4. **Filters**: if you set a channel allowlist or a source-language allowlist earlier, it may be
    hiding everything. Clear them, or use **Options, Advanced, Reset all settings to defaults**.
 5. **Same language**: messages already in your target language aren't translated. SOOP chat is almost
-   all Chinese, so a Chinese reading language leaves nearly everything alone.
+   all Korean, so a Korean reading language leaves nearly everything alone.
 6. **DeepL not used?** Make sure the key is pasted **and** DeepL is in the chain (Options,
    Providers), with **Plan = Free** for an `:fx` key.
 

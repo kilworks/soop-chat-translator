@@ -38,7 +38,7 @@ export const fa: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': 'گزینه خودکار، چت ورودی را به زبان خودتان نشان می‌دهد؛ زبان از مرورگر تشخیص داده می‌شود.',
   'Write my messages in': 'زبان نوشتن پیام‌هایم',
   'Auto (the channel\'s language)': 'خودکار (زبان کانال)',
-  'Auto writes in Chinese, the language of SOOP chats.': 'گزینه خودکار به چینی می‌نویسد، زبان چت‌های SOOP.',
+  'Auto writes in Korean, the language of SOOP chats.': 'گزینه خودکار به کره‌ای می‌نویسد، زبان چت‌های SOOP.',
   'Below': 'زیر',
   'On a new line under the message.': 'در یک خط جدید زیر پیام.',
   'Inline': 'درون‌خطی',

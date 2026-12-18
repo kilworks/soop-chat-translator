@@ -38,7 +38,7 @@ export const ja: Record<string, string> = {
   'Auto reads incoming chat in your own language, detected from the browser.': '「自動」にすると、ブラウザの言語を検出して、その言語で受信チャットを読めるようにします。',
   'Write my messages in': '送信するメッセージの言語',
   "Auto (the channel's language)": '自動（チャンネルの言語）',
-  "Auto writes in Chinese, the language of SOOP chats.": '「自動」では、SOOP のチャットの言語である中国語で書き込みます。',
+  "Auto writes in Korean, the language of SOOP chats.": '「自動」では、SOOP のチャットの言語である韓国語で書き込みます。',
   'Below': '原文の下',
   'On a new line under the message.': 'メッセージの下に改行して表示します。',
   'Inline': '原文の横',
