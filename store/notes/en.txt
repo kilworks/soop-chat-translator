@@ -1,0 +1,7 @@
+First version of SOOP Chat Translator.
+
+It translates the chat of lives on play.sooplive.com into your language, message by message, without a SOOP account. 43 languages, four display styles, filters, and a choice of engines: Google Translate without a key, DeepL with your own, MyMemory, a Lingva server of your own, or the translator built into Chrome and Edge.
+
+The notices SOOP writes itself (arrivals, likes, gifts, the room rules) are never translated.
+
+Writing in the chat needs a SOOP account. The preview in Chinese is included, but it has not been tried on the real site yet.
