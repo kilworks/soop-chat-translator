@@ -299,4 +299,9 @@ export const zh: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "请输入有效的电子邮件地址，例如 name@example.com。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "未内置公共服务器。请输入你自己的 https:// Lingva 服务器以使用它。",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "尚未使用真实账号测试：在SOOP聊天中发言需要SOOP账号。",
+  "Help out": "帮个忙",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "每个按钮都会复制一份表单并打开 Discord。在你把它粘贴到帖子之前，不会发送任何内容。",
+  "Report a bug": "报告问题",
+  "Correct the interface text": "修正界面文字",
+  "The browser refused the copy. Select the text and copy it yourself.": "浏览器拒绝了复制。请选中文字自行复制。",
 };

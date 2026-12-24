@@ -456,4 +456,9 @@ export const sv: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Ange en giltig e-postadress, som namn@exempel.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Ingen offentlig server är inbyggd. Ange din egen https:// Lingva-server för att använda den.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Inte testat med ett riktigt konto: du behöver ett SOOP-konto för att skriva i SOOP-chatten.",
+  "Help out": "Hjälp till",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Varje knapp kopierar ett formulär och öppnar Discord. Inget skickas förrän du klistrar in det i ett inlägg där.",
+  "Report a bug": "Rapportera en bugg",
+  "Correct the interface text": "Rätta texterna i gränssnittet",
+  "The browser refused the copy. Select the text and copy it yourself.": "Webbläsaren nekade kopieringen. Markera texten och kopiera den själv.",
 };

@@ -269,4 +269,9 @@ export const ja: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "name@example.com のような有効なメールアドレスを入力してください。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "パブリックサーバーは組み込まれていません。独自の https:// Lingva サーバーを入力して使用してください。",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "実際のアカウントでは未検証です。SOOPのチャットに書き込むにはSOOPアカウントが必要です。",
+  "Help out": "協力する",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "どちらのボタンもフォームをコピーして Discord を開きます。投稿に貼り付けるまで何も送信されません。",
+  "Report a bug": "不具合を報告",
+  "Correct the interface text": "画面の文言を直す",
+  "The browser refused the copy. Select the text and copy it yourself.": "ブラウザがコピーを拒否しました。テキストを選択して手動でコピーしてください。",
 };

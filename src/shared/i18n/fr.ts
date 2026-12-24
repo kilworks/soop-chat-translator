@@ -269,4 +269,9 @@ export const fr: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Entre une adresse e-mail valide, par exemple nom@exemple.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Aucun serveur public intégré. Entre l'adresse https:// de ton serveur Lingva pour l'utiliser.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Non testé avec un vrai compte : écrire dans le chat SOOP demande un compte SOOP.",
+  "Help out": "Donner un coup de main",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Chaque bouton copie un formulaire et ouvre Discord. Rien n'est envoyé tant que tu ne l'as pas collé dans un post.",
+  "Report a bug": "Signaler un bug",
+  "Correct the interface text": "Corriger les textes de l'interface",
+  "The browser refused the copy. Select the text and copy it yourself.": "Le navigateur a refusé la copie. Sélectionne le texte et copie-le toi-même.",
 };
