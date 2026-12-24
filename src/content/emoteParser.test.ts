@@ -127,3 +127,88 @@ describe('mentionsOf', () => {
     expect(mentionsOf('no mention here')).toEqual([]);
   });
 });
+
+// SOOP nicknames are often Korean, and the Korean keyboard types the full-width
+// at sign (U+FF20). The old [a-z0-9_] rule read neither, so the nickname went to
+// the engine and came back translated.
+describe('Korean nicknames', () => {
+  it('reads a Korean nickname after an ASCII at sign as a mention', () => {
+    const r = parseChatContent('@감자튀김 ㅋㅋ 진짜 웃기다');
+    expect(r.tokens.find((t) => t.kind === 'mention')).toEqual({ kind: 'mention', user: '감자튀김' });
+    expect(r.realText).toBe('ㅋㅋ 진짜 웃기다');
+  });
+  it('reads a nickname after a full-width at sign, written back with the ASCII sign', () => {
+    const r = parseChatContent('안녕 \uFF20별빛123 반가워');
+    expect(r.tokens.find((t) => t.kind === 'mention')).toEqual({ kind: 'mention', user: '별빛123' });
+    expect(r.realText).toBe('안녕 반가워');
+    expect(r.plain).toContain('@별빛123');
+    expect(mentionsOf('\uFF20별빛123 고마워 @Bob')).toEqual(['@별빛123', '@Bob']);
+  });
+  it('still leaves an email address alone', () => {
+    expect(mentionsOf('mail me at a\uFF20b.com or a@b.com')).toEqual([]);
+  });
+});
+
+// YouTube handles take letters of every script, digits, `_`, `-`, `.` and `·`. The old
+// pattern read a-z, 0-9 and _ only and cut them at the first other character.
+describe('handles beyond a-z', () => {
+  it.each([
+    ['@viewer-one merci', '@viewer-one'],
+    ['@el.toro merci', '@el.toro'],
+    ['@josé_luis merci', '@josé_luis'],
+    ['@たなか太郎 ありがとう', '@たなか太郎'],
+    ['@राहुल धन्यवाद', '@राहुल'],
+    ['@सोनू धन्यवाद', '@सोनू'],
+    ['@a·b merci', '@a·b'],
+  ])('reads %s whole', (line, handle) => {
+    expect(mentionsOf(line)).toEqual([handle]);
+    expect(parseChatContent(line).realText).not.toContain(handle.slice(1));
+  });
+
+  it('leaves the full stop that ends a sentence out of the handle', () => {
+    expect(mentionsOf('merci @viewer-one.')).toEqual(['@viewer-one']);
+    expect(mentionsOf('merci @el.toro. à demain')).toEqual(['@el.toro']);
+    expect(mentionsOf('merci @viewer-one- ok')).toEqual(['@viewer-one']);
+  });
+
+  // The review of the first version: text glued to the handle, runs of separators, one character.
+  it('translates the words glued after a Latin handle in a script without spaces', () => {
+    const r = parseChatContent('@viewer1ありがとう');
+    expect(mentionsOf('@viewer1ありがとう')).toEqual(['@viewer1']);
+    expect(r.realText).toBe('ありがとう');
+  });
+
+  it('keeps the words after a run of separators', () => {
+    expect(mentionsOf('@bob...merci beaucoup')).toEqual(['@bob']);
+    expect(parseChatContent('@bob...merci beaucoup').realText).toBe('...merci beaucoup');
+  });
+
+  it('reads a Persian handle with a zero width non-joiner whole', () => {
+    expect(mentionsOf('@علی\u200Cرضا سلام')).toEqual(['@علی\u200Cرضا']);
+  });
+
+  it('reads no handle of one character', () => {
+    expect(mentionsOf('@5 et @a ok')).toEqual([]);
+  });
+
+  it('still leaves an email address and a link alone', () => {
+    expect(mentionsOf('mail me at josé@exemple.com')).toEqual([]);
+    expect(parseChatContent('see https://youtube.com/@José-Luis x').tokens.find((t) => t.kind === 'mention')).toBeUndefined();
+  });
+});
+
+// The same rule after the full-width at sign of the Korean keyboard.
+describe('the handle rule after the full-width at sign', () => {
+  it('stops a Latin handle where Hangul or Han starts', () => {
+    expect(mentionsOf('\uFF20user안녕하세요')).toEqual(['@user']);
+    expect(parseChatContent('\uFF20user안녕하세요').realText).toBe('안녕하세요');
+    expect(mentionsOf('\uFF20Bob你好吗')).toEqual(['@Bob']);
+  });
+  it('keeps the words after a run of separators', () => {
+    expect(mentionsOf('\uFF20Bob...안녕')).toEqual(['@Bob']);
+    expect(parseChatContent('\uFF20Bob...안녕').realText).toBe('...안녕');
+  });
+  it('reads no handle of one character', () => {
+    expect(mentionsOf('\uFF205 \uFF20가 ok')).toEqual([]);
+  });
+});

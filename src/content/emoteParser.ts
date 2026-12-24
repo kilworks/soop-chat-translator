@@ -1,9 +1,12 @@
 import type { TextToken } from '~/shared/types';
+import { HANDLE_SOURCE } from './handle';
 
 // Emoji drawn by SOOP are images and never reach this text (selectors.ts reads text
 // fragments only). What does reach it: @mentions and bare URLs. `[emote:<id>:<name>]` is the composer's own markup for an emote (composeLogic).
 const EMOTE_RE = /\[emote:(\d+):([^\]]+)\]/g;
-const MENTION_RE = /(^|[\s,.!?])@([a-z0-9_]{2,32})/gi;
+// A handle as handle.ts defines it, after the start of the line, a space or a punctuation
+// mark, and after @ or the full-width at sign (U+FF20) that the Korean keyboard types.
+const MENTION_RE = new RegExp(`(^|[\\s,.!?])[\\x40\\uFF20](${HANDLE_SOURCE})`, 'gu');
 // Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured
 // on live chat they reached the engine, which has nothing to translate in them.
 // A short list of TLDs, not any dot: "ok.so" or "e.g." must stay words.
@@ -64,7 +67,7 @@ export function parseChatContent(content: string): ParsedContent {
     const lead = match[1] ?? '';
     const user = match[2] ?? '';
     const absStart = match.index + lead.length;
-    const absEnd = absStart + 1 + user.length; // '@' + user
+    const absEnd = absStart + 1 + user.length; // at sign + user
     if (overlaps(markers, absStart, absEnd)) continue;
     markers.push({
       start: absStart,
@@ -120,6 +123,8 @@ export function mentionsOf(content: string): string[] {
     const user = m[2] ?? '';
     if (seen.has(user.toLowerCase())) continue;
     seen.add(user.toLowerCase());
+    // Written with the ASCII sign whatever was typed: the report form's filter
+    // (report.ts) hides "@name" from public posts.
     out.push(`@${user}`);
   }
   return out;
