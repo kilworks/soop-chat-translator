@@ -1,11 +1,12 @@
 import type { TextToken } from '~/shared/types';
+import { HANDLE_SOURCE } from './handle';
 
 // Emoji drawn by SOOP are images and never reach this text (selectors.ts reads text
 // fragments only). What does reach it: @mentions and bare URLs. `[emote:<id>:<name>]` is the composer's own markup for an emote (composeLogic).
 const EMOTE_RE = /\[emote:(\d+):([^\]]+)\]/g;
-// SOOP nicknames are often Korean, and the Korean keyboard types the full-width
-// at sign (U+FF20): both are read, letters and digits of any script.
-const MENTION_RE = /(^|[\s,.!?])[\x40\uFF20]([\p{L}\p{M}\p{N}_]{2,32})/giu;
+// A handle as handle.ts defines it, after the start of the line, a space or a punctuation
+// mark, and after @ or the full-width at sign (U+FF20) that the Korean keyboard types.
+const MENTION_RE = new RegExp(`(^|[\\s,.!?])[\\x40\\uFF20](${HANDLE_SOURCE})`, 'gu');
 // Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured
 // on live chat they reached the engine, which has nothing to translate in them.
 // A short list of TLDs, not any dot: "ok.so" or "e.g." must stay words.

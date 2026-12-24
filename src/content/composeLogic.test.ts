@@ -282,3 +282,42 @@ describe('toucheEchange', () => {
     }
   });
 });
+
+// Handles in any script, as YouTube allows them, are shielded whole in your outgoing message.
+describe('handles beyond a-z in the composer', () => {
+  it.each(['@viewer-one', '@josé_luis', '@たなか太郎', '@राहुल', '@el.toro'])('shields %s whole', (handle) => {
+    const { masked, tokens } = maskProtected(`merci ${handle}. à plus https://x.io/a`);
+    expect(tokens).toEqual([handle, 'https://x.io/a']);
+    expect(masked).toBe('merci ⟦0⟧. à plus ⟦1⟧');
+  });
+
+  it('treats a line of such handles as nothing to translate', () => {
+    expect(isLinkOrMentionOnly('@viewer-one @たなか太郎 @राहुल')).toBe(true);
+    expect(isLinkOrMentionOnly('@たなか太郎 ありがとう')).toBe(false);
+  });
+});
+
+describe('the handle rule in the composer, after review', () => {
+  it('shields only the handle when words are glued to it', () => {
+    expect(maskProtected('@viewer1ありがとう').masked).toBe('⟦0⟧ありがとう');
+    expect(maskProtected('@bob...merci beaucoup').masked).toBe('⟦0⟧...merci beaucoup');
+    expect(isLinkOrMentionOnly('@viewer1ありがとう')).toBe(false);
+    expect(isLinkOrMentionOnly('@bob...merci beaucoup')).toBe(false);
+  });
+
+  it('leaves a one character "handle" as text', () => {
+    expect(maskProtected('@5 merci').tokens).toEqual([]);
+  });
+});
+
+describe('the handle rule after the full-width at sign, in the composer', () => {
+  it('shields only the handle when Korean words are glued to it', () => {
+    expect(maskProtected('\uFF20user안녕하세요').masked).toBe('⟦0⟧안녕하세요');
+    expect(maskProtected('@Bob...안녕').masked).toBe('⟦0⟧...안녕');
+    expect(isLinkOrMentionOnly('\uFF20user안녕하세요')).toBe(false);
+    expect(isLinkOrMentionOnly('\uFF20Bob...안녕')).toBe(false);
+  });
+  it('leaves a one character handle as text', () => {
+    expect(maskProtected('\uFF205 고마워').tokens).toEqual([]);
+  });
+});
