@@ -42,6 +42,11 @@ WATCH = """([TEXT, TR]) => {
 
 # The masking is a file of its own so src/content/soopLiveMask.test.ts can run it offline on an invented chat.
 MASK = (Path(__file__).parent / "soop-mask.js").read_text(encoding="utf-8")
+# A row that lands between the mask and the screenshot kept its name: mask again on every change,
+# observer paused while the mask writes, and taken off after the shot.
+HOLD_MASK = f"""() => {{ const m = {MASK}; const chat = document.querySelector('#chatbox');
+  const o = new MutationObserver(() => {{ o.disconnect(); m(); o.observe(chat, {{ childList: true, subtree: true }}); }});
+  m(); o.observe(chat, {{ childList: true, subtree: true }}); window.__ktMaskHold = o; }}"""
 
 GAP = "() => { const l = document.querySelector('#chat_area'); return l.scrollHeight - l.scrollTop - l.clientHeight; }"
 
@@ -133,8 +138,9 @@ def main():
                     page.wait_for_timeout(1000)
                     gaps.append(page.evaluate(GAP))
                     if not shot and page.locator(f"#chatbox :is({TRANSLATION})").count() >= 3:
-                        page.evaluate(MASK)
+                        page.evaluate(HOLD_MASK)
                         page.locator("#chatbox").first.screenshot(path=str(out / f"live-{code}.png"))
+                        page.evaluate("() => window.__ktMaskHold.disconnect()")
                         shot = True
                 log = page.evaluate("() => window.__kt.log")
                 r = {"lang": code, "rows": sum(not e["system"] for e in log), "translated": sum(e["translated"] and not e["system"] for e in log),

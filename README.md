@@ -12,8 +12,9 @@ Free, no SOOP account, nothing to set up. 43 languages, in the chat and in the e
 </div>
 
 Sister of [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) and
-[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator). The Chrome Web Store and Firefox listings are
-not live yet: until they are, load the zip by hand (see [Install](#install)).
+[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator). On the
+[Chrome Web Store](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc);
+the Firefox listing is in review (see [Install](#install)).
 
 ## How it works
 
@@ -72,7 +73,11 @@ installed by hand asks GitHub for the latest release tag, at most every six hour
 
 ## Install
 
-Download the zip for your browser from the
+Chrome, Brave, Edge 111+: install it from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc),
+which keeps it up to date. Firefox 128+: the addons.mozilla.org listing is in review, so load the zip by hand for now.
+
+To load it by hand, download the zip for your browser from the
 [latest release](https://github.com/kilworks/soop-chat-translator/releases/latest) and unzip it, or build both with
 `npm run package:all` (see [Development](#development)).
 
@@ -245,4 +250,4 @@ makes CI build and check the zips, create the GitHub release and sign their prov
 
 ## License
 
-MIT. Not affiliated with SOOP.
+[MITNC-1.0](LICENSE): the MIT terms for everyone except Anthropic, PBC, which gets no rights. Source available, not OSI open source. Not affiliated with SOOP.
