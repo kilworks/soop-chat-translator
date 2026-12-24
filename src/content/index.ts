@@ -196,14 +196,17 @@ async function main(): Promise<void> {
    * screen, and nothing would take our translation of the old ones away. A row that already holds
    * another message than the one it was marked for is the new channel's. So is `arrived`, unless it is
    * a new row with the old chat still around it: a late line of that one, as are the unread ones.
+   * Around it means in the same list: a site may leave the old chat in the page as a hidden copy.
    */
   function handBackRows(left: string | undefined, arrived?: DomMessage): void {
     const rows = findAllRows(document);
     const old = new Set(left ? rows.filter((row) => row !== arrived?.rowElement && holdsMarkedMessage(row)) : []);
-    const late = arrived !== undefined && !arrived.reused && old.size > 0;
+    const listOf = (row: Element): Element | null => row.closest(SELECTORS.containers.join());
+    const beside = (row: Element): boolean => listOf(row) === (arrived && listOf(arrived.rowElement));
+    const late = arrived !== undefined && !arrived.reused && [...old].some(beside);
     for (const row of rows) {
       const marked = row.hasAttribute('data-kt-id');
-      if (left && (old.has(row) || (late && (row === arrived?.rowElement || !marked)))) noteOffRow(row, left);
+      if (left && (old.has(row) || (late && beside(row) && (row === arrived?.rowElement || !marked)))) noteOffRow(row, left);
       if (!marked) continue;
       const target = pickInjectionTarget(row);
       removeAllArtifacts(target);

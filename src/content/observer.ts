@@ -228,6 +228,9 @@ export class ChatObserver {
     }
   }
 
+  /** Rows seen without a word (a lone emote, a deleted line): the message they get next is not their first. */
+  private wordless = new WeakSet<Element>();
+
   private process(row: Element): void {
     if (__KT_METRICS__) metrics.count('dom.row.seen');
     // Deleted by a moderator, a timeout or a ban: the translation goes too, and the row is
@@ -241,6 +244,7 @@ export class ChatObserver {
     const text = extractMessageText(row);
     const prev = row.getAttribute(PROCESSED_MARK);
     if (!text) {
+      this.wordless.add(row);
       if (prev !== null) {
         this.clearLine(row);
         row.removeAttribute(PROCESSED_MARK);
@@ -262,7 +266,7 @@ export class ChatObserver {
     // both are delivered, even with a text seen before.
     if (prev === mark) return;
     if (prev !== null) this.clearLine(row);
-    const reused = row.hasAttribute(PROCESSED_MARK);
+    const reused = this.wordless.delete(row) || row.hasAttribute(PROCESSED_MARK);
     row.setAttribute(PROCESSED_MARK, mark);
 
     this.cb({

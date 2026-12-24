@@ -416,6 +416,47 @@ describe('a paused live drawn into the rows one at a time', () => {
     await attendre(60);
     expect(recues.filter((x) => x.startsWith('ll:'))).toEqual(['ll:que buena partida']);
   });
+
+  it('gives it too when the row that takes it held only an emote', async () => {
+    enPause = ['kt_pause'];
+    page(chat('kt_actif'));
+    liste().insertAdjacentHTML('afterbegin', rangee('', 7));
+    await injecter('lm');
+    history.replaceState(null, '', chat('kt_pause'));
+    liste().querySelector('.text-original')!.textContent = 'que buena partida';
+    await attendre(20);
+    recues.length = 0;
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('lm:'))).toContain('lm:que buena partida');
+  });
+
+  it('gives all of them when the old chat stays in the page as a hidden copy', async () => {
+    enPause = ['kt_pause'];
+    page(chat('kt_actif'));
+    await injecter('ln');
+    await attendre(600); // the list on screen is checked twice a second at most
+    (Element.prototype as { checkVisibility?: () => boolean }).checkVisibility = function (this: Element) {
+      return !this.closest('[hidden]');
+    };
+    try {
+      const vieille = liste();
+      const neuve = vieille.cloneNode() as Element;
+      vieille.setAttribute('hidden', '');
+      vieille.after(neuve);
+      history.replaceState(null, '', chat('kt_pause'));
+      neuve.innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+      await attendre(700);
+      recues.length = 0;
+      enPause = [];
+      annoncer(reglages());
+      await attendre(60);
+      expect(recues.filter((x) => x.startsWith('ln:'))).toEqual(['ln:buenas noches a todos', 'ln:que buena partida']);
+    } finally {
+      delete (Element.prototype as { checkVisibility?: () => boolean }).checkVisibility;
+    }
+  });
 });
 
 describe('a tab hidden between the change of address and the poll', () => {
