@@ -269,4 +269,9 @@ export const et: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Sisestage kehtiv e-posti aadress, nt nimi@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Avalikku serverit pole sisse ehitatud. Sisesta oma https:// Lingva server selle kasutamiseks.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Pole päris kontoga testitud: SOOP-i vestlusesse kirjutamiseks on vaja SOOP-i kontot.",
+  "Help out": "Löö kaasa",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Iga nupp kopeerib vormi ja avab Discordi. Midagi ei saadeta enne, kui kleebid selle seal postitusse.",
+  "Report a bug": "Teata veast",
+  "Correct the interface text": "Paranda liidese tekste",
+  "The browser refused the copy. Select the text and copy it yourself.": "Brauser keeldus kopeerimast. Vali tekst ja kopeeri see ise.",
 };

@@ -269,4 +269,9 @@ export const no: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Skriv inn en gyldig e-postadresse, for eksempel navn@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Ingen offentlig server er innebygd. Skriv inn din egen https:// Lingva-server for å bruke den.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Ikke testet med en ekte konto: du må ha en SOOP-konto for å skrive i SOOP-chatten.",
+  "Help out": "Hjelp til",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Hver knapp kopierer et skjema og åpner Discord. Ingenting sendes før du limer det inn i et innlegg der.",
+  "Report a bug": "Rapporter en feil",
+  "Correct the interface text": "Rett tekstene i grensesnittet",
+  "The browser refused the copy. Select the text and copy it yourself.": "Nettleseren nektet kopieringen. Marker teksten og kopier den selv.",
 };

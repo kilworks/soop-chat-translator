@@ -269,4 +269,9 @@ export const sl: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Vnesite veljaven e-poštni naslov, na primer ime@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Vgrajen ni noben javni strežnik. Če ga želite uporabljati, vnesite svoj strežnik https:// Lingva.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Ni preizkušeno s pravim računom: za pisanje v klepet SOOP potrebuješ račun SOOP.",
+  "Help out": "Pomagaj",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Vsak gumb kopira obrazec in odpre Discord. Nič se ne pošlje, dokler ga tam ne prilepiš v objavo.",
+  "Report a bug": "Prijavi napako",
+  "Correct the interface text": "Popravi besedila vmesnika",
+  "The browser refused the copy. Select the text and copy it yourself.": "Brskalnik je zavrnil kopiranje. Izberi besedilo in ga kopiraj ročno.",
 };

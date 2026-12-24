@@ -269,4 +269,9 @@ export const uk: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Введіть дійсну електронну адресу, наприклад name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Загальнодоступний сервер не вбудований. Введіть власний https:// сервер Lingva, щоб використовувати його.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Не перевірено зі справжнім акаунтом: щоб писати в чат SOOP, потрібен акаунт SOOP.",
+  "Help out": "Допомогти проєкту",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Кожна кнопка копіює форму й відкриває Discord. Нічого не надсилається, доки ти не вставиш її там у допис.",
+  "Report a bug": "Повідомити про помилку",
+  "Correct the interface text": "Виправити тексти інтерфейсу",
+  "The browser refused the copy. Select the text and copy it yourself.": "Браузер не дозволив копіювання. Виділи текст і скопіюй його вручну.",
 };

@@ -269,4 +269,9 @@ export const bn: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "একটি বৈধ ইমেল ঠিকানা লিখুন, যেমন name@example.com।",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "কোনো পাবলিক সার্ভার বিল্ট ইন নেই৷ এটি ব্যবহার করতে আপনার নিজস্ব https:// Lingva সার্ভার লিখুন৷",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "আসল অ্যাকাউন্ট দিয়ে পরীক্ষা করা হয়নি: SOOP চ্যাটে লিখতে একটি SOOP অ্যাকাউন্ট লাগে।",
+  "Help out": "সাহায্য করুন",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "প্রতিটি বোতাম একটি ফর্ম কপি করে Discord খোলে। সেখানে পোস্টে পেস্ট না করা পর্যন্ত কিছু পাঠানো হয় না।",
+  "Report a bug": "বাগ রিপোর্ট করুন",
+  "Correct the interface text": "ইন্টারফেসের লেখা ঠিক করুন",
+  "The browser refused the copy. Select the text and copy it yourself.": "ব্রাউজার কপি করতে দেয়নি। লেখাটি নির্বাচন করে নিজে কপি করুন।",
 };

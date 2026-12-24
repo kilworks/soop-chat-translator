@@ -269,4 +269,9 @@ export const ru: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Введите действительный адрес электронной почты, например name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Ни один общедоступный сервер не встроен. Чтобы использовать его, введите свой собственный сервер https:// Lingva.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Не проверено с реальным аккаунтом: чтобы писать в чат SOOP, нужен аккаунт SOOP.",
+  "Help out": "Помочь проекту",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Каждая кнопка копирует форму и открывает Discord. Ничего не отправляется, пока ты не вставишь её там в пост.",
+  "Report a bug": "Сообщить об ошибке",
+  "Correct the interface text": "Исправить тексты интерфейса",
+  "The browser refused the copy. Select the text and copy it yourself.": "Браузер не дал скопировать. Выдели текст и скопируй его вручную.",
 };

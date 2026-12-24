@@ -269,4 +269,9 @@ export const tr: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "ad@example.com gibi geçerli bir e-posta adresi girin.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Hiçbir genel sunucu yerleşik değildir. Kullanmak için kendi https:// Lingva sunucunuzu girin.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Gerçek bir hesapla test edilmedi: SOOP sohbetine yazmak için SOOP hesabı gerekir.",
+  "Help out": "Destek ol",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Her düğme bir form kopyalar ve Discord'u açar. Oradaki bir gönderiye yapıştırana kadar hiçbir şey gönderilmez.",
+  "Report a bug": "Hata bildir",
+  "Correct the interface text": "Arayüz metinlerini düzelt",
+  "The browser refused the copy. Select the text and copy it yourself.": "Tarayıcı kopyalamaya izin vermedi. Metni seç ve kendin kopyala.",
 };
