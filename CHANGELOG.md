@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A copied translation report no longer shows a nickname typed after the full-width ＠, or one with Korean, Thai or Hindi marks, symbols or joiners in it: the whole name becomes @user. Links typed without https or a path (example.com, an e-mail address) become [link].
 - When Google's answer for a group of messages cannot be read and it starts refusing them one by one, the extension leaves it alone for a moment instead of asking again at once. The other services take over meanwhile.
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 
