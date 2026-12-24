@@ -132,6 +132,11 @@ describe('maskProtected / unmaskProtected', () => {
   it('restores a placeholder the engine padded with spaces', () => {
     expect(unmaskProtected('⟦ 0 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'])).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
   });
+  it('shields Korean nicknames, with either at sign', () => {
+    const { masked, tokens } = maskProtected('@감자튀김 \uFF20별빛.123 안녕하세요');
+    expect(tokens).toEqual(['@감자튀김', '\uFF20별빛.123']);
+    expect(masked).toBe('⟦0⟧ ⟦1⟧ 안녕하세요');
+  });
   it('is a no-op when there is nothing to protect', () => {
     const { masked, tokens } = maskProtected('bonjour tout le monde');
     expect(masked).toBe('bonjour tout le monde');
@@ -141,6 +146,11 @@ describe('maskProtected / unmaskProtected', () => {
 });
 
 describe('isLinkOrMentionOnly', () => {
+  it('reads Korean nicknames and the full-width at sign as mentions', () => {
+    expect(isLinkOrMentionOnly('@감자튀김')).toBe(true);
+    expect(isLinkOrMentionOnly('\uFF20별빛123 @감자튀김')).toBe(true);
+    expect(isLinkOrMentionOnly('\uFF20별빛123 안녕하세요')).toBe(false);
+  });
   it('detects link/mention-only text', () => {
     expect(isLinkOrMentionOnly('https://example.com')).toBe(true);
     expect(isLinkOrMentionOnly('@user')).toBe(true);

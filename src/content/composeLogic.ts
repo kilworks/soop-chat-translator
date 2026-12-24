@@ -32,7 +32,7 @@ export function isLinkOrMentionOnly(text: string): boolean {
   if (!/\S/.test(text)) return false;
   const stripped = text
     .replace(/https?:\/\/\S+/gi, ' ')
-    .replace(/@\w+/g, ' ')
+    .replace(/[\x40\uFF20][\p{L}\p{M}\p{N}_]+/gu, ' ')
     .replace(/[\s\p{P}\p{S}]+/gu, '');
   return stripped.length === 0;
 }
@@ -109,7 +109,8 @@ export function sansEmotes(text: string): string {
 }
 
 // @handles and URLs the translator must leave untouched in YOUR outgoing message.
-const PROTECT_RE = /(?:https?:\/\/\S+|@[\w.]+)/g;
+// Korean nicknames and the full-width at sign (U+FF20) included.
+const PROTECT_RE = /(?:https?:\/\/\S+|[\x40\uFF20][\p{L}\p{M}\p{N}_.]+)/gu;
 
 /**
  * Replace @mentions and URLs with inert placeholders so the translation engine

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A Korean nickname after @, or after the full-width ＠ the Korean keyboard types, is now read as a mention: it stays out of the translation and is no longer translated as a word. The same goes for the message you write.
 - When Google's answer for a group of messages cannot be read and it starts refusing them one by one, the extension leaves it alone for a moment instead of asking again at once. The other services take over meanwhile.
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 

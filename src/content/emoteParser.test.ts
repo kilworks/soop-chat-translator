@@ -127,3 +127,24 @@ describe('mentionsOf', () => {
     expect(mentionsOf('no mention here')).toEqual([]);
   });
 });
+
+// SOOP nicknames are often Korean, and the Korean keyboard types the full-width
+// at sign (U+FF20). The old [a-z0-9_] rule read neither, so the nickname went to
+// the engine and came back translated.
+describe('Korean nicknames', () => {
+  it('reads a Korean nickname after an ASCII at sign as a mention', () => {
+    const r = parseChatContent('@감자튀김 ㅋㅋ 진짜 웃기다');
+    expect(r.tokens.find((t) => t.kind === 'mention')).toEqual({ kind: 'mention', user: '감자튀김' });
+    expect(r.realText).toBe('ㅋㅋ 진짜 웃기다');
+  });
+  it('reads a nickname after a full-width at sign, written back with the ASCII sign', () => {
+    const r = parseChatContent('안녕 \uFF20별빛123 반가워');
+    expect(r.tokens.find((t) => t.kind === 'mention')).toEqual({ kind: 'mention', user: '별빛123' });
+    expect(r.realText).toBe('안녕 반가워');
+    expect(r.plain).toContain('@별빛123');
+    expect(mentionsOf('\uFF20별빛123 고마워 @Bob')).toEqual(['@별빛123', '@Bob']);
+  });
+  it('still leaves an email address alone', () => {
+    expect(mentionsOf('mail me at a\uFF20b.com or a@b.com')).toEqual([]);
+  });
+});
