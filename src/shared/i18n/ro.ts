@@ -269,4 +269,9 @@ export const ro: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Introdu o adresă de e-mail validă, cum ar fi nume@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nu este încorporat niciun server public. Introduceți propriul dvs. server https:// Lingva pentru a-l folosi.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Netestat cu un cont real: pentru a scrie în chatul SOOP ai nevoie de un cont SOOP.",
+  "Help out": "Dă o mână de ajutor",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Fiecare buton copiază un formular și deschide Discord. Nu se trimite nimic până nu îl lipești acolo într-o postare.",
+  "Report a bug": "Raportează o eroare",
+  "Correct the interface text": "Corectează textele interfeței",
+  "The browser refused the copy. Select the text and copy it yourself.": "Browserul a refuzat copierea. Selectează textul și copiază-l tu.",
 };

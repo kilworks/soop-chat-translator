@@ -269,4 +269,9 @@ export const he: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "הזן כתובת אימייל חוקית, כמו name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "אין שרת ציבורי מובנה. הזן https:// שרת Lingva משלך כדי להשתמש בו.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "לא נבדק עם חשבון אמיתי: כתיבה בצ'אט של SOOP דורשת חשבון SOOP.",
+  "Help out": "לעזור לנו",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "כל כפתור מעתיק טופס ופותח את Discord. שום דבר לא נשלח עד שמדביקים אותו שם בפוסט.",
+  "Report a bug": "דיווח על באג",
+  "Correct the interface text": "תיקון הטקסטים של הממשק",
+  "The browser refused the copy. Select the text and copy it yourself.": "הדפדפן סירב להעתיק. סמנו את הטקסט והעתיקו אותו בעצמכם.",
 };

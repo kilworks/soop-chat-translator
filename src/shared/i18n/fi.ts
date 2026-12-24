@@ -269,4 +269,9 @@ export const fi: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Anna kelvollinen sähköpostiosoite, kuten nimi@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Julkista palvelinta ei ole sisäänrakennettu. Käytä sitä antamalla oma https:// Lingva -palvelin.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Ei testattu oikealla tilillä: SOOP:n chattiin kirjoittaminen vaatii SOOP-tilin.",
+  "Help out": "Auta mukana",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Kumpikin painike kopioi lomakkeen ja avaa Discordin. Mitään ei lähetetä, ennen kuin liität sen julkaisuun siellä.",
+  "Report a bug": "Ilmoita virheestä",
+  "Correct the interface text": "Korjaa käyttöliittymän tekstejä",
+  "The browser refused the copy. Select the text and copy it yourself.": "Selain esti kopioinnin. Valitse teksti ja kopioi se itse.",
 };

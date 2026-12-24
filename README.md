@@ -22,6 +22,9 @@ the Firefox listing is in review (see [Install](#install)).
 2. Every message gets its translation right underneath as it arrives, in your browser's language.
 3. To read in another language, click the flag in that bar. The choice can be remembered per channel.
 
+Seen a wrong translation? Point at the line and press the flag (⚑): the extension copies a report, you paste it on Discord. It
+sends nothing itself. (Next release.)
+
 Signed out, SOOP shows the chat but refuses messages. Reading therefore works without an account, and that is how this
 extension was built and tested.
 
@@ -227,7 +230,7 @@ live: it adds made-up rows the extension reads like real ones.
 
 ### Files shared with the sister extensions
 
-The 326 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
+The 329 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
 language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the two
 (also on every pull request, `.github/workflows/sister.yml`):
 
