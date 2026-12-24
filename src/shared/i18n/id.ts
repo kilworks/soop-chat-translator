@@ -274,4 +274,5 @@ export const id: Record<string, string> = {
   "Report a bug": "Laporkan bug",
   "Correct the interface text": "Perbaiki teks antarmuka",
   "The browser refused the copy. Select the text and copy it yourself.": "Browser menolak menyalin. Pilih teksnya lalu salin sendiri.",
+  "Keep messages deleted by a moderator": "Simpan pesan yang dihapus moderator",
 };
