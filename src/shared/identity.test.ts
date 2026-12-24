@@ -17,7 +17,7 @@ describe('SOOP identity', () => {
     expect(EXT_NAME).toBe('SOOP Chat Translator');
     expect(GITHUB_REPO).toBe('kilworks/soop-chat-translator');
     expect(FIREFOX_ADDON_ID).toBe('soop-translator@pkkls.dev');
-    expect(CHROME_STORE_ID).toBe(null);
+    expect(CHROME_STORE_ID).toBe('gadeogiimembkjpkgdbnnokgcabfcohc');
   });
 
   it('ships no usage statistics stream', () => {

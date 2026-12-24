@@ -32,8 +32,9 @@ untranslated until the user reloads it.
 Second, when the user inserts a translation into the message box (Tab,
 Ctrl/Cmd+Enter or a click), to run one packaged function in the page's own world
 that writes the text into SOOP's message box, which the isolated world cannot
-update. The function takes the translated text as its only argument; nothing is
-evaluated from a string and nothing is fetched.
+update. The function takes two strings, the translated text and the text the box
+held when asked, so words typed since are never overwritten; nothing is evaluated
+from a string and nothing is fetched.
 
 Host permission: play.sooplive.com
 The only site it acts on: it reads the live chat, shows translations in place and
