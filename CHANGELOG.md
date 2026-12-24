@@ -17,14 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - When Google's answer for a group of messages cannot be read and it starts refusing them one by one, the extension leaves it alone for a moment instead of asking again at once. The other services take over meanwhile.
+- A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 
 ### Changed
 
 - The "…" that marks a line waiting for its translation appears after one second instead of a quarter of a second, so it no longer flashes on lines that are translated right away. In "translate on hover" mode it still comes at once, since you asked for that line.
-
-### Fixed
-
-- A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 
 ## [1.0.0] - 2026-12-18
 
