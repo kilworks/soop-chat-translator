@@ -17,6 +17,12 @@ if (testPath.endsWith('pipeline.filters.test.ts')) {
     USERNAME_SELECTOR: 'button[title]',
     USERNAME_ATTR: 'title',
   }));
+  // Their emotes are pictures named by their `alt`, SOOP's by the code beside them (selectors.test.ts).
+  vi.doMock('~/content/selectors', async (original) => ({
+    ...(await original<object>()),
+    extractEmoteNames: (row: Element): string[] =>
+      Array.from(row.querySelectorAll('[data-a-target="chat-line-message-body"] img[alt]'), (img) => img.getAttribute('alt') ?? ''),
+  }));
 }
 
 // Has a line with an emote name in capitals, which they take out. SOOP draws its emoticons as

@@ -35,6 +35,9 @@ export const TEXT_SELECTOR = '.message-text .text-original, [data-a-target="chat
  */
 export const NOT_TEXT_SELECTOR = 'button, .emoticon + span';
 
+/** The name of an emoticon: that same code. The picture carries no `alt` of its own, and a sticker says nothing more. */
+export const EMOTE_NAME_SELECTOR = '.message-text .emoticon + span';
+
 /** SOOP's notices have their own containers (above): no text needs telling apart. */
 export const NOTICE_TEXT = /(?!)/;
 

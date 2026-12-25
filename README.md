@@ -102,7 +102,7 @@ written from real lives read signed out on 2026-12-18 and from SOOP's own chat s
 |---|---|
 | The list | `#chat_area`, which keeps the last 200 lines |
 | A message | `.chatting-list-item` with a `user-type`. Notices and whispers have none |
-| Its text | `.text-original` inside `.message-text`. Emoticons are images followed by a hidden code, and both stay out |
+| Its text | `.text-original` inside `.message-text`. Emoticons are images followed by a hidden code, and both stay out. The code is the name a blocked word is compared with |
 | Its author | the `user_nick` attribute of the name button |
 | Gifts and stickers | rows without a `.message-text`: nothing to translate |
 | Where the translation goes | `.message-text`, so "same line" and "in place" stay on the author's line |
@@ -198,7 +198,8 @@ or more still counts (`fiiish`). From four letters on, so do digits and signs us
 did not type and digits stuck to the end (`casino777`), as long as one real letter is left. Capitals (`SCHEISSE` for
 `scheiße`) and bold or wide letters count as the plain ones. End a word with `*` to catch everything that starts the same:
 `viewbot*` hides `viewbots` and `viewbotting`. Several stars are taken as typed: `bit**` does not hide `bits`. In a name
-after `@`, only the exact word counts: `king` does not hide `@king99`.
+after `@`, only the exact word counts: `king` does not hide `@king99`. A comma separates two words: `fish, spam` hides both.
+The name of an emoticon hides the messages that use it: `샤방` hides those with `/샤방/`.
 
 **A line in a language I did not allow was sent to the translation service.** When the extension cannot tell a line's
 language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
@@ -231,5 +232,18 @@ describe('characters nobody sees', () => {
 
   it('stay where they make an emoji or a Persian word', () => {
     for (const text of ['🏳️‍🌈', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'می‌خوام']) expect(read(text)).toBe(text);
+  });
+});
+
+// SOOP's picture carries no name: the code a viewer types for it follows in a hidden span.
+describe('extractEmoteNames', () => {
+  it('names the emoticons of the message by the code beside each', () => {
+    const row = mount(soopChat(messageRow('안녕하세요 ', '시청자1', `${emoji('/샤방/')} 최고 ${emoji('/하트/')}`)));
+    expect(extractEmoteNames(row)).toEqual(['/샤방/', '/하트/']);
+    expect(extractEmoteNames(mount(soopChat(messageRow('안녕하세요'))))).toEqual([]);
+  });
+
+  it('takes no name from a sticker, whose picture only says that it is one', () => {
+    expect(extractEmoteNames(mount(soopChat(stickerRow())))).toEqual([]);
   });
 });

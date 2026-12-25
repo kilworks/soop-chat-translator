@@ -10,6 +10,7 @@ import {
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
+  EMOTE_NAME_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
   NOT_TEXT_SELECTOR,
@@ -164,6 +165,11 @@ export function extractMessageText(row: Element): string {
   });
   const text = asRead(parts.map(readWords).join(' '));
   return NOTICE_TEXT.test(text) ? '' : text;
+}
+
+/** The emoticons of the message, by name: the code a viewer types for each ("/name/"). */
+export function extractEmoteNames(row: Element): string[] {
+  return Array.from(row.querySelectorAll(EMOTE_NAME_SELECTOR), (code) => code.textContent?.trim() ?? '').filter(Boolean);
 }
 
 /** The author of a row, as its button states it. SOOP shows names whole, signed out included. */
