@@ -38,6 +38,18 @@ describe('emotes in your own message', () => {
     expect(remettreEmotes('hello', 'bonjour')).toBe('hello');
   });
 
+  it('keeps a word shouted at its end, in lower case, outside links and names', () => {
+    expect(motsPourMoteur('letsGOOO on gagne')).toBe('letsgooo on gagne');
+    expect(remettreEmotes("let's go we win", 'letsGOOO on gagne')).toBe("let's go we win");
+    expect(remettreEmotes('the code', 'le code abCCCdE')).toBe('the code abCCCdE');
+    expect(motsPourMoteur('regarde https://x.io/abcGGGG @joeOOOO')).toBe('regarde https://x.io/abcGGGG @joeOOOO');
+  });
+
+  it('takes an emote name held at its end for an emote, not a word held that way', () => {
+    for (const emote of ['kekwWWW', 'copiumMMM', 'sadKEKWWW', 'monkaSSS', 'xdDDDD', 'hahaHAAAA']) expect(motsPourMoteur(`so funny ${emote} really`), emote).toBe('so funny really');
+    for (const word of ['letsGOOOO', 'nopePPP', 'whatTTT']) expect(motsPourMoteur(`so funny ${word} really`), word).toBe(`so funny ${word.toLowerCase()} really`);
+  });
+
   it('treats an emote name typed as a word like an emote', () => {
     expect(motsPourMoteur('regarde ce chat PepePls')).toBe('regarde ce chat'); // what 7TV's Tab writes
     expect(motsPourMoteur('pepeLaugh trop drole')).toBe('trop drole');
@@ -343,5 +355,26 @@ describe('the handle rule after the full-width at sign, in the composer', () => 
   });
   it('leaves a one character handle as text', () => {
     expect(maskProtected('\uFF205 고마워').tokens).toEqual([]);
+  });
+});
+
+describe('a real name shaped like an emote name', () => {
+  it('stays in the sentence the engine translates', () => {
+    for (const text of ['I use macOS every day', 'my youTube channel is live', 'we play gtaRP tonight', 'he was on afreecaTV before']) {
+      expect(motsPourMoteur(text)).toBe(text);
+    }
+    expect(motsPourMoteur('so funny pepeLaugh on youTube')).toBe('so funny on youTube');
+    expect(motsPourMoteur("macOS's update, youTube!")).toBe("macOS's update, youTube!");
+  });
+
+  it('is kept for a site, a game, a product, a person and a German plural', () => {
+    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen', 'gamingPCs', 'youTubers', 'liverpoolFC', 'characterAI'];
+    expect(names.filter((w) => motsPourMoteur(`I saw ${w} today`) !== `I saw ${w} today`)).toEqual([]);
+  });
+
+  it('still takes out an emote name that ends like a product or holds one', () => {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'wavePC', 'kekTV', 'omegaPC', 'pogOS']) {
+      expect(motsPourMoteur(`so funny ${w} really`), w).toBe('so funny really');
+    }
   });
 });
