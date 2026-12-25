@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
-import { soopChat, messageRow } from './soopFixtures';
+import { soopChat, messageRow, stickerRow } from './soopFixtures';
 
 /** The list holding rows: the one the observer binds. */
 const boundList = (): Element =>
@@ -364,6 +364,17 @@ describe('a translation removed by the site', () => {
     host.querySelector('.kt-translation')!.remove();
     cb?.([{ target: host, removedNodes: [gone], addedNodes: [] } as unknown as MutationRecord], {} as MutationObserver);
     expect(host.hasAttribute('data-kt-tr')).toBe(false);
+    obs.stop();
+  });
+});
+
+describe('a row with nothing to translate', () => {
+  it('is told, with whether the line was deleted', () => {
+    document.body.innerHTML = soopChat(messageRow('hola amigos', 'bob') + stickerRow('bob'));
+    const told: [Element, boolean][] = [];
+    const obs = new ChatObserver(() => {}, () => false, (row, deleted) => told.push([row, deleted]));
+    obs.start();
+    expect(told).toEqual([[boundList().lastElementChild, false]]);
     obs.stop();
   });
 });

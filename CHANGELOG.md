@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, About: "Report a bug" copies a form with your version, browser and engine and opens Discord. "Correct the interface text" does the same for a badly translated button.
 - After 200 translated lines on a page, the chat invites you once to report wrong translations. It never asks again.
 - These texts are translated in all 43 languages.
+- Options, Filters: "Languages I already read". Messages in the languages you tick stay as they are, everything else is translated.
+- Options, Filters: "Hide messages from blocked users", off by default. On, their messages and stickers leave the chat, those already on screen included. Turning it off brings them back.
 
 ### Fixed
 
@@ -38,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The "…" that marks a line waiting for its translation appears after one second instead of a quarter of a second, so it no longer flashes on lines that are translated right away. In "translate on hover" mode it still comes at once, since you asked for that line.
+- Options, Filters: a blocked word is also found when it is disguised. "fish" hides "fiiish", "f1sh" and "f!sh", "casino" hides "c@sino" and "casino777", and a star at the end takes everything that starts the same ("viewbot*"). Short words and real words around them are left alone.
+- With languages picked in the allowlist, a line whose language the extension cannot tell is now translated instead of dropped. If the service finds it is in a language you did not pick, the line is left as it is.
+- Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
+- Options, Filters: the address of a live pasted in a channel list ("play.sooplive.com/streamer/123") counts as its streamer. It matched nothing, and in the channel allowlist it stopped every translation.
 
 ## [1.0.0] - 2026-12-18
 

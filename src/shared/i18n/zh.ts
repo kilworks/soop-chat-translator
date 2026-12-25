@@ -122,6 +122,10 @@ export const zh: Record<string, string> = {
   'one channel number per line (from its address)': '每行一个直播间号（网址中的数字）',
   'one username per line': '每行一个用户名',
   'Hide messages containing': '隐藏包含以下内容的消息',
+  "Hide messages from blocked users": "隐藏黑名单用户的消息",
+  "Languages I already read": "我已经看得懂的语言",
+  "Messages in these languages stay as they are. Everything else is translated.": "这些语言的消息保持原样，其余全部翻译。",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在内。在末尾加上星号，开头相同的词全部算在内：viewbot*",
   'one keyword per line, e.g. !fish': '每行一个关键词，例如 !fish',
   'Glossary': '术语表',
   'Words the engines keep getting wrong for your channels. Each line replaces the left side with the right side, after translating.':

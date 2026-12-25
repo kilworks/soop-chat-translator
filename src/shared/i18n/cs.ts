@@ -124,6 +124,10 @@ export const cs: Record<string, string> = {
   'one channel number per line (from its address)': 'jedno číslo kanálu na řádek (z jeho adresy)',
   'one username per line': 'jedno uživatelské jméno na řádek',
   'Hide messages containing': 'Skrýt zprávy obsahující',
+  "Hide messages from blocked users": "Skrýt zprávy od blokovaných uživatelů",
+  "Languages I already read": "Jazyky, kterým už rozumím",
+  "Messages in these languages stay as they are. Everything else is translated.": "Zprávy v těchto jazycích zůstanou, jak jsou. Vše ostatní se přeloží.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Zachytí i f1sh a fiiish. Hvězdička na konci zachytí každé slovo se stejným začátkem: viewbot*",
   'one keyword per line, e.g. !fish': 'jedno klíčové slovo na řádek, např. !fish',
   'Glossary': 'Slovník',
   'Words the engines keep getting wrong for your channels. Each line replaces the left side with the right side, after translating.':

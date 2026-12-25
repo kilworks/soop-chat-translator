@@ -124,6 +124,10 @@ export const sk: Record<string, string> = {
   'one channel number per line (from its address)': 'jedno číslo kanála na riadok (z jeho adresy)',
   'one username per line': 'jedno používateľské meno na riadok',
   'Hide messages containing': 'Skryť správy obsahujúce',
+  "Hide messages from blocked users": "Skryť správy od blokovaných používateľov",
+  "Languages I already read": "Jazyky, ktorým už rozumiem",
+  "Messages in these languages stay as they are. Everything else is translated.": "Správy v týchto jazykoch ostanú, ako sú. Všetko ostatné sa preloží.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Zachytí aj f1sh a fiiish. Hviezdička na konci zachytí každé slovo s rovnakým začiatkom: viewbot*",
   'one keyword per line, e.g. !fish': 'jedno kľúčové slovo na riadok, napr. !fish',
   'Glossary': 'Slovník',
   'Words the engines keep getting wrong for your channels. Each line replaces the left side with the right side, after translating.':

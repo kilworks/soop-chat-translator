@@ -122,6 +122,10 @@ export const yue: Record<string, string> = {
   'one channel number per line (from its address)': '每行一個直播間號碼（網址入面嗰個）',
   'one username per line': '每行一個使用者名稱',
   'Hide messages containing': '隱藏包含以下內容嘅訊息',
+  "Hide messages from blocked users": "隱藏已封鎖使用者嘅訊息",
+  "Languages I already read": "我本身識睇嘅語言",
+  "Messages in these languages stay as they are. Everything else is translated.": "呢啲語言嘅訊息會保持原樣，其餘全部翻譯。",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 同 fiiish 都會計埋。喺尾加星號，開頭一樣嘅字全部都計：viewbot*",
   'one keyword per line, e.g. !fish': '每行一個關鍵字，例如 !fish',
   'Glossary': '詞彙表',
   'Words the engines keep getting wrong for your channels. Each line replaces the left side with the right side, after translating.':

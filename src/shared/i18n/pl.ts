@@ -124,6 +124,10 @@ export const pl: Record<string, string> = {
   'one channel number per line (from its address)': 'jeden numer kanału w wierszu (z jego adresu)',
   'one username per line': 'jedna nazwa użytkownika w wierszu',
   'Hide messages containing': 'Ukrywaj wiadomości zawierające',
+  "Hide messages from blocked users": "Ukrywaj wiadomości zablokowanych użytkowników",
+  "Languages I already read": "Języki, które już znam",
+  "Messages in these languages stay as they are. Everything else is translated.": "Wiadomości w tych językach zostają bez zmian. Cała reszta jest tłumaczona.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Wykrywa też f1sh i fiiish. Gwiazdka na końcu wykrywa każde słowo o takim samym początku: viewbot*",
   'one keyword per line, e.g. !fish': 'jedno słowo kluczowe w wierszu, np. !fish',
   'Glossary': 'Słownik',
   'Words the engines keep getting wrong for your channels. Each line replaces the left side with the right side, after translating.':
