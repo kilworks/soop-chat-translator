@@ -73,6 +73,38 @@ describe('a tab that is hidden and paused', () => {
     await attendre(60);
     expect(recues.some((r) => r.includes('une ligne pendant que l onglet dort'))).toBe(true);
   });
+
+  it('comes back on the newest line when a translation landed under it meanwhile', async () => {
+    let resized: () => void = () => {};
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resized = cb;
+        }
+        observe(): void {}
+        disconnect(): void {
+          resized = () => {};
+        }
+      },
+    );
+    page('/kt_bas');
+    let height = 1000;
+    let top = 500;
+    Object.defineProperties(liste(), {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => 500 },
+      scrollTop: { get: () => top, set: (v: number) => (top = Math.min(v, height - 500)) },
+    });
+    await injecter('bas');
+    const masque = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    height = 1100; // asked before the tab was hidden, drawn after
+    masque.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    resized();
+    expect(top).toBe(600);
+  });
 });
 
 describe('a copy that was replaced', () => {

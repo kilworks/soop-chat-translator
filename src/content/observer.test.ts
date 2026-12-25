@@ -203,6 +203,46 @@ describe('a reader scrolled up in the list', () => {
   });
 });
 
+describe('a reader on the newest message', () => {
+  it('stays there when a translation lands while the tab is hidden', () => {
+    let resized: () => void = () => {};
+    let live = 0;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resized = cb;
+          live++;
+        }
+        observe(): void {}
+        disconnect(): void {
+          live--;
+          resized = () => {};
+        }
+      },
+    );
+    const list = boundList() as HTMLElement;
+    let height = 1000;
+    let top = 500;
+    Object.defineProperties(list, {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => 500 },
+      scrollTop: { get: () => top, set: (v: number) => (top = Math.min(v, height - 500)) },
+    });
+    const obs = new ChatObserver(() => {});
+    obs.start();
+    obs.pause();
+    height = 1100;
+    obs.start();
+    resized();
+    expect(live).toBe(1);
+    expect(list.scrollTop).toBe(600);
+
+    obs.stop();
+    expect(live).toBe(0);
+  });
+});
+
 describe('waiting for the list', () => {
   const LISTE = soopChat(messageRow('hola amigos', 'bob'));
   const vivants = () => created.filter((o) => o.target && !o.disconnected);

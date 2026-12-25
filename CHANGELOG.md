@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A server error from Google no longer loses the line: the same request goes out once more through Google's other address before the next service is asked.
 - The writing preview leaves chat commands alone. "/w name message", "/ban name" or "!command text" was translated whole, name and command included, and Tab put that in the message box. Behind "/me", or a "!command" followed by three words or more, only the sentence is translated and the command stays as you typed it. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is never translated, in the chat either, however long it is.
 - A "!command" followed by a sentence in Japanese, Chinese or Thai is translated, in the chat and in the writing preview. These languages put no space between words, so the whole sentence counted as one word.
+- The chat stays on its newest line when you come back to the tab. A translation asked before you left could land under the last line while the tab was hidden, and the chat then stayed stuck above its end.
 
 ### Changed
 
