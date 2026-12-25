@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a Mac, Cmd+Enter pressed on a word still open puts the translation in the box once the word closes. It was lost.
 - DeepL is tried again as soon as you correct its key, and a message you write in another language no longer puts Google ahead of a DeepL that works.
 - One blank answer from Google among others no longer makes the extension give up on that service for a moment.
+- Your glossary writes "$" signs exactly as you typed them.
 
 ### Changed
 
