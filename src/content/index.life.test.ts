@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defaultSettings } from '~/shared/settings';
+import { defaultSettings, type Settings } from '~/shared/settings';
+import { pickInjectionTarget } from './selectors';
 import { soopChat, messageRow } from './soopFixtures';
 
 /**
@@ -9,11 +10,16 @@ import { soopChat, messageRow } from './soopFixtures';
 
 const recues: string[] = [];
 let nom = '';
+let annoncer: (s: Settings) => void = () => undefined;
+const reglages = (): Settings => ({ ...defaultSettings(), enabled: true });
 
 vi.mock('~/shared/settingsClient', () => ({
-  fetchSettings: () => Promise.resolve({ ...defaultSettings(), enabled: true }),
+  fetchSettings: () => Promise.resolve(reglages()),
   patchSettings: () => Promise.resolve(defaultSettings()),
-  watchSettings: () => () => undefined,
+  watchSettings: (cb: (s: Settings) => void) => {
+    annoncer = cb;
+    return () => undefined;
+  },
 }));
 vi.mock('./pipeline', () => ({
   TranslationPipeline: class {
@@ -146,5 +152,26 @@ describe('a page with no chat', () => {
     page('/kt_style');
     await injecter('chaine');
     expect(document.querySelector('style#kt-inject-style')).not.toBeNull();
+  });
+});
+
+describe('a word taken off the blocked list', () => {
+  it('gives the lines it hid to be translated, not only to be seen', async () => {
+    const mots = (blockedKeywords: string[]): void => annoncer({ ...reglages(), pauseWhenHidden: false, blockedKeywords });
+    page('/chaine');
+    await injecter('a');
+    mots(['hola']);
+    await attendre(20);
+    recues.length = 0;
+    mots(['autre']);
+    mots([]);
+    await attendre(20);
+    expect(recues).toEqual(['a:hola amigo que tal', 'a:hola amigo que tal']);
+    // A line that has its answer is not asked again.
+    recues.length = 0;
+    pickInjectionTarget(document.querySelector('[data-kt-id]')!).setAttribute('title', 'why');
+    mots(['autre']);
+    await attendre(20);
+    expect(recues).toEqual([]);
   });
 });

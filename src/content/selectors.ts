@@ -21,6 +21,7 @@ import {
   USERNAME_ATTR,
   USERNAME_SELECTOR,
 } from './platform';
+import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
   containers: LIST_SELECTORS,
@@ -161,11 +162,7 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  const text = parts
-    .map(readWords)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = asRead(parts.map(readWords).join(' '));
   return NOTICE_TEXT.test(text) ? '' : text;
 }
 

@@ -54,6 +54,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Display: a slider is saved when you let it go. Dragging it could use up the saves the browser allows in a minute, and the settings were then refused with a message about your lists.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
 - A translation you double-click to copy no longer stays pale.
+- Options, Filters: a blocked word is also found when its capitals are other letters ("scheiße" hides "SCHEISSE", the Turkish "sıkıcı" hides "SIKICI") and when it is written in bold or wide letters ("𝗖𝗮𝘀𝗶𝗻𝗼").
+- A message that holds an invisible character no longer sends "KEKW" or laughter to be translated, nor gets the same message translated twice.
+- The writing preview comes back when you type again a text you had just erased.
+- Lines that a word taken off the blocked list gives back are translated too.
+- With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
+- The language button in the message box comes and goes with its setting, without reloading the page.
 
 ### Changed
 
