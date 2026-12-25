@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A link, even written without https ("example.com/page"), comes out of the translation exactly as it was typed, in its place in the sentence, and your glossary leaves it alone. It used to be cut out, and "go to example.com/page for the gift" reached you as "go for the gift". Words with a dot that only look like a link are kept as words.
 - Names such as "macOS", "youTube", "gtaRP" or "afreecaTV" are no longer taken for emotes and dropped from the sentence in the writing preview.
 - A word shouted at its end reads better: "letsGOOOO" is no longer dropped by the writing preview, and the chat asks for it in small letters, where it came back half translated.
+- Words typed against an emoticon are no longer stuck together before being translated.
 
 ### Changed
 

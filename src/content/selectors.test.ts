@@ -60,6 +60,18 @@ describe('extractMessageText', () => {
     expect(extractMessageText(row)).toBe('방송 잘 보고 있어요 최고');
   });
 
+  // Typed against the words around it, an emoticon glued them into one.
+  it('keeps the words on both sides of an emoticon apart', () => {
+    expect(extractMessageText(mount(soopChat(messageRow('안녕하세요', '시청자1', `${emoji()}반가워요`))))).toBe('안녕하세요 반가워요');
+    expect(extractMessageText(mount(soopChat(messageRow('hola ', '시청자1', `${emoji()}${emoji('/하트/')} amigo`))))).toBe('hola amigo');
+  });
+
+  it('reads one run of text the page split in two as one', () => {
+    const row = mount(soopChat(messageRow('')));
+    row.querySelector('.text-original')!.append('안녕', document.createComment(''), '하세요');
+    expect(extractMessageText(row)).toBe('안녕하세요');
+  });
+
   it('reads nothing from a message made only of emoticons', () => {
     expect(extractMessageText(mount(soopChat(messageRow('', '시청자1', emoji() + emoji('/하트/')))))).toBe('');
   });

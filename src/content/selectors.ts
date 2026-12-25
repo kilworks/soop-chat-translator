@@ -127,14 +127,16 @@ export function matchesMessageRow(el: Element): boolean {
   return el instanceof HTMLElement && el.matches(ROW_SELECTOR);
 }
 
-/** The text of a fragment, a line break read as a space, without what `NOT_TEXT_SELECTOR` names. */
+/**
+ * The text of a fragment, without what `NOT_TEXT_SELECTOR` names. A line break, an image or a part
+ * left out stands for a space, or two words typed against an emoticon were read as one.
+ */
 function readWords(el: Element): string {
   if (!el.firstElementChild) return el.textContent ?? '';
   let out = '';
   for (const n of el.childNodes) {
     if (!(n instanceof Element)) out += n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '') : '';
-    else if (n.tagName === 'BR') out += ' ';
-    else if (!n.matches(NOT_TEXT_SELECTOR)) out += readWords(n);
+    else out += n.matches('br, img') || n.matches(NOT_TEXT_SELECTOR) ? ' ' : readWords(n);
   }
   return out;
 }
