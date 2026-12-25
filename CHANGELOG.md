@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Activity: the languages seen in chat have their names in the interface language you chose, not in the one of the browser.
 - Options, Display: a slider is saved when you let it go. Dragging it could use up the saves the browser allows in a minute, and the settings were then refused with a message about your lists.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
+- A translation you double-click to copy no longer stays pale.
 
 ### Changed
 
