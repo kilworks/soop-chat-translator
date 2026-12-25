@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While the writing preview refreshes after you typed more, Tab no longer moves you out of the message box, and Escape closes the preview for good.
 - Writing Korean or Vietnamese: Tab, Escape and Ctrl+Enter act on the preview even while the last letter is still open. They did nothing there, and Tab left the message box. With Japanese or Chinese they stay with the input method while it composes a word, and no longer reach the site. In the language lists, the Enter that confirms a word no longer picks a language.
 - On a Mac, Cmd+Enter pressed on a word still open puts the translation in the box once the word closes. It was lost.
+- DeepL is tried again as soon as you correct its key, and a message you write in another language no longer puts Google ahead of a DeepL that works.
 
 ### Changed
 
