@@ -95,6 +95,7 @@ export const hi: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'अपनी सेटिंग को JSON फ़ाइल में सेव करें, या किसी दूसरे ब्राउज़र में रीस्टोर करें।',
   'Export settings': 'सेटिंग एक्सपोर्ट करें',
   'Import settings': 'सेटिंग इम्पोर्ट करें',
+  "The exported file contains channel names: check it before you share it.": "निर्यात की गई फ़ाइल में चैनल नाम हैं: इसे साझा करने से पहले इसकी जांच करें।",
   'Invalid settings file': 'सेटिंग फ़ाइल मान्य नहीं है',
   'cache hit rate, last 7 days': 'कैश हिट दर, पिछले 7 दिन',
   'Minimum message length': 'मैसेज की न्यूनतम लंबाई',

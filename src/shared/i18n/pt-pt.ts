@@ -95,6 +95,7 @@ export const pt_pt: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Guarda as tuas definições num ficheiro JSON ou restaura-as noutro navegador.',
   'Export settings': 'Exportar definições',
   'Import settings': 'Importar definições',
+  "The exported file contains channel names: check it before you share it.": "O ficheiro exportado contém nomes de canais: verifique-o antes de o partilhar.",
   'Invalid settings file': 'Ficheiro de definições inválido',
   'cache hit rate, last 7 days': 'taxa de acerto da cache, últimos 7 dias',
   'Minimum message length': 'Tamanho mínimo da mensagem',

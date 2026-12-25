@@ -95,6 +95,7 @@ export const ta: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'உங்கள் உள்ளமைவை JSON கோப்பில் சேமிக்கவும், அல்லது வேறொரு உலாவியில் மீட்டெடுக்கவும்.',
   'Export settings': 'அமைப்புகளை ஏற்றுமதி செய்யவும்',
   'Import settings': 'அமைப்புகளை இறக்குமதி செய்யவும்',
+  "The exported file contains channel names: check it before you share it.": "ஏற்றுமதி செய்யப்பட்ட கோப்பில் சேனல் பெயர்கள் உள்ளன: அதைப் பகிர்வதற்கு முன் அதைச் சரிபார்க்கவும்.",
   'Invalid settings file': 'அமைப்புகள் கோப்பு தவறானது',
   'cache hit rate, last 7 days': 'கேஷ் வெற்றி விகிதம், கடந்த 7 நாட்கள்',
   'Minimum message length': 'செய்தியின் குறைந்தபட்ச நீளம்',

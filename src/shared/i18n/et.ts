@@ -95,6 +95,7 @@ export const et: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Salvesta oma seadistus JSON-faili või taasta see teises brauseris.',
   'Export settings': 'Ekspordi seaded',
   'Import settings': 'Impordi seaded',
+  "The exported file contains channel names: check it before you share it.": "Eksporditud fail sisaldab kanalite nimesid: kontrollige seda enne jagamist.",
   'Invalid settings file': 'Seadete fail on vigane',
   'cache hit rate, last 7 days': 'vahemälutabamuste määr, viimased 7 päeva',
   'Minimum message length': 'Sõnumi minimaalne pikkus',

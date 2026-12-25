@@ -95,6 +95,7 @@ export const ca: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': "Desa els teus paràmetres en un fitxer JSON o restaura'ls en un altre navegador.",
   'Export settings': 'Exporta els paràmetres',
   'Import settings': 'Importa els paràmetres',
+  "The exported file contains channel names: check it before you share it.": "El fitxer exportat conté noms de canals: comproveu-lo abans de compartir-lo.",
   'Invalid settings file': 'Fitxer de paràmetres no vàlid',
   'cache hit rate, last 7 days': 'encerts de la memòria cau, últims 7 dies',
   'Minimum message length': 'Longitud mínima del missatge',

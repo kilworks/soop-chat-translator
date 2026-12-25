@@ -95,6 +95,7 @@ export const id: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Simpan konfigurasi ke file JSON, atau pulihkan di browser lain.',
   'Export settings': 'Ekspor pengaturan',
   'Import settings': 'Impor pengaturan',
+  "The exported file contains channel names: check it before you share it.": "File yang diekspor berisi nama saluran: periksa sebelum Anda membagikannya.",
   'Invalid settings file': 'File pengaturan tidak valid',
   'cache hit rate, last 7 days': 'rasio cache hit, 7 hari terakhir',
   'Minimum message length': 'Panjang pesan minimum',

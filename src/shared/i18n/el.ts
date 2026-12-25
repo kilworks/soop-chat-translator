@@ -95,6 +95,7 @@ export const el: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Αποθήκευσε τις ρυθμίσεις σου σε αρχείο JSON ή επανάφερέ τες σε άλλο πρόγραμμα περιήγησης.',
   'Export settings': 'Εξαγωγή ρυθμίσεων',
   'Import settings': 'Εισαγωγή ρυθμίσεων',
+  "The exported file contains channel names: check it before you share it.": "Το εξαγόμενο αρχείο περιέχει ονόματα καναλιών: ελέγξτε το πριν το μοιραστείτε.",
   'Invalid settings file': 'Μη έγκυρο αρχείο ρυθμίσεων',
   'cache hit rate, last 7 days': 'ποσοστό επιτυχιών προσωρινής μνήμης, τελευταίες 7 ημέρες',
   'Minimum message length': 'Ελάχιστο μήκος μηνύματος',

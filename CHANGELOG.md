@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With languages picked in the allowlist, a line whose language the extension cannot tell is now translated instead of dropped. If the service finds it is in a language you did not pick, the line is left as it is.
 - Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
 - Options, Filters: the address of a live pasted in a channel list ("play.sooplive.com/streamer/123") counts as its streamer. It matched nothing, and in the channel allowlist it stopped every translation.
+- Options, Advanced: exported settings now hold your paused channels and the language kept for each channel, as in Kick Chat Translator. A line beside the button says that channel names are in the file. Importing a file without them keeps yours.
 
 ## [1.0.0] - 2026-12-18
 

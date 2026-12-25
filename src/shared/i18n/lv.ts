@@ -95,6 +95,7 @@ export const lv: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Saglabā savu konfigurāciju JSON failā vai atjauno to citā pārlūkā.',
   'Export settings': 'Eksportēt iestatījumus',
   'Import settings': 'Importēt iestatījumus',
+  "The exported file contains channel names: check it before you share it.": "Eksportētajā failā ir kanālu nosaukumi: pārbaudiet to pirms kopīgošanas.",
   'Invalid settings file': 'Nederīgs iestatījumu fails',
   'cache hit rate, last 7 days': 'kešatmiņas trāpījumu īpatsvars pēdējās 7 dienās',
   'Minimum message length': 'Minimālais ziņas garums',

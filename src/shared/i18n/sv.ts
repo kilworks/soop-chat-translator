@@ -190,6 +190,7 @@ export const sv: Record<string, string> = {
     'Exportera inställningar',
   'Import settings':
     'Importera inställningar',
+  "The exported file contains channel names: check it before you share it.": "Den exporterade filen innehåller kanalnamn: kontrollera den innan du delar den.",
   'Invalid settings file':
     'Ogiltig inställningsfil',
   'cache hit rate, last 7 days':

@@ -95,6 +95,7 @@ export const ro: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Salvează configurația într-un fișier JSON sau restaureaz-o într-un alt browser.',
   'Export settings': 'Exportă setările',
   'Import settings': 'Importă setările',
+  "The exported file contains channel names: check it before you share it.": "Fișierul exportat conține nume de canale: verificați-l înainte de a-l partaja.",
   'Invalid settings file': 'Fișier de setări nevalid',
   'cache hit rate, last 7 days': 'rata de reutilizare din cache, ultimele 7 zile',
   'Minimum message length': 'Lungimea minimă a mesajului',

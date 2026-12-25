@@ -95,6 +95,7 @@ export const bg: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Запазете настройките във файл JSON или ги възстановете в друг браузър.',
   'Export settings': 'Експортиране на настройките',
   'Import settings': 'Импортиране на настройките',
+  "The exported file contains channel names: check it before you share it.": "Експортираният файл съдържа имена на канали: проверете го, преди да го споделите.",
   'Invalid settings file': 'Невалиден файл с настройки',
   'cache hit rate, last 7 days': 'попадения в кеша за 7 дни',
   'Minimum message length': 'Минимална дължина на съобщението',

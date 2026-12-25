@@ -95,6 +95,7 @@ export const no: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Lagre innstillingene dine i en JSON-fil, eller gjenopprett dem i en annen nettleser.',
   'Export settings': 'Eksporter innstillinger',
   'Import settings': 'Importer innstillinger',
+  "The exported file contains channel names: check it before you share it.": "Den eksporterte filen inneholder kanalnavn: sjekk den før du deler den.",
   'Invalid settings file': 'Ugyldig innstillingsfil',
   'cache hit rate, last 7 days': 'treff i hurtigbufferen, siste 7 dager',
   'Minimum message length': 'Minste meldingslengde',

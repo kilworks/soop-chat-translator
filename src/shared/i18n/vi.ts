@@ -95,6 +95,7 @@ export const vi: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Lưu cấu hình vào tệp JSON, hoặc khôi phục trên trình duyệt khác.',
   'Export settings': 'Xuất cài đặt',
   'Import settings': 'Nhập cài đặt',
+  "The exported file contains channel names: check it before you share it.": "Tệp đã xuất chứa tên kênh: hãy kiểm tra tệp trước khi chia sẻ.",
   'Invalid settings file': 'Tệp cài đặt không hợp lệ',
   'cache hit rate, last 7 days': 'tỷ lệ trúng bộ nhớ đệm, 7 ngày qua',
   'Minimum message length': 'Độ dài tin nhắn tối thiểu',

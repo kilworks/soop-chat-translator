@@ -95,6 +95,7 @@ export const tl: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'I-save ang mga setting mo sa JSON file, o ibalik ito sa ibang browser.',
   'Export settings': 'I-export ang mga setting',
   'Import settings': 'I-import ang mga setting',
+  "The exported file contains channel names: check it before you share it.": "Ang na-export na file ay naglalaman ng mga pangalan ng channel: suriin ito bago mo ito ibahagi.",
   'Invalid settings file': 'Hindi valid ang settings file',
   'cache hit rate, last 7 days': 'cache hit rate, huling 7 araw',
   'Minimum message length': 'Pinakamaikling haba ng mensahe',

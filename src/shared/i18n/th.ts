@@ -95,6 +95,7 @@ export const th: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'บันทึกการตั้งค่าเป็นไฟล์ JSON หรือกู้คืนบนเบราว์เซอร์อื่น',
   'Export settings': 'ส่งออกการตั้งค่า',
   'Import settings': 'นำเข้าการตั้งค่า',
+  "The exported file contains channel names: check it before you share it.": "ไฟล์ที่ส่งออกมีชื่อช่อง: ตรวจสอบก่อนแชร์",
   'Invalid settings file': 'ไฟล์การตั้งค่าไม่ถูกต้อง',
   'cache hit rate, last 7 days': 'อัตราพบในแคช 7 วันที่ผ่านมา',
   'Minimum message length': 'ความยาวข้อความขั้นต่ำ',

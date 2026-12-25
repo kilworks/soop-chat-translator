@@ -95,6 +95,7 @@ export const tr: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Ayarlarını bir JSON dosyasına kaydet ya da başka bir tarayıcıya geri yükle.',
   'Export settings': 'Ayarları dışa aktar',
   'Import settings': 'Ayarları içe aktar',
+  "The exported file contains channel names: check it before you share it.": "Dışa aktarılan dosya kanal adlarını içeriyor: paylaşmadan önce kontrol edin.",
   'Invalid settings file': 'Geçersiz ayar dosyası',
   'cache hit rate, last 7 days': 'önbellekten yanıt oranı, son 7 gün',
   'Minimum message length': 'En kısa mesaj uzunluğu',

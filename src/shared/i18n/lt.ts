@@ -95,6 +95,7 @@ export const lt: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Išsaugok savo konfigūraciją JSON faile arba atkurk ją kitoje naršyklėje.',
   'Export settings': 'Eksportuoti nustatymus',
   'Import settings': 'Importuoti nustatymus',
+  "The exported file contains channel names: check it before you share it.": "Eksportuotame faile yra kanalų pavadinimai: prieš bendrindami jį patikrinkite.",
   'Invalid settings file': 'Netinkamas nustatymų failas',
   'cache hit rate, last 7 days': 'talpyklos pataikymų dalis per 7 dienas',
   'Minimum message length': 'Mažiausias žinutės ilgis',

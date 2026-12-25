@@ -95,6 +95,7 @@ export const hu: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Mentsd a beállításokat JSON-fájlba, vagy állítsd vissza őket egy másik böngészőben.',
   'Export settings': 'Beállítások exportálása',
   'Import settings': 'Beállítások importálása',
+  "The exported file contains channel names: check it before you share it.": "Az exportált fájl csatornaneveket tartalmaz: ellenőrizze, mielőtt megosztja.",
   'Invalid settings file': 'Érvénytelen beállításfájl',
   'cache hit rate, last 7 days': 'gyorsítótár-találati arány, elmúlt 7 nap',
   'Minimum message length': 'Minimális üzenethossz',

@@ -95,6 +95,7 @@ export const uk: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Збережіть налаштування у файл JSON або відновіть їх в іншому браузері.',
   'Export settings': 'Експортувати налаштування',
   'Import settings': 'Імпортувати налаштування',
+  "The exported file contains channel names: check it before you share it.": "Експортований файл містить назви каналів: перевірте його, перш ніж надавати доступ до нього.",
   'Invalid settings file': 'Недійсний файл налаштувань',
   'cache hit rate, last 7 days': 'влучань у кеш за 7 днів',
   'Minimum message length': 'Мінімальна довжина повідомлення',

@@ -95,6 +95,7 @@ export const ms: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Simpan konfigurasi anda ke fail JSON, atau pulihkan pada pelayar lain.',
   'Export settings': 'Eksport tetapan',
   'Import settings': 'Import tetapan',
+  "The exported file contains channel names: check it before you share it.": "Fail yang dieksport mengandungi nama saluran: semak ia sebelum anda berkongsinya.",
   'Invalid settings file': 'Fail tetapan tidak sah',
   'cache hit rate, last 7 days': 'kadar hit cache, 7 hari lepas',
   'Minimum message length': 'Panjang mesej minimum',

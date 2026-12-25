@@ -162,7 +162,8 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
 - **Filters**: bots, the languages you already read, users and a switch to hide their messages, channels, blocked words,
   source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-channel rate limit, backup and restore (the file never
-  holds your DeepL key, your MyMemory email or your Lingva server)
+  holds your DeepL key, your MyMemory email or your Lingva server; it does hold channel names, the paused ones and the
+  language kept for each included)
 - **Activity**: messages translated, cache hits, every language seen in chat, and why each of the last 50 lines was
   translated or left alone
 - **About**: this copy's version and how a message becomes a translation

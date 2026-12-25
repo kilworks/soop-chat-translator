@@ -95,6 +95,7 @@ export const it: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Salva la configurazione in un file JSON o ripristinala su un altro browser.',
   'Export settings': 'Esporta impostazioni',
   'Import settings': 'Importa impostazioni',
+  "The exported file contains channel names: check it before you share it.": "Il file esportato contiene nomi di canali: controllalo prima di condividerlo.",
   'Invalid settings file': 'File di impostazioni non valido',
   'cache hit rate, last 7 days': 'percentuale di richieste servite dalla cache, ultimi 7 giorni',
   'Minimum message length': 'Lunghezza minima del messaggio',

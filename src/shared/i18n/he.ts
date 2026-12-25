@@ -95,6 +95,7 @@ export const he: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'שמור את ההגדרות שלך בקובץ JSON, או שחזר אותן בדפדפן אחר.',
   'Export settings': 'ייצוא הגדרות',
   'Import settings': 'ייבוא הגדרות',
+  "The exported file contains channel names: check it before you share it.": "הקובץ המיוצא מכיל שמות ערוצים: בדוק אותו לפני שתשתף אותו.",
   'Invalid settings file': 'קובץ הגדרות לא תקין',
   'cache hit rate, last 7 days': 'שיעור הפגיעות במטמון, 7 הימים האחרונים',
   'Minimum message length': 'אורך הודעה מינימלי',

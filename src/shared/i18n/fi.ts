@@ -95,6 +95,7 @@ export const fi: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Tallenna asetuksesi JSON-tiedostoon tai palauta ne toisessa selaimessa.',
   'Export settings': 'Vie asetukset',
   'Import settings': 'Tuo asetukset',
+  "The exported file contains channel names: check it before you share it.": "Viety tiedosto sisältää kanavien nimiä: tarkista se ennen kuin jaat sen.",
   'Invalid settings file': 'Virheellinen asetustiedosto',
   'cache hit rate, last 7 days': 'välimuistiosumat, viimeiset 7 päivää',
   'Minimum message length': 'Viestin vähimmäispituus',

@@ -95,6 +95,7 @@ export const sl: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'Shranite nastavitve v datoteko JSON ali jih obnovite v drugem brskalniku.',
   'Export settings': 'Izvozi nastavitve',
   'Import settings': 'Uvozi nastavitve',
+  "The exported file contains channel names: check it before you share it.": "Izvožena datoteka vsebuje imena kanalov: preverite jo, preden jo daste v skupno rabo.",
   'Invalid settings file': 'Neveljavna datoteka z nastavitvami',
   'cache hit rate, last 7 days': 'delež zadetkov v predpomnilniku, zadnjih 7 dni',
   'Minimum message length': 'Najmanjša dolžina sporočila',

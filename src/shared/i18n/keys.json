@@ -94,6 +94,7 @@
   "Save your configuration to a JSON file, or restore it on another browser.",
   "Export settings",
   "Import settings",
+  "The exported file contains channel names: check it before you share it.",
   "Invalid settings file",
   "cache hit rate, last 7 days",
   "Minimum message length",

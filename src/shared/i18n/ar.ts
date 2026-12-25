@@ -95,6 +95,7 @@ export const ar: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'احفظ إعداداتك في ملف JSON، أو استعدها في متصفح آخر.',
   'Export settings': 'تصدير الإعدادات',
   'Import settings': 'استيراد الإعدادات',
+  "The exported file contains channel names: check it before you share it.": "يحتوي الملف الذي تم تصديره على أسماء القنوات: تحقق منه قبل مشاركته.",
   'Invalid settings file': 'ملف إعدادات غير صالح',
   'cache hit rate, last 7 days': 'نسبة الاستفادة من الذاكرة المؤقتة، آخر 7 أيام',
   'Minimum message length': 'الحد الأدنى لطول الرسالة',

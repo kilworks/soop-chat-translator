@@ -108,6 +108,7 @@ export const zh: Record<string, string> = {
     '把配置保存为 JSON 文件，或在另一个浏览器中恢复。',
   'Export settings': '导出设置',
   'Import settings': '导入设置',
+  "The exported file contains channel names: check it before you share it.": "导出的文件包含频道名称：分享前请先检查。",
   'Invalid settings file': '设置文件无效',
   'cache hit rate, last 7 days': '缓存命中率（近 7 天）',
   'Minimum message length': '最短消息长度',

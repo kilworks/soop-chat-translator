@@ -95,6 +95,7 @@ export const fa: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': 'تنظیمات خود را در یک فایل JSON ذخیره کنید یا در مرورگری دیگر بازیابی کنید.',
   'Export settings': 'برون‌بری تنظیمات',
   'Import settings': 'درون‌ریزی تنظیمات',
+  "The exported file contains channel names: check it before you share it.": "فایل صادر شده حاوی نام کانال است: قبل از اشتراک گذاری آن را بررسی کنید.",
   'Invalid settings file': 'فایل تنظیمات نامعتبر است',
   'cache hit rate, last 7 days': 'نرخ استفاده از حافظه پنهان، 7 روز اخیر',
   'Minimum message length': 'حداقل طول پیام',

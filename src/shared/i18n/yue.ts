@@ -108,6 +108,7 @@ export const yue: Record<string, string> = {
     '將設定儲存成 JSON 檔案，或者喺另一個瀏覽器還原。',
   'Export settings': '匯出設定',
   'Import settings': '匯入設定',
+  "The exported file contains channel names: check it before you share it.": "匯出的檔案包含頻道名稱：分享之前請睇清楚。",
   'Invalid settings file': '設定檔無效',
   'cache hit rate, last 7 days': '快取命中率（過去 7 日）',
   'Minimum message length': '訊息最短長度',

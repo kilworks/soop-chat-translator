@@ -110,6 +110,7 @@ export const pl: Record<string, string> = {
     'Zapisz konfigurację do pliku JSON lub przywróć ją w innej przeglądarce.',
   'Export settings': 'Eksportuj ustawienia',
   'Import settings': 'Importuj ustawienia',
+  "The exported file contains channel names: check it before you share it.": "Wyeksportowany plik zawiera nazwy kanałów: sprawdź go przed udostępnieniem.",
   'Invalid settings file': 'Nieprawidłowy plik ustawień',
   'cache hit rate, last 7 days': 'skuteczność pamięci podręcznej, ostatnie 7 dni',
   'Minimum message length': 'Minimalna długość wiadomości',

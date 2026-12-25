@@ -110,6 +110,7 @@ export const sk: Record<string, string> = {
     'Ulož konfiguráciu do súboru JSON alebo ju obnov v inom prehliadači.',
   'Export settings': 'Exportovať nastavenia',
   'Import settings': 'Importovať nastavenia',
+  "The exported file contains channel names: check it before you share it.": "Exportovaný súbor obsahuje názvy kanálov: pred zdieľaním ho skontrolujte.",
   'Invalid settings file': 'Neplatný súbor nastavení',
   'cache hit rate, last 7 days': 'úspešnosť vyrovnávacej pamäte, posledných 7 dní',
   'Minimum message length': 'Minimálna dĺžka správy',

@@ -203,6 +203,9 @@ export function AdvancedSection({ settings, onPatch, stats }: Props) {
             }}
           />
         </div>
+        <p class="text-xs text-kick-muted">
+          {t('The exported file contains channel names: check it before you share it.')}
+        </p>
         {importFailed && <p class="text-xs text-red-400">{t('Invalid settings file')}</p>}
       </section>
 

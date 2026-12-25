@@ -95,6 +95,7 @@ export const ja: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': '設定を JSON ファイルに保存して、別のブラウザで復元できます。',
   'Export settings': '設定をエクスポート',
   'Import settings': '設定をインポート',
+  "The exported file contains channel names: check it before you share it.": "エクスポートされたファイルにはチャンネル名が含まれています。共有する前に確認してください。",
   'Invalid settings file': '設定ファイルが正しくありません',
   'cache hit rate, last 7 days': 'キャッシュヒット率（直近7日間）',
   'Minimum message length': 'メッセージの最小文字数',

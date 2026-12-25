@@ -95,6 +95,7 @@ export const ko: Record<string, string> = {
   'Save your configuration to a JSON file, or restore it on another browser.': '설정을 JSON 파일로 저장하거나, 다른 브라우저에서 복원할 수 있습니다.',
   'Export settings': '설정 내보내기',
   'Import settings': '설정 가져오기',
+  "The exported file contains channel names: check it before you share it.": "내보낸 파일에는 채널 이름이 포함되어 있습니다. 공유하기 전에 확인하세요.",
   'Invalid settings file': '설정 파일이 올바르지 않습니다',
   'cache hit rate, last 7 days': '캐시 적중률, 최근 7일',
   'Minimum message length': '메시지 최소 길이',
