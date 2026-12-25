@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 - A message no longer gets the translation kept for another one that differs only by its end. "nice 👎" showed the answer of "nice 👍", "50€" the one of "50$", and a question the one of the same words without the question mark. Translations already stored are asked again once.
 - When a translation service stops answering for a group of messages, the next one of your list is asked in time. A timer late by a millisecond was enough to leave the whole group untranslated.
+- When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
 
 ### Changed
 
