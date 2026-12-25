@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The chat stays on its newest line when you come back to the tab. A translation asked before you left could land under the last line while the tab was hidden, and the chat then stayed stuck above its end.
 - The writing preview keeps the "!", the capitals and the emoji you add. After a pause, "hola" then "HOLA!" still offered the translation of "hola", and Tab put that in your message.
 - Drafts translated by the writing preview are no longer written to the translation cache on your device. The page remembers them until it is closed or reloaded.
+- A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
+- Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 
 ### Changed
 
