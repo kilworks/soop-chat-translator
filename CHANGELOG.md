@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Two settings changed at the same moment are both kept.
 - Options, Providers: the DeepL allowance is the one of the key in the box. Another key showed the numbers of the first one for half a minute, and a wrong key showed "0 / 0".
 - Options, Advanced: the numbers follow a cleared cache and reset statistics at once.
+- The numbers of the day start again at midnight, even before the first line of the new day. The popup's "Today" showed yesterday's.
 
 ### Changed
 
