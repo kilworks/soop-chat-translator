@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { linkMark } from '~/shared/links';
 import { mentionsOf, parseChatContent } from './emoteParser';
 
 describe('realText (what we actually translate)', () => {
@@ -124,7 +125,12 @@ describe('mentionsOf', () => {
   it('returns each @mention once, as typed', () => {
     expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual(['@mysite']);
     expect(mentionsOf('no mention here')).toEqual([]);
+  });
+  it('leaves the end of a site name with its @', () => {
+    expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
   });
 });
 
@@ -210,5 +216,19 @@ describe('the handle rule after the full-width at sign', () => {
   });
   it('reads no handle of one character', () => {
     expect(mentionsOf('\uFF205 \uFF20가 ok')).toEqual([]);
+  });
+});
+
+// Korean glues its particles on a link, and the full-width at sign may stand beside one.
+describe('a link in a Korean line', () => {
+  it.each([
+    ['play.sooplive.com/streamer/123에서 봐요', 'play.sooplive.com/streamer/123', '에서 봐요', []],
+    ['\uFF20별빛123 vod.sooplive.com/player/123 이거 봐', 'vod.sooplive.com/player/123', '이거 봐', ['@별빛123']],
+  ])('keeps its place in %s', (line, link, words, mentions) => {
+    const r = parseChatContent(line);
+    expect(r.links).toEqual([link]);
+    expect(r.realText).toBe(words);
+    expect(r.linked.replace(linkMark(0), link)).toBe(line.replace(/^\uFF20\S+ /, ''));
+    expect(r.mentions).toEqual(mentions);
   });
 });

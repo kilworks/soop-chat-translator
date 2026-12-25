@@ -1,12 +1,15 @@
 import { expect, vi } from 'vitest';
+import type { ParsedContent } from '~/content/emoteParser';
 
 /**
- * pipeline.filters.test.ts is shared with the sister extensions and draws the chat panel and the row
- * Kick and Twitch read. For that file alone the platform's selectors point at them, so that nothing
- * made for a test ships in platform/soop.ts. SOOP's own rows go through the same filters in
- * pipeline.soop.test.ts.
+ * Two test files shared with the sister extensions rely on what only Kick and Twitch do. For those
+ * files alone their site is put back, so that nothing made for a test ships in the code.
  */
-if (expect.getState().testPath?.endsWith('pipeline.filters.test.ts')) {
+const testPath = expect.getState().testPath ?? '';
+
+// Draws the chat panel and the row they read. SOOP's own rows go through the same filters in
+// pipeline.soop.test.ts.
+if (testPath.endsWith('pipeline.filters.test.ts')) {
   vi.doMock('~/content/platform', async (original) => ({
     ...(await original<object>()),
     CHAT_PANEL_SELECTOR: '.chat-room__content',
@@ -14,4 +17,21 @@ if (expect.getState().testPath?.endsWith('pipeline.filters.test.ts')) {
     USERNAME_SELECTOR: 'button[title]',
     USERNAME_ATTR: 'title',
   }));
+}
+
+// Has a line with an emote name in capitals, which they take out. SOOP draws its emoticons as
+// images: a word of that shape is a word there, and stays (emoteParser.ts).
+if (testPath.endsWith('pipeline.links.test.ts')) {
+  vi.doMock('~/content/emoteParser', async (original) => {
+    const parser = await original<{ parseChatContent: (content: string) => ParsedContent }>();
+    const withoutEmotes = (text: string): string =>
+      text.replace(/\b[A-Z]{2,}(?:LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    return {
+      ...parser,
+      parseChatContent: (content: string): ParsedContent => {
+        const read = parser.parseChatContent(content);
+        return { ...read, realText: withoutEmotes(read.realText), linked: withoutEmotes(read.linked) };
+      },
+    };
+  });
 }
