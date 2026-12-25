@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Names such as "macOS", "youTube", "gtaRP" or "afreecaTV" are no longer taken for emotes and dropped from the sentence in the writing preview.
 - A word shouted at its end reads better: "letsGOOOO" is no longer dropped by the writing preview, and the chat asks for it in small letters, where it came back half translated.
 - Words typed against an emoticon are no longer stuck together before being translated.
+- While the writing preview refreshes after you typed more, Tab no longer moves you out of the message box, and Escape closes the preview for good.
 
 ### Changed
 
