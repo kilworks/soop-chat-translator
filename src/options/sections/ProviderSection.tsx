@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { CloudProviderId, Settings } from '~/shared/settings';
 import { send } from '~/shared/messages';
 import type { ProviderStatus } from '~/shared/types';
-import { useT } from '~/shared/i18nContext';
+import { I18nProvider, useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
 import { EngineCard } from './EngineCard';
 
@@ -11,6 +11,16 @@ const PROVIDER_LABELS: Record<CloudProviderId, string> = {
   deepl: 'DeepL (best quality, needs key)',
   mymemory: 'MyMemory (free, ~1000/day)',
   lingva: 'Lingva (Google Translate front end, configurable)',
+};
+
+/**
+ * The engine card is shared with the sister extensions, whose on-device only mode still sends drafts,
+ * retries and a few lines, and says so. Here the worker refuses them all: these take their place.
+ */
+const SAID_HERE: Record<string, string> = {
+  'On-device only (incoming chat)': 'On-device only (nothing sent online)',
+  'What you type, the lines you translate again, and a few lines your device hands back untranslated still go to the cloud engines.':
+    'On-device only: nothing is sent online, so the compose preview is off.',
 };
 
 /** What a row says about its provider, in words, so colour is never the only cue. */
@@ -173,7 +183,9 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
 
   return (
     <>
-      <EngineCard settings={settings} onPatch={onPatch} />
+      <I18nProvider value={(key) => t(SAID_HERE[key] ?? key)}>
+        <EngineCard settings={settings} onPatch={onPatch} />
+      </I18nProvider>
 
       <section class="kt-card">
         <h2 class="kt-section mb-3">{t('Cloud engines')}</h2>
@@ -328,7 +340,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             // The switch's own hint, as on the on-device switch: a sibling
             // paragraph sat as close to the Plan select above as to this.
             hint={t(
-              'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.',
+              'What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.',
             )}
             reverse
           />

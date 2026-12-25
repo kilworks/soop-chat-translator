@@ -240,8 +240,11 @@ export function DisplaySection({ settings, onPatch }: Props) {
         <h2 class="kt-section">{t('Compose preview')}</h2>
         <p class="text-[12px] text-kick-muted">
           {t(
-            'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.',
+            'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.',
           )}
+          {/* It never asks the on-device engine: said where the reader chose not to go online. */}
+          {settings.engineMode === 'local-only' &&
+            ` ${t('On-device only: nothing is sent online, so the compose preview is off.')}`}
         </p>
         <p id="compose-untested" class="text-[12px] text-kick-muted">
           {t('Not tested with a real account: writing in SOOP chat requires a SOOP account.')}
