@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When a translation service stops answering for a group of messages, the next one of your list is asked in time. A timer late by a millisecond was enough to leave the whole group untranslated.
 - When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
 - A server error from Google no longer loses the line: the same request goes out once more through Google's other address before the next service is asked.
+- The writing preview leaves chat commands alone. "/w name message", "/ban name" or "!command text" was translated whole, name and command included, and Tab put that in the message box. Behind "/me", or a "!command" followed by three words or more, only the sentence is translated and the command stays as you typed it. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is never translated, in the chat either, however long it is.
+- A "!command" followed by a sentence in Japanese, Chinese or Thai is translated, in the chat and in the writing preview. These languages put no space between words, so the whole sentence counted as one word.
 
 ### Changed
 
