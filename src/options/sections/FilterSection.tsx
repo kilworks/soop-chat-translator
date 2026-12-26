@@ -7,7 +7,7 @@ import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
 import { flagClass } from '~/shared/flags';
 import { splitWords } from '~/shared/normalize';
-import { channelFromPath } from '~/content/platform/soop';
+import { channelFromAddress } from '~/content/platform/soop';
 import { ignoredGlossaryLines } from '~/shared/glossary';
 import { numberField } from '../numberField';
 
@@ -30,12 +30,7 @@ export function toNames(v: string): string[] {
 }
 
 /** The channel lists: the pasted address of a live leaves its streamer. A nickname, in the other lists, has no address. */
-export function toChannels(v: string): string[] {
-  return toNames(v).map((name) => {
-    const path = /^(?:https?:\/\/)?play\.sooplive\.com(\/[^?#]*)/.exec(name)?.[1];
-    return (path && channelFromPath(path)) || name;
-  });
-}
+export const toChannels = (v: string): string[] => toNames(v).map(channelFromAddress);
 
 /** Blocked words and phrases: one per line, or several with commas between them. */
 const toWords = (v: string): string[] => toLines(v).flatMap(splitWords);

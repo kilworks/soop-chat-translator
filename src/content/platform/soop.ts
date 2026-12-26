@@ -72,3 +72,9 @@ export function channelFromPath(pathname: string): string | undefined {
   if (!streamer || rest.length > 0 || !/^\w+$/.test(streamer)) return undefined;
   return broadcast === undefined || /^\d+$/.test(broadcast) ? streamer : undefined;
 }
+
+/** The streamer in an entry of a channel list, often pasted as the address of a live. Anything else comes back as it is. */
+export function channelFromAddress(entry: string): string {
+  const path = /^(?:https?:\/\/)?play\.sooplive\.com(\/[^?#]*)/i.exec(entry)?.[1];
+  return (path && channelFromPath(path)) || entry;
+}

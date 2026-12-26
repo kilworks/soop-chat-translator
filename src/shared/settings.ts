@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CHANNEL_LANG_MAX, FAVORITE_LANGS_MAX, GA_MEASUREMENT_ID, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { AUTO, isSupportedLang } from './languages';
+import { channelFromAddress } from '~/content/platform/soop';
 
 // A language setting is either 'auto' or a supported ISO code; anything else
 // (stale value from an older build, hand-edited storage) is coerced back to 'auto'.
@@ -8,6 +9,9 @@ const langSetting = z
   .string()
   .default(AUTO)
   .transform((v) => (v === AUTO || isSupportedLang(v) ? v : AUTO));
+
+/** Channels the reader listed. Version 1.0.0 saved a pasted address whole, and it matched no channel. */
+const channelList = z.array(z.string().transform(channelFromAddress)).default([]);
 
 export const ProviderOrderSchema = z.array(
   z.enum(['google', 'deepl', 'mymemory', 'lingva']),
@@ -123,8 +127,8 @@ export const SettingsSchema = z.object({
   hideBlockedUsers: z.boolean().default(false),
   // A line containing one of these is hidden from chat, not just left untranslated.
   blockedKeywords: z.array(z.string()).default([]),
-  blacklistChannels: z.array(z.string()).default([]),
-  whitelistChannels: z.array(z.string()).default([]),
+  blacklistChannels: channelList,
+  whitelistChannels: channelList,
   sourceLangAllowlist: z.array(z.string()).default([]),
   // Languages the reader already reads: left as they are, everything else is translated.
   readLangs: z.array(z.string()).default([]),
