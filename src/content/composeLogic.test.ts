@@ -230,6 +230,9 @@ describe('maskProtected / unmaskProtected', () => {
     // The same without https: what follows a sign of the address went to the engine.
     expect(maskProtected("www.example.com/wiki/けいおん！の曲 見て www.example.com/Don't_Panic, ok").tokens).toEqual(['www.example.com/wiki/けいおん！の曲', "www.example.com/Don't_Panic"]);
   });
+  it('leaves a laugh typed "www..." to the sentence', () => {
+    expect(maskProtected('草www...今日も最高').masked).toContain('今日も最高');
+  });
   it('leaves the question mark of an Arabic sentence to the engine', () => {
     const { masked, tokens } = maskProtected('هل رأيت discord.gg/abc؟');
     expect(tokens).toEqual(['discord.gg/abc']);
