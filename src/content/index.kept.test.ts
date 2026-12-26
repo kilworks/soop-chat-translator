@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
-import { messageRow, soopChat } from './soopFixtures';
+import { arrivalRow, giftRow, messageRow, roomMessage, soopChat, whisperRow } from './soopFixtures';
 
 /** Translation turned off: nobody watches the rows any more, so a recycled one would show another author's deleted line. */
 let apply: (next: Settings) => void = () => undefined;
@@ -125,6 +125,136 @@ it('keeps the newest line, deleted at the bottom', async () => {
   rowsOf()[1]!.remove();
   await wait(20);
   expect(words()).toEqual(['dos']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+/** The next live, reached with no reload: the address changes first, the poll or a first line sees it. */
+const goTo = (path: string): void => history.replaceState(null, '', path);
+const list = (): Element => document.querySelector('#chat_area')!;
+
+it('takes the kept lines away on another live, and keeps none of the live just left', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres'), row('leo', 'cuatro')));
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['dos']);
+  goTo('/viewer02/290000002');
+  await wait(700);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  // The site takes the old lines off after the address changed: they were not deleted by anyone.
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  // Read again for another reason, they stay the lines of the live before.
+  apply({ ...on, displayStyle: 'inline' });
+  await wait(20);
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('keeps a line of the next live, the first one included', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos')));
+  goTo('/viewer02/290000002');
+  list().insertAdjacentHTML('beforeend', row('eve', 'tres'));
+  await wait(20);
+  list().insertAdjacentHTML('beforeend', row('leo', 'cuatro'));
+  await wait(20);
+  rowsOf()[2]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['tres']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('keeps nothing of a live left while it was paused', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres')));
+  const paused = { ...on, pausedChannels: ['viewer01'] };
+  apply(paused);
+  goTo('/viewer02/290000002');
+  await wait(700);
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('keeps nothing of the lines of a paused live, read once the next one is on', async () => {
+  await open(chat(row('ana', 'uno')));
+  apply({ ...on, pausedChannels: ['viewer01'] });
+  list().insertAdjacentHTML('beforeend', row('bob', 'dos') + row('eve', 'tres'));
+  await wait(20);
+  goTo('/viewer02/290000002');
+  await wait(700);
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  // The next live's own lines are kept, even right under one of the live before.
+  list().insertAdjacentHTML('beforeend', row('leo', 'cuatro') + row('mia', 'cinco'));
+  await wait(20);
+  rowsOf()[2]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['cuatro']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('does not bring back a line hidden for its author or for a word', async () => {
+  const strict = { ...on, blacklistUsers: ['bob'], hideBlockedUsers: true, blockedKeywords: ['tres'] };
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres'), row('leo', 'cuatro')));
+  apply(strict);
+  await wait(20);
+  rowsOf()[2]!.remove();
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('hides a kept line whose author or word is blocked afterwards', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres'), row('leo', 'cuatro')));
+  rowsOf()[2]!.remove();
+  rowsOf()[1]!.remove();
+  await wait(20);
+  const shown = (): string[] =>
+    [...document.querySelectorAll<HTMLElement>('.kt-kept')].filter((b) => b.style.display !== 'none').map((b) => b.querySelector('.kt-kept-text')!.textContent);
+  expect(shown()).toEqual(['dos', 'tres']);
+  apply({ ...on, blacklistUsers: ['bob'], hideBlockedUsers: true });
+  expect(shown()).toEqual(['tres']);
+  apply({ ...on, blockedKeywords: ['tres'] });
+  expect(shown()).toEqual(['dos']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('takes every kept line away when the option is turned off', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres')));
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['dos']);
+  apply({ ...on, keepDeleted: false });
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it.each([
+  ['a gift', giftRow('zoe'), ['dos']],
+  ['an arrival', arrivalRow('zoe'), ['dos']],
+  ['a notice', roomMessage('notice'), []],
+  ['a whisper', whisperRow('notice', 'zoe'), []],
+])('says what the README says of a line right after %s', async (_what, before, kept) => {
+  await open(chat(row('ana', 'uno'), before, row('bob', 'dos'), row('eve', 'tres')));
+  rowsOf().find((r) => r.textContent.includes('dos'))!.remove();
+  await wait(20);
+  expect(words()).toEqual(kept);
   vi.unstubAllGlobals();
   await wait(600);
 });

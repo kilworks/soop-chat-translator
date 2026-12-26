@@ -1,6 +1,6 @@
 # Privacy Policy: SOOP Chat Translator
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-26_
 
 SOOP Chat Translator is an independent project. It is not affiliated with or endorsed by SOOP.
 
@@ -106,13 +106,15 @@ These pieces of data live in your browser's extension storage:
   In Chrome and Edge the extension also closes its storage to the
   scripts it runs inside SOOP pages, so a page cannot read them; Firefox has no
   such control, and there they are protected by the extension's own message checks
-  only. Neither does an export hold your Lingva server or the channels you
-  watched; the lists you wrote yourself (blocked words, blocked users, glossary)
-  are in it.
+  only. Neither does an export hold your Lingva server or your usage statistics
+  choice. It does hold your channel lists, the channels you paused, the language
+  kept for each channel, blocked words, blocked users and glossary: read it
+  before you share it.
 - A cache of recent translations (text + translation pair), keyed by text, on
-  this device. It holds chat messages and the drafts the compose preview
-  translated, without usernames or room. Entries are deleted after the age and count set in the options
-  (72 hours and 15,000 entries by default), checked once a day.
+  this device. It holds chat messages, without usernames or room. Entries are deleted after the age and count set in the options
+  (72 hours and 15,000 entries by default), checked once a day. The drafts the
+  compose preview translates are not written there: the page remembers them
+  until it is closed or reloaded.
 - A daily counter of how many requests you made, broken down by provider,
   detected language and channel. It stays on this device.
   The popup shows the counter and you can reset it.

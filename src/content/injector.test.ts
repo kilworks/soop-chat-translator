@@ -35,12 +35,40 @@ afterEach(() => {
 });
 
 describe('injector artifacts', () => {
+  it('sets the name a reply starts with apart from an Arabic or Hebrew translation', () => {
+    for (const style of ['below', 'inline', 'replace'] as const) {
+      const target = document.createElement('div');
+      inject(target, result('@viewer_23 שלום לכולם'), settingsWith(style));
+      expect(target.querySelector('[dir=auto] > bdi')?.textContent, style).toBe('@viewer_23');
+    }
+  });
+
   it('draws no badge when the source language is unknown', () => {
     const target = document.createElement('div');
     inject(target, { ...result('hola'), detectedLang: 'auto' }, { ...settingsWith('below'), showSourceBadge: true });
     expect(target.querySelector('.kt-src-flag')).toBeNull();
     inject(target, { ...result('hola'), detectedLang: 'es' }, { ...settingsWith('below'), showSourceBadge: true });
     expect(target.querySelector('.kt-src-flag')).not.toBeNull();
+  });
+
+  // A double click copies twice: the second one took the dimmed look for the normal one.
+  it('gets its full opacity back after a double click', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('navigator', { ...globalThis.navigator, clipboard: { writeText: () => Promise.resolve() } });
+    try {
+      const target = document.createElement('div');
+      inject(target, result('hola'), settingsWith('below'));
+      const line = target.querySelector<HTMLElement>('.kt-translation')!;
+      line.click();
+      await vi.advanceTimersByTimeAsync(150);
+      expect(line.style.opacity).toBe('0.4');
+      line.click();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(line.style.opacity).toBe('');
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 
   it('shows the translated text', () => {
@@ -1258,5 +1286,81 @@ describe('a line with a deleted message kept under it', () => {
       expect(target.children).toHaveLength(2);
     }
     target.remove();
+  });
+});
+
+describe('the counter when the site drops the bar', () => {
+  const mount = (): void => {
+    document.body.innerHTML = '<div id="channel-chatroom"><div data-index="0"></div><div id="hote"></div></div>';
+    const handlers = { onToggle: vi.fn(), onTargetLang: vi.fn(), onOpenOptions: vi.fn(), onEnableLocal: vi.fn() };
+    mountFloatingBar(document.querySelector('#hote')!, { ...defaultSettings(), enabled: true }, handlers);
+  };
+  const count = (): HTMLElement => document.querySelector<HTMLElement>('.kt-float-count')!;
+
+  afterEach(() => {
+    unmountFloatingBar();
+    document.body.innerHTML = '';
+    history.replaceState(null, '', '/');
+  });
+
+  it('goes on from where it was on the same channel, and from zero on another', () => {
+    history.replaceState(null, '', '/kt_count_a');
+    mount();
+    for (let i = 0; i < 5; i++) incrementFloatingCount();
+    mount();
+    expect(count().title).toBe('Translated on this page: 5');
+    expect(count().style.display).toBe('');
+    incrementFloatingCount();
+    expect(count().dataset.n).toBe('6');
+
+    history.replaceState(null, '', '/kt_count_c');
+    incrementFloatingCount(); // a line of the new channel, before its own bar is up
+    mount();
+    expect(count().dataset.n).toBe('1');
+
+    history.replaceState(null, '', '/kt_count_b');
+    mount();
+    expect(count().dataset.n).toBe('0');
+    expect(count().style.display).toBe('none');
+  });
+
+  it('does not bring the second question on the page that asked the first', () => {
+    history.replaceState(null, '', '/kt_count_d');
+    const bar = (asked: boolean): void => {
+      document.body.innerHTML = '<div id="channel-chatroom"><div data-index="0"></div><div id="hote"></div></div>';
+      const handlers = { onToggle: vi.fn(), onTargetLang: vi.fn(), onOpenOptions: vi.fn(), onEnableLocal: vi.fn(), onUsageAnswer: vi.fn(), onHelpAsked: vi.fn() };
+      mountFloatingBar(document.querySelector('#hote')!, { ...defaultSettings(), enabled: true, usageStatsAsked: asked, helpAsked: false }, handlers);
+    };
+    bar(false);
+    for (let i = 0; i < 250; i++) incrementFloatingCount();
+    expect(document.querySelector('#kt-usage-ask')).not.toBeNull();
+    bar(true);
+    incrementFloatingCount();
+    expect(count().dataset.n).toBe('251');
+    expect(document.querySelector('#kt-help-ask')).toBeNull();
+  });
+});
+
+// The form is shared with the sister sites, whose names are letters, digits and "_". A SOOP nickname may hold any sign.
+describe('the report of a line that calls someone', () => {
+  const report = (original: string, translated: string): string[] => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    inject(target, result(translated), settingsWith('below'), () => undefined, original);
+    target.querySelector<HTMLElement>('.kt-report')!.click();
+    const said = document.querySelector<HTMLTextAreaElement>('#kt-report textarea')!.value.split('\n');
+    return [said[0]!.replace('Original line: ', ''), said[3]!.replace('What you got: ', '')];
+  };
+
+  it.each(['moon-light', '별빛-하늘', '달·빛', 'moon.light', '하늘♥별', '별빛:하늘', '[별빛]하늘', '♥별빛', '별♥하늘', '＃별빛'])('leaves nothing of the nickname %s', (name) => {
+    expect(report(`@${name} 안녕 친구`, `@${name} Hi friend`)).toEqual(['@user 안녕 친구', '@user Hi friend']);
+    expect(report(`고마워 \uFF20${name} 또 봐`, `Thanks @${name}, see you!`)).toEqual(['고마워 @user 또 봐', 'Thanks @user, see you!']);
+  });
+
+  it('keeps the words that touch the name, and a link behind an at sign stays a link', () => {
+    expect(report('고마워 @moon-light 내일 봐', 'ありがとう@moon-lightさん、また明日')[1]).toBe('ありがとう@userさん、また明日');
+    expect(report('고마워 @viewer1 내일 봐', 'ありがとう@viewer1さん、また明日')[1]).toBe('ありがとう@userさん、また明日');
+    expect(report('@moon-light!안녕 친구', '@moon-light! Hi friend')).toEqual(['@user!안녕 친구', '@user! Hi friend']);
+    expect(report('@stream.tv/moon-light 봐', '@stream.tv/moon-light look')).toEqual(['[link] 봐', '[link] look']);
   });
 });

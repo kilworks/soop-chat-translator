@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { linkMark } from '~/shared/links';
 import { mentionsOf, parseChatContent } from './emoteParser';
 
 describe('realText (what we actually translate)', () => {
@@ -121,10 +122,32 @@ describe('names and brands survive', () => {
 });
 
 describe('mentionsOf', () => {
-  it('returns each @mention once, as typed', () => {
-    expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
+  it('returns each @mention that leads the line once, as typed', () => {
+    expect(mentionsOf('@Bob @alice, merci @carl et @bob')).toEqual(['@Bob', '@alice']);
+    expect(parseChatContent('@Bob @alice, merci @carl et @bob').links).toEqual(['@carl', '@bob']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual([]);
     expect(mentionsOf('no mention here')).toEqual([]);
+  });
+  it('leaves the end of a site name with its @', () => {
+    expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
+  });
+
+  it('finds a name behind any sign, or a word of a script without spaces', () => {
+    for (const [line, said] of [['yo @a1/@b1 come', 'yo / come'], ['thanks (@bob) for the raid', 'thanks ( ) for the raid'], ['"@bob" said hi', '" " said hi'], ['みんな@bobをフォローして', 'みんな をフォローして']] as const) {
+      expect(parseChatContent(line).realText).toBe(said);
+    }
+    expect(parseChatContent('write to página@bob now').realText).toBe('write to página@bob now');
+  });
+
+  // Korean is written up to the sign. A site after it is no name, and stays whole.
+  it('finds a nickname right after a Korean word, not the site of an address', () => {
+    for (const at of ['@', '\uFF20']) {
+      const r = parseChatContent(`고마워${at}별빛123 어서 와`);
+      expect([r.realText, r.links, r.mentions]).toEqual(['고마워 어서 와', ['@별빛123'], []]);
+    }
+    expect(parseChatContent('여기@stream.tv 봐')).toMatchObject({ mentions: [], links: ['@stream.tv'], realText: '여기 봐' });
   });
 });
 
@@ -132,6 +155,7 @@ describe('mentionsOf', () => {
 // at sign (U+FF20). The old [a-z0-9_] rule read neither, so the nickname went to
 // the engine and came back translated.
 describe('Korean nicknames', () => {
+  const namesIn = (line: string): string[] => { const { mentions, links } = parseChatContent(line); return [...mentions, ...links]; };
   it('reads a Korean nickname after an ASCII at sign as a mention', () => {
     const r = parseChatContent('@감자튀김 ㅋㅋ 진짜 웃기다');
     expect(r.tokens.find((t) => t.kind === 'mention')).toEqual({ kind: 'mention', user: '감자튀김' });
@@ -142,7 +166,8 @@ describe('Korean nicknames', () => {
     expect(r.tokens.find((t) => t.kind === 'mention')).toEqual({ kind: 'mention', user: '별빛123' });
     expect(r.realText).toBe('안녕 반가워');
     expect(r.plain).toContain('@별빛123');
-    expect(mentionsOf('\uFF20별빛123 고마워 @Bob')).toEqual(['@별빛123', '@Bob']);
+    expect(namesIn('\uFF20별빛123 고마워 @Bob')).toEqual(['@별빛123', '@Bob']);
+    expect(parseChatContent('안녕 \uFF20별빛123 반가워').linked).toBe(`안녕 ${linkMark(0)} 반가워`);
   });
   it('still leaves an email address alone', () => {
     expect(mentionsOf('mail me at a\uFF20b.com or a@b.com')).toEqual([]);
@@ -152,6 +177,7 @@ describe('Korean nicknames', () => {
 // YouTube handles take letters of every script, digits, `_`, `-`, `.` and `·`. The old
 // pattern read a-z, 0-9 and _ only and cut them at the first other character.
 describe('handles beyond a-z', () => {
+  const inside = (line: string): string[] => parseChatContent(line).links;
   it.each([
     ['@viewer-one merci', '@viewer-one'],
     ['@el.toro merci', '@el.toro'],
@@ -166,9 +192,9 @@ describe('handles beyond a-z', () => {
   });
 
   it('leaves the full stop that ends a sentence out of the handle', () => {
-    expect(mentionsOf('merci @viewer-one.')).toEqual(['@viewer-one']);
-    expect(mentionsOf('merci @el.toro. à demain')).toEqual(['@el.toro']);
-    expect(mentionsOf('merci @viewer-one- ok')).toEqual(['@viewer-one']);
+    expect(inside('merci @viewer-one.')).toEqual(['@viewer-one']);
+    expect(inside('merci @el.toro. à demain')).toEqual(['@el.toro']);
+    expect(inside('merci @viewer-one- ok')).toEqual(['@viewer-one']);
   });
 
   // The review of the first version: text glued to the handle, runs of separators, one character.
@@ -210,5 +236,19 @@ describe('the handle rule after the full-width at sign', () => {
   });
   it('reads no handle of one character', () => {
     expect(mentionsOf('\uFF205 \uFF20가 ok')).toEqual([]);
+  });
+});
+
+// Korean glues its particles on a link, and the full-width at sign may stand beside one.
+describe('a link in a Korean line', () => {
+  it.each([
+    ['play.sooplive.com/streamer/123에서 봐요', 'play.sooplive.com/streamer/123', '에서 봐요', []],
+    ['\uFF20별빛123 vod.sooplive.com/player/123 이거 봐', 'vod.sooplive.com/player/123', '이거 봐', ['@별빛123']],
+  ])('keeps its place in %s', (line, link, words, mentions) => {
+    const r = parseChatContent(line);
+    expect(r.links).toEqual([link]);
+    expect(r.realText).toBe(words);
+    expect(r.linked.replace(linkMark(0), link)).toBe(line.replace(/^\uFF20\S+ /, ''));
+    expect(r.mentions).toEqual(mentions);
   });
 });

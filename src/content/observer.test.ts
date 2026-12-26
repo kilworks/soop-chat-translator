@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
 import { KeptLines } from './kept';
-import { soopChat, messageRow } from './soopFixtures';
+import { soopChat, messageRow, stickerRow } from './soopFixtures';
 
 /** The list holding rows: the one the observer binds. */
 const boundList = (): Element =>
@@ -201,6 +201,91 @@ describe('a reader scrolled up in the list', () => {
     obs.stop();
 
     expect(list.scrollTop).toBe(200);
+  });
+});
+
+describe('a reader on the newest message', () => {
+  it('stays there when a translation lands while the tab is hidden', () => {
+    let resized: () => void = () => {};
+    let live = 0;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resized = cb;
+          live++;
+        }
+        observe(): void {}
+        disconnect(): void {
+          live--;
+          resized = () => {};
+        }
+      },
+    );
+    const list = boundList() as HTMLElement;
+    let height = 1000;
+    let top = 500;
+    Object.defineProperties(list, {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => 500 },
+      scrollTop: { get: () => top, set: (v: number) => (top = Math.min(v, height - 500)) },
+    });
+    const obs = new ChatObserver(() => {});
+    obs.start();
+    obs.pause();
+    height = 1100;
+    obs.start();
+    resized();
+    expect(live).toBe(1);
+    expect(list.scrollTop).toBe(600);
+
+    obs.stop();
+    expect(live).toBe(0);
+  });
+
+  it('stays there when every line was replaced while the tab was hidden', () => {
+    let resized: () => void = () => {};
+    const watched = new Set<Element>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resized = cb;
+        }
+        observe(el: Element): void {
+          watched.add(el);
+        }
+        unobserve(el: Element): void {
+          watched.delete(el);
+        }
+        disconnect(): void {}
+      },
+    );
+    const list = boundList() as HTMLElement;
+    let height = 1200;
+    let top = 700;
+    Object.defineProperties(list, {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => 500 },
+      scrollTop: { get: () => top, set: (v: number) => (top = Math.min(v, height - 500)) },
+    });
+    const obs = new ChatObserver(() => {});
+    obs.start();
+    obs.pause();
+    // Hidden: the translated lines leave, new ones come, and the site takes its list back to the end.
+    list.innerHTML = messageRow('buenas tardes', 'ana');
+    height = 660;
+    list.scrollTop = height;
+    obs.start();
+    // Shown: translations already known land at once, then the browser tells the old scroll, then the sizes.
+    height = 1200;
+    list.dispatchEvent(new Event('scroll'));
+    resized();
+    expect(list.scrollTop).toBe(700);
+    // The lines that left are let go, the new one is watched.
+    expect([...watched].every((el) => el === list || el.parentNode === list)).toBe(true);
+    expect(watched.has(list.firstElementChild!)).toBe(true);
+    obs.stop();
   });
 });
 
@@ -412,3 +497,24 @@ describe('keeping a deleted message', () => {
   });
 });
 
+describe('a row with nothing to translate', () => {
+  it('is told, with whether the line was deleted', () => {
+    document.body.innerHTML = soopChat(messageRow('hola amigos', 'bob') + stickerRow('bob'));
+    const told: [Element, boolean][] = [];
+    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => void told.push([row, deleted]));
+    obs.start();
+    expect(told).toEqual([[boundList().lastElementChild, false]]);
+    obs.stop();
+  });
+
+  // `reused` says that the row held another message, which is how a line of the live before is told from one of the next.
+  it('comes back as the message it already was when it is read again unchanged', () => {
+    document.body.innerHTML = soopChat(messageRow('hola amigos', 'bob'));
+    const got: [string, boolean][] = [];
+    const obs = new ChatObserver((m) => void got.push([m.text, m.reused]), () => false, undefined, () => true);
+    obs.start();
+    obs.reset();
+    expect(got).toEqual([['hola amigos', false], ['hola amigos', false]]);
+    obs.stop();
+  });
+});

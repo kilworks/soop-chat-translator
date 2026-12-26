@@ -28,6 +28,8 @@ export interface DomMessage {
   id: string;
   text: string;
   usernameGuess: string | undefined;
+  /** The row held another message before this one. */
+  reused: boolean;
 }
 
 type Callback = (msg: DomMessage) => void;
@@ -47,6 +49,12 @@ const POLL_HIDDEN_MS = 2000;
  */
 export const INSTANCE = Math.random().toString(36).slice(2, 8);
 
+/** True while the row still holds the message its mark was written for. */
+export function holdsMarkedMessage(row: Element): boolean {
+  const id = buildSyntheticId(row, extractUsername(row) ?? '', extractMessageText(row));
+  return row.getAttribute(PROCESSED_MARK) === `${INSTANCE}:${id}`;
+}
+
 /** The stamp inject() puts on a line that holds a translation: without one, nothing may hide the original. */
 function dropStaleStamp(target: Node): void {
   if (!(target instanceof Element) || !target.hasAttribute('data-kt-tr')) return;
@@ -58,12 +66,14 @@ export class ChatObserver {
   private listObserver: MutationObserver | undefined;
   private containerWatcher: MutationObserver | undefined;
   private container: Element | undefined;
-  /** Outlives a reset on the same list: read again then, "at the end" is wrong while the translations are out. */
+  /** Outlives a reset or a pause on the same list: read again then, "at the end" is wrong while the translations are out. */
   private followed: { list: Element; by: Follower } | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private misses = 0;
   private cb: Callback;
   private running = false;
+  /** Changes at every teardown, so a scan knows that a line it delivered took it down. */
+  private attachment = 0;
 
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
@@ -71,10 +81,22 @@ export class ChatObserver {
   /** Deleted lines kept on screen, when the reader asked for it. */
   private kept: KeptLines | undefined;
 
-  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false, kept?: KeptLines) {
+  /**
+   * A row no message is handed on for: nothing to translate (a lone emoticon, a deleted line), or read
+   * again unchanged. True back: read it as a new message all the same.
+   */
+  private onUntold: ((row: Element, deleted: boolean) => boolean | void) | undefined;
+
+  constructor(
+    cb: Callback,
+    attachWhenHidden: () => boolean = () => false,
+    kept?: KeptLines,
+    onUntold?: (row: Element, deleted: boolean) => boolean | void,
+  ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
     this.kept = kept;
+    this.onUntold = onUntold;
   }
 
   start(): void {
@@ -83,9 +105,14 @@ export class ChatObserver {
     this.tryAttach();
   }
 
-  stop(): void {
+  /** The tab is hidden: the list is still followed, a translation asked before can land under its last line. */
+  pause(): void {
     this.running = false;
     this.detach();
+  }
+
+  stop(): void {
+    this.pause();
     this.followed?.by.stop();
     this.followed = undefined;
   }
@@ -97,6 +124,7 @@ export class ChatObserver {
 
   /** Single teardown path: both observers are dropped together or neither is. */
   private detach(): void {
+    this.attachment += 1;
     // A pending poll is part of what is attached: left running, it attaches a
     // second pair of observers beside the next one (two reset() calls while the
     // list is missing, measured: three pairs left connected).
@@ -139,10 +167,11 @@ export class ChatObserver {
   private attach(container: Element): void {
     log.debug('attached to', container.tagName, container.className);
     this.container = container;
+    const mine = this.attachment;
     if (this.followed?.list !== container) {
       this.followed?.by.stop();
       this.followed = { list: container, by: followBottom(container as HTMLElement) };
-    } else this.followed.by.rowsChanged(container.children, []); // rows that came while detached
+    } else this.followed.by.watchedAgain();
 
     // Virtual scrollers recycle DOM nodes: when a row is reused its inner content
     // is REPLACED (a childList mutation on the subtree), or a lone text node is rewritten
@@ -187,7 +216,11 @@ export class ChatObserver {
         const row = enclosingMessageRow(mut.target);
         if (row) candidates.add(row);
       }
-      for (const row of candidates) this.process(row);
+      for (const row of candidates) {
+        this.process(row);
+        // The line was the first of another channel: the route change stopped or replaced this scan.
+        if (this.attachment !== mine) return;
+      }
       // Last, once the batch is over: a line moved rather than removed, a chat emptied or the oldest
       // lines trimmed from the top in the same batch keep nothing (keepGone checks).
       if (gone.size) this.kept?.keepGone(gone, matchesMessageRow, pickInjectionTarget, added);
@@ -223,8 +256,14 @@ export class ChatObserver {
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
 
     // Last: a line can reset this observer from its callback (room change), which must find both observers to drop.
-    for (const row of findAllRows(container)) this.process(row);
+    for (const row of findAllRows(container)) {
+      this.process(row);
+      if (this.attachment !== mine) return;
+    }
   }
+
+  /** Rows seen without a word (a lone emote, a deleted line): the message they get next is not their first. */
+  private wordless = new WeakSet<Element>();
 
   private process(row: Element): void {
     if (__KT_METRICS__) metrics.count('dom.row.seen');
@@ -237,14 +276,16 @@ export class ChatObserver {
       this.kept?.keepHere(row, target, extractUsername(row));
       removeAllArtifacts(target);
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
+      this.onUntold?.(row, true);
       return;
     }
     this.watchDeletion(row);
     const text = extractMessageText(row);
     const prev = row.getAttribute(PROCESSED_MARK);
     if (!text) {
-      // Not forgotten: SOOP never gives a row to another message, so a row that lost its words is still
-      // the same line, and the lines kept under it (other viewers kicked out) stay.
+      // What hangs under it stays: SOOP never gives a row to another message, so a row that lost its
+      // words is still the same line, and the lines kept under it are other viewers'.
+      this.wordless.add(row);
       if (prev !== null) {
         this.clearLine(row);
         row.removeAttribute(PROCESSED_MARK);
@@ -254,6 +295,7 @@ export class ChatObserver {
       // toward dom.row.seen means the message selectors stopped matching, which
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
+      this.onUntold?.(row, false);
       return;
     }
     const username = extractUsername(row) ?? '';
@@ -267,15 +309,22 @@ export class ChatObserver {
     if (prev === mark) {
       // Read before a pause, which forgets every line: known again, or its deletion would keep nothing.
       this.kept?.rememberAgain(row, text, username);
+      // Its emoticons are not in the mark: one drawn after the words may be blocked. Hidden for one that
+      // is gone, the same words were never translated: they go as a new message.
+      if (this.onUntold?.(row, false) === true) {
+        this.cb({ rowElement: row, reused: false, injectionTarget: pickInjectionTarget(row), id, text, usernameGuess: username || undefined });
+      }
       return;
     }
     if (prev !== null) this.clearLine(row);
+    const reused = this.wordless.delete(row) || row.hasAttribute(PROCESSED_MARK);
     row.setAttribute(PROCESSED_MARK, mark);
     const target = pickInjectionTarget(row);
     this.kept?.remember(row, target, text, username);
 
     this.cb({
       rowElement: row,
+      reused,
       injectionTarget: target,
       id,
       text,

@@ -13,6 +13,7 @@ import {
   applyTypography,
   applyAccent,
   ensureStyles,
+  markSkipped,
   mountFloatingBar,
   removeAllArtifacts,
   showToast,
@@ -21,7 +22,7 @@ import {
   updateLocalChip,
   type LocalChipState,
 } from './injector';
-import { ChatObserver, INSTANCE } from './observer';
+import { ChatObserver, INSTANCE, holdsMarkedMessage, type DomMessage } from './observer';
 import { KeptLines, relabelKept, removeKept } from './kept';
 import { mountMetricsBridge } from './metricsBridge';
 import { ComposeController } from './compose';
@@ -30,13 +31,19 @@ import { localChipState } from './localChip';
 import {
   CHAT_PANEL_SELECTOR,
   SELECTORS,
+  enclosingMessageRow,
+  extractMessageText,
+  extractUsername,
+  findAllRows,
   findChatPanel,
   findComposer,
+  matchesMessageRow,
+  nameForFilters,
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
 import { channelLanguage } from './soopRoom';
-import { LANG_BLOCKED_ASK, START_ASK, START_SET } from './filters';
+import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
 import { localEngine } from './localEngine';
 import { channelFromPath as extractChannelSlug, logPlatform, refresh7TV, ROW_SELECTOR } from './platform';
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
@@ -148,6 +155,67 @@ async function main(): Promise<void> {
   }
 
   let currentSlug: string | undefined;
+  /** Rows on screen while their channel was off, and the message they held: the site reuses rows for other lines. */
+  const offRows = new WeakMap<Element, { slug: string; line: string }>();
+  /** Author and message, without what we add to the row: it comes and goes. */
+  const lineOf = (row: Element): string => `${extractUsername(row) ?? ''}\n${extractMessageText(row)}`;
+  function noteOffRow(row: Element, slug: string): void {
+    // Same line as before: still that of the channel it was first seen on.
+    const line = lineOf(row);
+    if (offRows.get(row)?.line !== line) offRows.set(row, { slug, line });
+  }
+
+  /**
+   * Follows a chat nobody reads (its channel is off, or the tab is hidden and paused): each line is noted as it comes,
+   * under the address of that moment. The address changes before the page does, so a line drawn after
+   * it is the next channel's, even though the route poll has not seen the change yet.
+   */
+  const offWatch = new MutationObserver((mutations) => {
+    if (estOrphelin() || !currentSlug || extractChannelSlug(location.pathname) !== currentSlug) return;
+    const rows = new Set<Element>();
+    for (const mut of mutations) {
+      const row = enclosingMessageRow(mut.target);
+      if (row) rows.add(row);
+      else for (const node of mut.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if (matchesMessageRow(node)) rows.add(node);
+        else for (const inside of findAllRows(node)) rows.add(inside);
+      }
+    }
+    for (const row of rows) {
+      // An answer for the channel just left, landing on a line already handed back.
+      if (!row.hasAttribute('data-kt-id')) removeAllArtifacts(pickInjectionTarget(row));
+      noteOffRow(row, currentSlug);
+    }
+  });
+  function watchOffRows(slug: string): void {
+    for (const row of findAllRows(document)) noteOffRow(row, slug);
+    offWatch.observe(document.body, { childList: true, characterData: true, subtree: true });
+  }
+
+  /**
+   * A channel that is off was reached from `left`: the site may write its messages into the rows on
+   * screen, and nothing would take our translation of the old ones away. A row that already holds
+   * another message than the one it was marked for is the new channel's. So is `arrived`, unless it is
+   * a new row with the old chat still around it: a late line of that one, as are the unread ones.
+   * Around it means in the same list: a site may leave the old chat in the page as a hidden copy.
+   */
+  function handBackRows(left: string | undefined, arrived?: DomMessage): void {
+    const rows = findAllRows(document);
+    const old = new Set(left ? rows.filter((row) => row !== arrived?.rowElement && holdsMarkedMessage(row)) : []);
+    const listOf = (row: Element): Element | null => row.closest(SELECTORS.containers.join());
+    const beside = (row: Element): boolean => listOf(row) === (arrived && listOf(arrived.rowElement));
+    const late = arrived !== undefined && !arrived.reused && [...old].some(beside);
+    for (const row of rows) {
+      const marked = row.hasAttribute('data-kt-id');
+      if (left && (old.has(row) || (late && beside(row) && (row === arrived?.rowElement || !marked)))) noteOffRow(row, left);
+      if (!marked) continue;
+      const target = pickInjectionTarget(row);
+      removeAllArtifacts(target);
+      markSkipped(target, '');
+      row.removeAttribute('data-kt-id');
+    }
+  }
 
   /**
    * Les reglages tels que CETTE chaine les voit.
@@ -167,7 +235,9 @@ async function main(): Promise<void> {
   // Manual start: this tab's channel is held back until the reader switches it on.
   const isWaiting = (): boolean => settings.startMode === 'manual' && !!currentSlug && !started.has(currentSlug);
   function vueLocale(base: Settings = settings, slug = currentSlug): Settings {
-    return vueDeChaine(base, slug, started);
+    const vue = vueDeChaine(base, slug, started);
+    // The names in the lists take the spelling of those read on the page.
+    return { ...vue, blacklistUsers: vue.blacklistUsers.map(nameForFilters), extraBots: vue.extraBots.map(nameForFilters) };
   }
 
   const pipeline = new TranslationPipeline(vueLocale());
@@ -199,6 +269,7 @@ async function main(): Promise<void> {
     pipeline.dispose();
     clearInterval(sondage.route);
     barWatcher?.disconnect();
+    offWatch.disconnect();
     themeWatch.disconnect();
     return true;
   }
@@ -207,7 +278,19 @@ async function main(): Promise<void> {
   // Only on a live that is translated: one left paused or not started keeps the observer running, and
   // would otherwise draw deleted lines on a chat the extension should leave alone. Off removes them all.
   // SOOP appends each new line at the bottom of its list.
-  const kept = new KeptLines(true);
+  // A row of a live since left is never learned, however often it is read again: the site taking it off
+  // the page is not a deletion. SOOP gives no row to another message, so the row alone tells.
+  const leftRows = new WeakSet<Element>();
+  const isLeft = (row: Element): boolean => leftRows.has(row) || (offRows.get(row)?.slug ?? currentSlug) !== currentSlug;
+  class KeptOfThisLive extends KeptLines {
+    override remember(row: Element, target: Element, text: string, user: string): void {
+      if (this.enabled && !isLeft(row)) super.remember(row, target, text, user);
+    }
+    override rememberAgain(row: Element, text: string, user: string): void {
+      if (this.enabled && !isLeft(row)) super.rememberAgain(row, text, user);
+    }
+  }
+  const kept = new KeptOfThisLive(true);
   const syncKept = (vue: Settings): void => kept.setEnabled(vue.keepDeleted && vue.enabled);
   syncKept(vueLocale());
   const observer = new ChatObserver((msg) => {
@@ -217,7 +300,22 @@ async function main(): Promise<void> {
     // la vue de la chaine quittee, elles etaient traduites sur une chaine en
     // pause : la ligne est marquee avant d'arriver ici, donc la remise a zero du
     // sondage ne la reprenait jamais. Rattraper la route d'abord.
-    if (extractChannelSlug(location.pathname) !== currentSlug) attachForRoute();
+    if (extractChannelSlug(location.pathname) !== currentSlug) {
+      attachForRoute(false, msg);
+      // The channel just reached is off: hand its line back unread, for when it is resumed.
+      if (!vueLocale().enabled) {
+        msg.rowElement.removeAttribute('data-kt-id');
+        return;
+      }
+    }
+    // The address changes before the page does, so the chat of a channel that was off can still be
+    // on screen under the new one. Left unread, not marked: it is there to read if that channel comes back.
+    const off = offRows.get(msg.rowElement);
+    if (off && off.line !== lineOf(msg.rowElement)) offRows.delete(msg.rowElement);
+    else if (off && off.slug !== currentSlug) {
+      msg.rowElement.removeAttribute('data-kt-id');
+      return;
+    }
     void pipeline.onDomMessage({
       rowElement: msg.rowElement,
       injectionTarget: msg.injectionTarget,
@@ -227,7 +325,9 @@ async function main(): Promise<void> {
       username: msg.usernameGuess ?? '',
       isBot: false,
     }).catch((e: unknown) => log.warn('line failed', e));
-  }, () => !settings.pauseWhenHidden, kept);
+  }, () => !settings.pauseWhenHidden, kept, (row, deleted) => {
+    return !estOrphelin() && pipeline.onWordlessRow(row, deleted);
+  });
 
   // ── On-device chip state ───────────────────────────────────────────
   function computeLocalChip(): LocalChipState {
@@ -373,15 +473,19 @@ async function main(): Promise<void> {
    * `force` sert quand le slug n'a pas bouge mais que son verdict, si : sortir
    * la chaine courante de pause. Sans lui, la sortie anticipee sur
    * `slug === currentSlug` avalait la reprise.
+   *
+   * `arrived`: the line, delivered under the new address, that brought us here.
    */
-  function attachForRoute(force = false): void {
+  function attachForRoute(force = false, arrived?: DomMessage): void {
     const slug = extractChannelSlug(location.pathname);
     if (slug === currentSlug && !force) return;
     // The language allowlist's count belongs to the channel it was seen on.
     // Reset on the route itself: waiting for the next line kept the old count
     // on a page with no chat, or on a quiet channel, for as long as it lasted.
     if (slug !== currentSlug) pipeline.resetLangBlocked(slug ?? '');
+    const left = currentSlug;
     currentSlug = slug;
+    offWatch.disconnect();
     log.debug('route change, channel slug:', slug);
 
     // Une chaine en pause et une qui ne l'est pas ne donnent pas le meme
@@ -390,6 +494,11 @@ async function main(): Promise<void> {
     const vue = vueLocale(settings, slug);
     pipeline.updateSettings(vue);
     compose.updateSettings(vue);
+    if (left && slug !== left) {
+      // Another live: what was kept goes, and the lines still on screen are not the new one's.
+      for (const row of findAllRows(document)) if (row !== arrived?.rowElement && row.hasAttribute('data-kt-id')) leftRows.add(row);
+      kept.setEnabled(false);
+    }
     syncKept(vue);
     updateFloatingBar(vue, isWaiting());
 
@@ -405,8 +514,21 @@ async function main(): Promise<void> {
     ensureStyles();
     refresh7TV();
     logPlatform();
-    observer.reset();
-    observer.start();
+    // Off, paused or waiting for a manual start here: nothing reads the chat. Read anyway, each line
+    // was marked as seen, so resuming or starting left everything on screen untranslated.
+    if (vue.enabled) {
+      observer.reset();
+      observer.start();
+      // It waits for the tab to be shown: until then the lines are only noted.
+      if (document.hidden && settings.pauseWhenHidden) {
+        if (left && slug !== left) for (const row of findAllRows(document)) if (holdsMarkedMessage(row)) noteOffRow(row, left);
+        watchOffRows(slug);
+      }
+    } else {
+      observer.stop();
+      if (slug !== left) handBackRows(left, arrived);
+      watchOffRows(slug);
+    }
     pipeline.reapplyBlocked();
     mountBar();
     // Compose preview self-gates on composeEnabled and finds the composer itself.
@@ -472,6 +594,19 @@ async function main(): Promise<void> {
   );
 
   /**
+   * The lines to read again, or undefined when the chat is not to be read. The address may name another live
+   * that the poll has not seen yet: caught up with first, while the marks still say where each line was read.
+   * A line that this has just read is left out: its answer is on the way.
+   */
+  function handledRows(root: ParentNode): HTMLElement[] | undefined {
+    const marks = new Map<HTMLElement, string | null>();
+    for (const row of root.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) marks.set(row, row.getAttribute('data-kt-id'));
+    if (extractChannelSlug(location.pathname) !== currentSlug) attachForRoute();
+    if (!currentSlug || !vueLocale().enabled) return undefined;
+    return [...marks].filter(([row, mark]) => row.getAttribute('data-kt-id') === mark).map(([row]) => row);
+  }
+
+  /**
    * Hand back to the observer every line it marked but never translated.
    *
    * A row is marked as soon as the observer sees it, whatever the pipeline then
@@ -488,18 +623,33 @@ async function main(): Promise<void> {
    * to reach the same verdict.
    */
   function retryUntranslated(root: ParentNode, why: string): void {
+    const handled = handledRows(root);
+    if (!handled) return;
+    const retried = forgetUntranslated(handled);
+    if (retried === 0) return;
+    log.debug(`${why}: retrying ${retried} untranslated rows`);
+    readAgain();
+  }
+
+  /** Unmarks those rows, so that the next scan reads them; how many. */
+  function forgetUntranslated(rows: Iterable<HTMLElement>): number {
     let retried = 0;
-    for (const row of root.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) {
+    for (const row of rows) {
       if (row.style.display === 'none') continue;
       if (row.querySelector(HANDLED_SELECTOR)) continue;
       if (pickInjectionTarget(row).hasAttribute('title')) continue;
       row.removeAttribute('data-kt-id');
       retried++;
     }
-    if (retried === 0) return;
-    log.debug(`${why}: retrying ${retried} untranslated rows`);
+    return retried;
+  }
+
+  /** One scan of the rows on screen. */
+  function readAgain(): void {
     observer.reset();
-    observer.start();
+    // The reset may have met the first line of a paused channel, which stops the observer.
+    if (vueLocale().enabled) observer.start();
+    // A line deleted meanwhile was just drawn: the words blocked meanwhile hide it too.
     pipeline.reapplyBlocked();
   }
 
@@ -516,18 +666,25 @@ async function main(): Promise<void> {
       if (estOrphelin()) return;
       if (document.hidden) {
         if (vueLocale().enabled && settings.pauseWhenHidden) {
-          observer.stop();
+          observer.pause();
           stoppedWhileHidden = true;
+          // Another channel may be opened before the tab is shown: these lines are not its own.
+          if (currentSlug && extractChannelSlug(location.pathname) === currentSlug) watchOffRows(currentSlug);
         }
         return;
       }
-      if (stoppedWhileHidden) {
-        stoppedWhileHidden = false;
-        // Whatever the settings say now: it was this handler that stopped it.
-        if (vueLocale().enabled) observer.start();
+      if (vueLocale().enabled) offWatch.disconnect();
+      const stopped = stoppedWhileHidden;
+      stoppedWhileHidden = false;
+      // Unmarked before the one scan below: a line that scan reads is still waiting for its answer,
+      // so a retry after it took the same line for one left alone and read it a second time.
+      const retried = vueLocale().enabled && settings.pauseWhenHidden ? forgetUntranslated(document.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) : 0;
+      // Whatever the settings say now: it was this handler that stopped it.
+      // Started already when a setting changed meanwhile, and polling: it reads the lines now.
+      if ((stopped && vueLocale().enabled) || retried > 0) {
+        if (retried > 0) log.debug(`tab visible again: retrying ${retried} untranslated rows`);
+        readAgain();
       }
-      if (!vueLocale().enabled || !settings.pauseWhenHidden) return;
-      retryUntranslated(document, 'tab visible again');
     },
     { signal: life.signal },
   );
@@ -571,6 +728,8 @@ async function main(): Promise<void> {
    * left alone says why in a sentence. Both are written once, at injection.
    * Re-running is cheap, since the translations themselves come back from the
    * cache.
+   *
+   * The filters that decide whether a line is translated are re-run the same way: FILTER_KEYS.
    */
   const RERENDER_KEYS = [
     'targetLang',
@@ -579,6 +738,9 @@ async function main(): Promise<void> {
     'showProviderBadge',
     'uiLang',
   ] as const satisfies readonly (keyof Settings)[];
+
+  /** The settings that take a line off the screen before it is read. */
+  const HIDING_KEYS = ['blockedKeywords', 'blacklistUsers', 'hideBlockedUsers'] as const satisfies readonly (keyof Settings)[];
 
   /**
    * Re-run every row we already handled, for when the answer would now differ.
@@ -591,19 +753,21 @@ async function main(): Promise<void> {
    * again; `reset()` rescans the container, the same two steps the scroll-stop
    * prefetch above already relies on.
    *
-   * Only a target change costs a request. The pipeline hits the in-tab cache
+   * Only a target change, or a filter that lets more lines through, costs a request. The pipeline hits the in-tab cache
    * first, keyed by text and target, so a style or badge change re-draws every
    * line from memory and reaches no engine.
    */
   function retranslateHandledRows(): void {
-    const rows = document.querySelectorAll(`:is(${ROW_SELECTOR})[data-kt-id]`);
+    const rows = handledRows(document);
+    if (!rows) return;
     for (const row of rows) {
       removeAllArtifacts(pickInjectionTarget(row));
       row.removeAttribute('data-kt-id');
     }
     log.debug(`display settings changed: re-running ${rows.length} rows`);
     observer.reset();
-    observer.start();
+    // A row read by the reset can be the first of a paused live: it stopped the observer, which stays so.
+    if (vueLocale().enabled) observer.start();
     pipeline.reapplyBlocked();
   }
 
@@ -613,6 +777,9 @@ async function main(): Promise<void> {
     started = setStarted(slug, on);
     applySettings(settings, before);
   }
+
+  /** The settings the lines on screen were read under when their channel was turned off, for when it is back on. */
+  let readAs: { slug: string | undefined; vue: Settings } | undefined;
 
   const applySettings = (next: Settings, before?: Settings): void => {
     // Une copie remplacee recoit encore les reglages, et sans ceci un
@@ -655,11 +822,22 @@ async function main(): Promise<void> {
     // pipeline, which must already hold the new settings when they arrive.
     // Compared on this tab's view: a language picked for a channel in another
     // tab changes the stored settings, not what this tab reads.
-    if (vue.enabled && RERENDER_KEYS.some((k) => prev[k] !== vue[k])) retranslateHandledRows();
+    // Back on, what changed while it was off counts too.
+    if (wasEnabled && !vue.enabled) readAs = { slug: currentSlug, vue: prev };
+    const read = !wasEnabled && readAs && readAs.slug === currentSlug ? readAs.vue : prev;
+    if (vue.enabled && settingsDiffer(read, vue, [...RERENDER_KEYS, ...FILTER_KEYS])) retranslateHandledRows();
+
+    // Lines a word or a name no longer hides were never read: they came back without a translation.
+    // A hidden and paused tab does this when it is shown again.
+    else if (vue.enabled && !(document.hidden && vue.pauseWhenHidden) && settingsDiffer(read, vue, HIDING_KEYS)) {
+      retryUntranslated(document, 'filters changed');
+    }
 
     if (vue.enabled && !wasEnabled) attachForRoute(true);
     if (!vue.enabled && wasEnabled) {
       observer.stop();
+      // Under another address already, the lines may be the next channel's: the route poll takes over.
+      if (currentSlug && extractChannelSlug(location.pathname) === currentSlug) watchOffRows(currentSlug);
       // Nobody watches the rows any more: a line drawn again would show another author's deleted line.
       removeKept(document);
     }

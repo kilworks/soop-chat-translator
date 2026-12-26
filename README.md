@@ -30,8 +30,9 @@ extension was built and tested.
 
 **Writing was not tested on the real site.** SOOP only lets people write with a SOOP account. The compose path is complete
 (type in your language, a preview shows the Korean version, Tab or a click puts it in the box) and is covered by tests in a
-real browser on a made-up copy of SOOP's message box, but nobody has sent a real message with it yet. If the box refuses the
-translation, it is copied instead, ready for Ctrl+V. The settings also say it was not tested.
+real browser on a made-up copy of SOOP's message box, but nobody has sent a real message with it yet. The links and `@names`
+of your draft stay as you typed them, whichever engine answers. If the box refuses the translation, it is copied instead,
+ready for Ctrl+V. The settings also say it was not tested.
 
 ## Features
 
@@ -45,8 +46,9 @@ translation, it is copied instead, ready for Ctrl+V. The settings also say it wa
   `https://` server)
 - **On-device translation** in Chrome and Edge where the browser offers it: no network, no quota, and
   the text never leaves your computer
-- **Filters**: mute users or channels, hide lines containing a word, translate only the languages you pick, a glossary for
-  names the engines mangle
+- **Filters**: mute users or channels, hide a blocked user's messages (off by default) or lines holding a blocked word,
+  leave the languages you already read as they are, translate only the languages you pick, a glossary for names the engines
+  mangle
 - **Four display styles**: under the message, on the same line, in place of it, or only on hover
 - **Pause one channel** from the chat bar without stopping the others. Changing lives or updating the extension keeps open
   tabs translating, no reload
@@ -103,7 +105,7 @@ written from real lives read signed out on 2026-12-18 and from SOOP's own chat s
 |---|---|
 | The list | `#chat_area`, which keeps the last 200 lines |
 | A message | `.chatting-list-item` with a `user-type`. Notices and whispers have none |
-| Its text | `.text-original` inside `.message-text`. Emoticons are images followed by a hidden code, and both stay out |
+| Its text | `.text-original` inside `.message-text`. Emoticons are images followed by a hidden code, and both stay out. The code is the name a blocked word is compared with |
 | Its author | the `user_nick` attribute of the name button |
 | Gifts and stickers | rows without a `.message-text`: nothing to translate |
 | Where the translation goes | `.message-text`, so "same line" and "in place" stay on the author's line |
@@ -152,6 +154,14 @@ The language of a line is settled by rules first, then by a small linear model t
 for this step. The measurements on Han-only lines, made on Twitch chat, are in
 [docs/han-detection.md](docs/han-detection.md).
 
+Chat slang that an engine would take word for word is said plainly before the line is sent: about 40 English expressions
+(`he is cooked`, `no cap`) and about 110 in 12 other languages (`ㄹㅇ`, `que onda`). The message on screen does not change.
+Each was compared before and after on Google, by one reader, not on real SOOP chat.
+
+The name of someone who already wrote in this chat, typed without its `@`, stays as typed when it cannot be a word: `bob_99`
+does, and so does `bluemoon` for `BlueMoon`; `pepper` does not, nor does `gr8`. Neither does a nickname with Korean letters,
+which may be a word.
+
 ## Settings
 
 Click the gear on the chat bar, or right-click the extension icon and choose Options.
@@ -160,9 +170,11 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
   default), on-device first, or on-device only (the compose preview is then off, it only knows the cloud engines)
 - **Display**: target language, display style, original text and language badge, keeping messages deleted by a moderator (off by default), text size, line spacing, typeface, accent
   colour, chat theme, the compose preview (with its "not tested" note), and whether channels start on their own or on demand
-- **Filters**: bots, users, channels, keywords (matched as whole words), source languages, and a glossary of replacements
+- **Filters**: bots, the languages you already read, users and a switch to hide their messages, channels, blocked words,
+  source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-channel rate limit, backup and restore (the file never
-  holds your DeepL key, your MyMemory email or your Lingva server)
+  holds your DeepL key, your MyMemory email or your Lingva server; it does hold channel names, the paused ones and the
+  language kept for each included)
 - **Activity**: messages translated, cache hits, every language seen in chat, and why each of the last 50 lines was
   translated or left alone
 - **About**: this copy's version and how a message becomes a translation
@@ -186,8 +198,8 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
   A viewer whose voice is cut keeps their lines; one kicked out loses them.
 - "Keep messages deleted by a moderator" keeps only lines read while the option was on, or on screen when it was turned
   on. A line SOOP takes off the page (a viewer kicked out) is kept, with the author's name, under the line before it.
-  Nothing is kept for the oldest lines SOOP trims past 200, for a cleared chat, or for a line right after a notice, a
-  gift or an arrival rather than another message. Turning the option or the translation off removes every kept line.
+  Nothing is kept for the oldest lines SOOP trims past 200, for a cleared chat, or for a line right after a notice or a
+  whisper. Opening another live, or turning the option or the translation off, removes every kept line.
   Not checked on a real live chat.
 - Clips and recorded broadcasts (`vod.sooplive.com`) are not covered, only lives.
 
@@ -197,6 +209,25 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 50 lines and says why each one was translated or left alone. Most skipped lines are skipped on purpose: repeats, single
 characters, only emoji or laughter, or already in your reading language. If the tab shows nothing at all, the extension is
 not seeing the chat: run the live tool above, or open an issue.
+
+**What does a blocked word catch?** The whole word, in any case: `rat` does not hide `congrats`. A letter held three
+times or more still counts (`fiiish`). From four letters on, so do digits and signs used as letters (`f1sh`, `c@sino`),
+accents you did not type and digits stuck to the end (`casino777`), as long as one real letter is left. Capitals
+(`SCHEISSE` for `scheiße`) and bold or wide letters count as the plain ones. End a word with `*` to catch everything
+that starts the same: `viewbot*` hides `viewbots` and `viewbotting`. Several stars are taken as typed: `bit**` does not
+hide `bits`. In a name after `@`, only the exact word counts: `king` does not hide `@king99`. That holds for the name up
+to its first dash or dot, and not for one typed right after a Korean word or a digit: `viewer` does hide `@viewer-1`,
+and `king` hides `고마워@king99`. A comma separates two words: `fish, spam` hides both, and so does `bet365,1xbet`; an
+emoji can be one of them (`fish, 🐟`). The comma inside a number stays in it: `10,000 viewers` and `odds 2,5` are one
+entry each. The name of an emoticon hides the messages that use it: `샤방` hides those with `/샤방/`.
+
+**A line in a language I did not allow was sent to the translation service.** When the extension cannot tell a line's
+language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your
+allowlist, the line is left as it is.
+
+**A line in a language I already read was still translated.** The extension leaves a line before translating it only when
+it is sure of the language, and otherwise follows the translation service's answer. In on-device only mode no service
+answers, so a line whose language is only guessed is still translated.
 
 **The chat bar says "Not translated here".** Your channel lists leave this one out. The popup has a button to Filters.
 
@@ -221,7 +252,7 @@ npm run icons            # the PNG icons, from the SVG
 
 Stack: Manifest V3, Vite 8, TypeScript 7, Preact 11, Tailwind 4, built on Node 26.
 
-Beyond the unit tests, 43 offline gates load the built extension into a real browser, drive it and assert what it does, with
+Beyond the unit tests, 44 offline gates load the built extension into a real browser, drive it and assert what it does, with
 a SOOP page and the translation engine both answered locally (`test/e2e/soop-dom.mjs`, cut from a real page). They need
 Playwright, which is deliberately not a dependency: point `UX_KIT` at a folder whose `node_modules` holds it, or run
 `npm i -D playwright`.
@@ -238,7 +269,7 @@ live: it adds made-up rows the extension reads like real ones.
 
 ### Files shared with the sister extensions
 
-The 329 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
+The 346 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
 language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the two
 (also on every pull request, `.github/workflows/sister.yml`):
 
