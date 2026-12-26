@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
+import { KeptLines } from './kept';
 import { soopChat, messageRow, stickerRow } from './soopFixtures';
 
 /** The list holding rows: the one the observer binds. */
@@ -413,11 +414,94 @@ describe('a translation removed by the site', () => {
   });
 });
 
+// Off by default. SOOP keeps the lines of a viewer whose voice is cut, but takes them off the page
+// when the viewer is kicked out: on, each one is kept, with the author, under the line before it.
+describe('keeping a deleted message', () => {
+  const list = () => boundList();
+  const watcher = () => created.find((r) => r.target === list())!;
+  const translate = (m: { injectionTarget: Element; text: string }) => {
+    const tr = document.createElement('div');
+    tr.className = 'kt-translation';
+    const words = tr.appendChild(document.createElement('span'));
+    words.dir = 'auto';
+    words.textContent = `EN ${m.text}`;
+    m.injectionTarget.appendChild(tr);
+  };
+  const start = (on: boolean, rows = [['ana', 'uno'], ['bob', 'hola amigos'], ['eve', 'tres']]) => {
+    document.body.innerHTML = soopChat(rows.map(([u, t]) => messageRow(t!, u)).join(''));
+    const kept = new KeptLines(true);
+    kept.setEnabled(on);
+    const obs = new ChatObserver(translate, () => false, kept);
+    obs.start();
+    return { obs, rows: [...list().querySelectorAll('div.chatting-list-item[user-type]')] };
+  };
+  /** Each row leaves in its own record, read as it goes, all in one batch. */
+  const takeOff = (...rows: Element[]) => {
+    const w = watcher();
+    const target = list();
+    const recs = rows.map((row) => {
+      const rec = { type: 'childList', target, addedNodes: [], removedNodes: [row], previousSibling: row.previousSibling, nextSibling: row.nextSibling };
+      row.remove();
+      return rec;
+    });
+    w.cb!(recs as unknown as MutationRecord[], {} as MutationObserver);
+  };
+  const blocks = () => [...document.querySelectorAll<HTMLElement>('.kt-kept')];
+
+  it('keeps a kicked viewer\'s line under the one before, with its author and translation', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[1]!);
+    obs.stop();
+    const [b] = blocks();
+    expect(b?.closest('div.chatting-list-item')).toBe(rows[0]);
+    expect(b?.querySelector('.kt-kept-mark')?.textContent).toBe('Deleted');
+    expect(b?.querySelector('.kt-kept-user')?.textContent).toBe('bob');
+    expect(b?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
+    expect(b?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+  });
+
+  it('keeps every line of a kicked viewer, each under the line before it', () => {
+    const { obs, rows } = start(true, [['ana', 'uno'], ['bob', 'dos'], ['eve', 'tres'], ['bob', 'cuatro'], ['leo', 'cinco']]);
+    takeOff(rows[1]!, rows[3]!);
+    obs.stop();
+    expect(blocks().map((b) => [b.closest('div.chatting-list-item'), b.querySelector('.kt-kept-text')?.textContent])).toEqual([
+      [rows[0], 'dos'],
+      [rows[2], 'cuatro'],
+    ]);
+  });
+
+  it('keeps nothing when the oldest line leaves the top, or the chat is cleared', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[0]!);
+    expect(blocks()).toHaveLength(0);
+    takeOff(rows[1]!, rows[2]!);
+    obs.stop();
+    expect(blocks()).toHaveLength(0);
+  });
+
+  it('keeps what hangs under a line when that line loses its words', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[1]!);
+    const words = rows[0]!.querySelector('.text-original')!;
+    words.remove();
+    watcher().cb!([{ type: 'childList', target: rows[0]!.querySelector('.msg'), addedNodes: [], removedNodes: [words] }] as unknown as MutationRecord[], {} as MutationObserver);
+    obs.stop();
+    expect(blocks().map((b) => b.querySelector('.kt-kept-text')?.textContent)).toEqual(['hola amigos']);
+  });
+
+  it('off, changes nothing', () => {
+    const { obs, rows } = start(false);
+    takeOff(rows[1]!);
+    obs.stop();
+    expect(blocks()).toHaveLength(0);
+  });
+});
+
 describe('a row with nothing to translate', () => {
   it('is told, with whether the line was deleted', () => {
     document.body.innerHTML = soopChat(messageRow('hola amigos', 'bob') + stickerRow('bob'));
     const told: [Element, boolean][] = [];
-    const obs = new ChatObserver(() => {}, () => false, (row, deleted) => void told.push([row, deleted]));
+    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => void told.push([row, deleted]));
     obs.start();
     expect(told).toEqual([[boundList().lastElementChild, false]]);
     obs.stop();
@@ -427,7 +511,7 @@ describe('a row with nothing to translate', () => {
   it('comes back as the message it already was when it is read again unchanged', () => {
     document.body.innerHTML = soopChat(messageRow('hola amigos', 'bob'));
     const got: [string, boolean][] = [];
-    const obs = new ChatObserver((m) => void got.push([m.text, m.reused]), () => false, () => true);
+    const obs = new ChatObserver((m) => void got.push([m.text, m.reused]), () => false, undefined, () => true);
     obs.start();
     obs.reset();
     expect(got).toEqual([['hola amigos', false], ['hola amigos', false]]);

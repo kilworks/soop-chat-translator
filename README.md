@@ -54,6 +54,8 @@ ready for Ctrl+V. The settings also say it was not tested.
   tabs translating, no reload
 - **Start on demand**: an option leaves every new channel untranslated until you switch it on from the chat bar or the
   toolbar popup
+- **Keep messages deleted by a moderator** (off by default, in Display): the lines of a viewer kicked out stay readable,
+  marked "Deleted", with their words, their author and their translation
 - **Chrome, Brave, Edge and Firefox**
 
 | Chat, translated as it scrolls | The toolbar popup |
@@ -166,7 +168,7 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
 
 - **Providers**: engine order, your DeepL key, the MyMemory contact email, a Lingva server, and the mode: cloud first (the
   default), on-device first, or on-device only (the compose preview is then off, it only knows the cloud engines)
-- **Display**: target language, display style, original text and language badge, text size, line spacing, typeface, accent
+- **Display**: target language, display style, original text and language badge, keeping messages deleted by a moderator (off by default), text size, line spacing, typeface, accent
   colour, chat theme, the compose preview (with its "not tested" note), and whether channels start on their own or on demand
 - **Filters**: bots, the languages you already read, users and a switch to hide their messages, channels, blocked words,
   source languages, and a glossary of replacements
@@ -193,6 +195,12 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 - A channel's language is taken as Korean. On a live held in another language, a line too short to tell may be read as
   Korean, and the compose preview writes Korean until you pick another language beside the message box.
 - SOOP's script was not seen marking a message as deleted: if a message leaves the list, its translation goes with it.
+  A viewer whose voice is cut keeps their lines; one kicked out loses them.
+- "Keep messages deleted by a moderator" keeps only lines read while the option was on, or on screen when it was turned
+  on. A line SOOP takes off the page (a viewer kicked out) is kept, with the author's name, under the line before it.
+  Nothing is kept for the oldest lines SOOP trims past 200, for a cleared chat, or for a line right after a notice or a
+  whisper. Opening another live, or turning the option or the translation off, removes every kept line.
+  Not checked on a real live chat.
 - Clips and recorded broadcasts (`vod.sooplive.com`) are not covered, only lives.
 
 ## FAQ

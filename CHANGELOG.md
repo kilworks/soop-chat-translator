@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Options, Display: "Keep messages deleted by a moderator", off by default. On, the lines of a viewer a moderator kicks out stay readable, marked "Deleted", with the author's name, the words and their translation, each under the line before it. The oldest lines SOOP trims and a cleared chat keep nothing. Opening another live, or turning the option or the translation off, removes every kept line.
 - Report a wrong translation from the chat: point at a translated line and press the flag. You see the exact text, say what is wrong and what it should say, then the extension copies it and opens the right Discord channel. It sends nothing itself, and mentions and links are taken out.
 - Options, About: "Report a bug" copies a form with your version, browser and engine and opens Discord. "Correct the interface text" does the same for a badly translated button.
 - After 200 translated lines on a page, the chat invites you once to report wrong translations. It never asks again.

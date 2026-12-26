@@ -23,6 +23,8 @@ import {
   type LocalChipState,
 } from './injector';
 import { ChatObserver, INSTANCE, holdsMarkedMessage, type DomMessage } from './observer';
+import { relabelKept, removeKept } from './kept';
+import { KeptOfLive } from './keptOfLive';
 import { mountMetricsBridge } from './metricsBridge';
 import { ComposeController } from './compose';
 import { setUsageEnabled } from './usage';
@@ -44,7 +46,7 @@ import {
 import { channelLanguage } from './soopRoom';
 import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
 import { localEngine } from './localEngine';
-import { channelFromPath as extractChannelSlug, logPlatform, refresh7TV, ROW_SELECTOR } from './platform';
+import { channelFromPath as extractChannelSlug, broadcastFromPath, logPlatform, refresh7TV, ROW_SELECTOR } from './platform';
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
 import { memoriserLangueChaine, vueDeChaine } from '~/shared/channelLang';
 import { readStarted, setStarted } from '~/shared/startedChannels';
@@ -273,6 +275,19 @@ async function main(): Promise<void> {
     return true;
   }
 
+  // Lines a moderator deleted, kept on screen only when the reader turned it on.
+  // Only on a live that is translated: one left paused or not started keeps the observer running, and
+  // would otherwise draw deleted lines on a chat the extension should leave alone. Off removes them all.
+  // SOOP gives no row to another message, so the row alone tells the live it was read on.
+  const leftRows = new WeakSet<Element>();
+  const kept = new KeptOfLive((row) => leftRows.has(row) || (offRows.get(row)?.slug ?? currentSlug) !== currentSlug);
+  /** Another live: what was kept goes, and the lines still on screen, but for the one that `arrived`, are not the new one's. */
+  function leaveKept(arrived?: DomMessage): void {
+    for (const row of findAllRows(document)) if (row !== arrived?.rowElement && row.hasAttribute('data-kt-id')) leftRows.add(row);
+    kept.setEnabled(false);
+  }
+  const syncKept = (vue: Settings): void => kept.setEnabled(vue.keepDeleted && vue.enabled);
+  syncKept(vueLocale());
   const observer = new ChatObserver((msg) => {
     if (estOrphelin()) return;
     // Les lignes de la nouvelle chaine peuvent arriver avant que le sondage de
@@ -305,7 +320,7 @@ async function main(): Promise<void> {
       username: msg.usernameGuess ?? '',
       isBot: false,
     }).catch((e: unknown) => log.warn('line failed', e));
-  }, () => !settings.pauseWhenHidden, (row, deleted) => {
+  }, () => !settings.pauseWhenHidden, kept, (row, deleted) => {
     return !estOrphelin() && pipeline.onWordlessRow(row, deleted);
   });
 
@@ -474,10 +489,13 @@ async function main(): Promise<void> {
     const vue = vueLocale(settings, slug);
     pipeline.updateSettings(vue);
     compose.updateSettings(vue);
+    if (left && slug !== left) leaveKept(arrived);
+    syncKept(vue);
     updateFloatingBar(vue, isWaiting());
 
     if (!slug) {
       observer.stop();
+      removeKept(document);
       unmountFloatingBar();
       compose.stop();
       compose.setChannelLang(undefined);
@@ -550,18 +568,25 @@ async function main(): Promise<void> {
   // de chaines deux fois par seconde. `popstate` reste pour que le retour arriere
   // soit immediat au lieu d'attendre le prochain tour.
   let dernierChemin = location.pathname;
+  function followPath(): void {
+    // The same streamer's next broadcast is no change of channel, but it is another live for the kept lines.
+    const [before, now] = [broadcastFromPath(dernierChemin), broadcastFromPath(location.pathname)];
+    dernierChemin = location.pathname;
+    if (before && now && before !== now && extractChannelSlug(location.pathname) === currentSlug) {
+      leaveKept();
+      syncKept(vueLocale());
+    }
+    attachForRoute();
+  }
   sondage.route = setInterval(() => {
     if (estOrphelin()) return;
-    if (location.pathname === dernierChemin) return;
-    dernierChemin = location.pathname;
-    attachForRoute();
+    if (location.pathname !== dernierChemin) followPath();
   }, ROUTE_POLL_MS);
   window.addEventListener(
     'popstate',
     () => {
       if (estOrphelin()) return;
-      dernierChemin = location.pathname;
-      attachForRoute();
+      followPath();
     },
     { signal: life.signal },
   );
@@ -780,11 +805,15 @@ async function main(): Promise<void> {
     updateFloatingBar(vue, isWaiting());
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
+    // Off, here or for this live, takes every kept line away at once.
+    const wasKept = kept.enabled;
+    syncKept(vue);
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;
       updateFloatingBar(vueLocale(), isWaiting());
       refreshChip();
+      relabelKept(document);
     });
 
     // Ordered after updateSettings on purpose: the rows are re-run through the
@@ -807,7 +836,11 @@ async function main(): Promise<void> {
       observer.stop();
       // Under another address already, the lines may be the next channel's: the route poll takes over.
       if (currentSlug && extractChannelSlug(location.pathname) === currentSlug) watchOffRows(currentSlug);
+      // Nobody watches the rows any more: a line drawn again would show another author's deleted line.
+      removeKept(document);
     }
+    // Just turned on: the lines on screen are read again, to be known. Last: one of them may take us to another live.
+    if (!wasKept && kept.enabled) observer.reset();
     if (next.showFloatingBar) mountBar();
     else unmountFloatingBar();
   };
