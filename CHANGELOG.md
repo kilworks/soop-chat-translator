@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A copied translation report no longer shows a nickname typed after the full-width ＠, or one with Korean, Thai or Hindi marks, symbols or joiners in it: the whole name becomes @user. In the two lines taken from the chat, so does one with ":", "#" or brackets in it. Links typed without https or a path (example.com, an e-mail address) become [link].
 - When Google's answer for a group of messages cannot be read and it starts refusing them one by one, the extension leaves it alone for a moment instead of asking again at once. The other services take over meanwhile.
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
+- A live opened while paused, or waiting for a manual start, now translates the lines already on screen when you resume or start it. They used to stay untranslated: only the lines that came after were read. The chat of a paused live still on screen after you move to another one is not taken for the new live's, down to its very last line, and lines that came in a hidden tab stay with the live they were said in.
+- Arriving on a paused or not yet started live takes our translations of the previous one off the lines still on screen, so they can never sit under the new live's messages.
+- In the writing preview, an @mention or a link that holds something shaped like an emote name ("@pepeLaugh") is kept whole instead of being cut.
+- A writing preview asked before you changed its language no longer lands over the one in the new language.
+- In "translate on hover" mode, a reused chat row no longer keeps the "…" of the message it held before.
 - A message no longer gets the translation kept for another one that differs only by its end. "nice 👎" showed the answer of "nice 👍", "50€" the one of "50$", and a question the one of the same words without the question mark. Translations already stored are asked again once.
 - When a translation service stops answering for a group of messages, the next one of your list is asked in time. A timer late by a millisecond was enough to leave the whole group untranslated.
 - When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.

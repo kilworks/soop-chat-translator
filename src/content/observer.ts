@@ -27,6 +27,8 @@ export interface DomMessage {
   id: string;
   text: string;
   usernameGuess: string | undefined;
+  /** The row held another message before this one. */
+  reused: boolean;
 }
 
 type Callback = (msg: DomMessage) => void;
@@ -46,6 +48,12 @@ const POLL_HIDDEN_MS = 2000;
  */
 export const INSTANCE = Math.random().toString(36).slice(2, 8);
 
+/** True while the row still holds the message its mark was written for. */
+export function holdsMarkedMessage(row: Element): boolean {
+  const id = buildSyntheticId(row, extractUsername(row) ?? '', extractMessageText(row));
+  return row.getAttribute(PROCESSED_MARK) === `${INSTANCE}:${id}`;
+}
+
 /** The stamp inject() puts on a line that holds a translation: without one, nothing may hide the original. */
 function dropStaleStamp(target: Node): void {
   if (!(target instanceof Element) || !target.hasAttribute('data-kt-tr')) return;
@@ -63,6 +71,8 @@ export class ChatObserver {
   private misses = 0;
   private cb: Callback;
   private running = false;
+  /** Changes at every teardown, so a scan knows that a line it delivered took it down. */
+  private attachment = 0;
 
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
@@ -108,6 +118,7 @@ export class ChatObserver {
 
   /** Single teardown path: both observers are dropped together or neither is. */
   private detach(): void {
+    this.attachment += 1;
     // A pending poll is part of what is attached: left running, it attaches a
     // second pair of observers beside the next one (two reset() calls while the
     // list is missing, measured: three pairs left connected).
@@ -150,6 +161,7 @@ export class ChatObserver {
   private attach(container: Element): void {
     log.debug('attached to', container.tagName, container.className);
     this.container = container;
+    const mine = this.attachment;
     if (this.followed?.list !== container) {
       this.followed?.by.stop();
       this.followed = { list: container, by: followBottom(container as HTMLElement) };
@@ -189,7 +201,11 @@ export class ChatObserver {
         const row = enclosingMessageRow(mut.target);
         if (row) candidates.add(row);
       }
-      for (const row of candidates) this.process(row);
+      for (const row of candidates) {
+        this.process(row);
+        // The line was the first of another channel: the route change stopped or replaced this scan.
+        if (this.attachment !== mine) return;
+      }
     });
     this.listObserver.observe(container, { childList: true, characterData: true, subtree: true });
 
@@ -222,8 +238,14 @@ export class ChatObserver {
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
 
     // Last: a line can reset this observer from its callback (room change), which must find both observers to drop.
-    for (const row of findAllRows(container)) this.process(row);
+    for (const row of findAllRows(container)) {
+      this.process(row);
+      if (this.attachment !== mine) return;
+    }
   }
+
+  /** Rows seen without a word (a lone emote, a deleted line): the message they get next is not their first. */
+  private wordless = new WeakSet<Element>();
 
   private process(row: Element): void {
     if (__KT_METRICS__) metrics.count('dom.row.seen');
@@ -239,6 +261,7 @@ export class ChatObserver {
     const text = extractMessageText(row);
     const prev = row.getAttribute(PROCESSED_MARK);
     if (!text) {
+      this.wordless.add(row);
       if (prev !== null) {
         this.clearLine(row);
         row.removeAttribute(PROCESSED_MARK);
@@ -263,15 +286,17 @@ export class ChatObserver {
       // Its emoticons are not in the mark: one drawn after the words may be blocked. Hidden for one that
       // is gone, the same words were never translated: they go as a new message.
       if (this.onUntold?.(row, false) === true) {
-        this.cb({ rowElement: row, injectionTarget: pickInjectionTarget(row), id, text, usernameGuess: username || undefined });
+        this.cb({ rowElement: row, reused: false, injectionTarget: pickInjectionTarget(row), id, text, usernameGuess: username || undefined });
       }
       return;
     }
     if (prev !== null) this.clearLine(row);
+    const reused = this.wordless.delete(row) || row.hasAttribute(PROCESSED_MARK);
     row.setAttribute(PROCESSED_MARK, mark);
 
     this.cb({
       rowElement: row,
+      reused,
       injectionTarget: pickInjectionTarget(row),
       id,
       text,

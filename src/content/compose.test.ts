@@ -135,6 +135,40 @@ describe('accepting the compose preview', () => {
   });
 });
 
+// Going back to a language already in memory asks nothing, so no newer question
+// outdates the answer still on its way: it used to land over the right one.
+describe('changing the output language while a preview is on its way', () => {
+  const into = (lang: string): void =>
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: lang, showComposerChip: false });
+
+  it('drops the answer in the language left behind', async () => {
+    const el = composer();
+    await previewFor(el, 'nos vemos esta noche en el directo');
+    let answer = (): void => undefined;
+    net.gate = new Promise<void>((ok) => (answer = ok));
+    into('de');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(net.asked).toHaveLength(2);
+    into('en');
+    await vi.advanceTimersByTimeAsync(0);
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    pressTab(el);
+    expect(ui.inserted).toEqual(['EN[nos vemos esta noche en el directo]']);
+  });
+
+  it('asks nothing for the language left while its text was still being read', async () => {
+    const el = composer();
+    await previewFor(el, 'manana jugamos con los suscriptores');
+    into('de');
+    into('en');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(net.asked).toHaveLength(1);
+    pressTab(el);
+    expect(ui.inserted).toEqual(['EN[manana jugamos con los suscriptores]']);
+  });
+});
+
 describe('a message box taken away while typing', () => {
   it('takes the preview away with it, and serves the next box', async () => {
     const el = composer();
