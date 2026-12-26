@@ -67,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options say what three settings really do. Saving DeepL depends on the language you translate into, not on the one of the chat. Lines clearly in your language are skipped even with "Skip messages already in target language" off. With "On-device only", the options now say that the compose preview is off, since nothing is sent online.
 - Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 110 expressions: "oh la vache" came back as "oh the cow", "que onda" as "what a wave", "ないす" as "Noisu". The message on screen does not change.
 - An @name inside a sentence stays in its place in the translation. "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid". A name typed right after a Korean word ("고마워@name") is read as a name too. The translation service still never sees the name, and names that open a message stay in front.
+- Options, Providers: the numbers of your DeepL key are named "characters used". They said "used this month", but the free plan of DeepL gives its characters once.
 
 ### Changed
 
