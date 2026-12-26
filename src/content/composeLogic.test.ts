@@ -12,6 +12,7 @@ import {
   toucheEchange,
   morceauxAutourDesEmotes,
   rienAEchanger,
+  splitCommand,
   motsPourMoteur,
   remettreEmotes,
 } from './composeLogic';
@@ -27,7 +28,7 @@ describe('emotes in your own message', () => {
   it('sends the engine the words only, lines kept', () => {
     expect(motsPourMoteur(`${P}  bonjour ${K} tout le monde`)).toBe('bonjour tout le monde');
     expect(motsPourMoteur(`ligne un ${P}\n${K} ligne deux`)).toBe('ligne un\nligne deux');
-    expect(maskProtected(motsPourMoteur(`${P} salut @Pseudo`)).masked).toBe('salut ⟦0⟧');
+    expect(maskProtected(motsPourMoteur(`${P} salut @Pseudo`)).masked).toBe('salut ⟦2⟧'); // numbered as in the chat, 1 is FACEIT's
   });
 
   it('puts the emotes back: before stays before, after stays after', () => {
@@ -37,12 +38,44 @@ describe('emotes in your own message', () => {
     expect(remettreEmotes('hello', 'bonjour')).toBe('hello');
   });
 
+  it('keeps a word shouted at its end, in lower case, outside links and names', () => {
+    expect(motsPourMoteur('letsGOOO on gagne')).toBe('letsgooo on gagne');
+    expect(remettreEmotes("let's go we win", 'letsGOOO on gagne')).toBe("let's go we win");
+    expect(remettreEmotes('the code', 'le code abCCCdE')).toBe('the code abCCCdE');
+    expect(motsPourMoteur('regarde https://x.io/abcGGGG @joeOOOO')).toBe('regarde https://x.io/abcGGGG @joeOOOO');
+  });
+
+  it('takes an emote name held at its end for an emote, not a word held that way', () => {
+    for (const emote of ['kekwWWW', 'copiumMMM', 'sadKEKWWW', 'monkaSSS', 'xdDDDD', 'hahaHAAAA']) expect(motsPourMoteur(`so funny ${emote} really`), emote).toBe('so funny really');
+    for (const word of ['letsGOOOO', 'nopePPP', 'whatTTT']) expect(motsPourMoteur(`so funny ${word} really`), word).toBe(`so funny ${word.toLowerCase()} really`);
+  });
+
   it('treats an emote name typed as a word like an emote', () => {
     expect(motsPourMoteur('regarde ce chat PepePls')).toBe('regarde ce chat'); // what 7TV's Tab writes
     expect(motsPourMoteur('pepeLaugh trop drole')).toBe('trop drole');
     expect(remettreEmotes('so funny', 'pepeLaugh trop drole')).toBe('pepeLaugh so funny');
     expect(remettreEmotes('I bought an iPhone', "j'ai acheté un iPhone")).toBe('I bought an iPhone');
     expect(decideComposeAction('catJam monkaS', undefined, undefined, 'fr')).toBe('skip-empty');
+  });
+
+  // The end of one has the shape of an emote name: cut out, it came back behind the sentence, the link broken.
+  it.each([
+    ['rejoins discord.gg/abcXYZ pour jouer avec nous', 'join discord.gg/abcXYZ to play with us'],
+    ['ma chaine est twitch.tv/maChaine les amis', 'my channel is twitch.tv/maChaine my friends'],
+    ['le lien est @monsite.com/abcXYZ les amis', 'the link is @monsite.com/abcXYZ my friends'],
+    ['ecris a monNom@example.com les amis', 'write to monNom@example.com my friends'],
+    ['regarde lienhttps://monsite.quebec/abcXYZ les amis', 'look at lienhttps://monsite.quebec/abcXYZ my friends'],
+  ])('leaves the link whole, https or not: %s', (typed, translated) => {
+    expect(motsPourMoteur(typed)).toBe(typed);
+    expect(remettreEmotes(translated, typed)).toBe(translated);
+    // An emote beside it is still one.
+    expect(motsPourMoteur(`pepeLaugh ${typed}`)).toBe(typed);
+    expect(remettreEmotes(translated, `pepeLaugh ${typed}`)).toBe(`pepeLaugh ${translated}`);
+  });
+
+  it('ends a link where an emote picked right behind it starts', () => {
+    expect(motsPourMoteur(`viens sur discord.gg/abcXYZ${K} les amis`)).toBe('viens sur discord.gg/abcXYZ les amis');
+    expect(remettreEmotes('come to discord.gg/abcXYZ', `viens sur discord.gg/abcXYZ${K}`)).toBe(`come to discord.gg/abcXYZ ${K}`);
   });
 
   it('keeps two emotes in a row apart', () => {
@@ -69,6 +102,35 @@ describe('emotes in your own message', () => {
 });
 
 describe('decideComposeAction', () => {
+  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '/me', '/meow hola a todos los amigos', '!sr la cancion', '!sr 残酷な天使のテーゼ', '!hola', '!duel @some_user cien puntos', '!sr https://example.com/abc la cancion', '!cancion example.com/abc la cancion', '!sr la cancion pepeLaugh', '!sr la cancion [emote:1:peepoHappy]', '!song-request la cancion', '  /w some_user hola amigo'])(
+    'leaves the command "%s" alone',
+    (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('skip-command'),
+  );
+
+  // SOOP types an emoticon as "/name/": the same slash as a command, and a second one that no command has.
+  it.each(['/샤방/ hello everyone', '/헉/hello my friends', '/ㅋㅋ//샤방/ nice stream today'])('previews "%s", which starts with an emoticon', (text) => {
+    expect(splitCommand(text)).toEqual({ command: '', body: text });
+    expect(decideComposeAction(text, undefined, 'en', 'ko')).toBe('translate');
+  });
+
+  it.each([
+    ['/me saluda a todos los amigos', '/me ', 'saluda a todos los amigos'],
+    ['/ME  hola', '/ME  ', 'hola'],
+    ['!tts hola amigo como estas hoy', '!tts ', 'hola amigo como estas hoy'],
+    ['!tts[emote:1:KEKW] hola amigo como estas hoy', '!tts', '[emote:1:KEKW] hola amigo como estas hoy'],
+    ['!tts @some_user hola amigo como estas', '!tts ', '@some_user hola amigo como estas'],
+    ['!tts 今日はとてもいい天気ですね', '!tts ', '今日はとてもいい天気ですね'],
+    ['!tts-es hola amigo como estas hoy', '!tts-es ', 'hola amigo como estas hoy'],
+  ])('keeps the command of "%s" apart from its sentence', (text, command, body) => {
+    expect(splitCommand(text)).toEqual({ command, body });
+    expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('translate');
+  });
+
+  it.each(['hola / adios amigos', '¡hola amigos!', '/ hola amigos', 'usa /w para hablar conmigo'])(
+    'does not take "%s" for a command',
+    (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('translate'),
+  );
+
   it('skips empty / whitespace-only input', () => {
     expect(decideComposeAction('', undefined, undefined, 'en')).toBe('skip-empty');
     expect(decideComposeAction('   ', undefined, undefined, 'en')).toBe('skip-empty');
@@ -76,6 +138,14 @@ describe('decideComposeAction', () => {
 
   it('skips fragments below the minimum length', () => {
     expect(decideComposeAction('a', undefined, undefined, 'en', 2)).toBe('skip-short');
+  });
+
+  // Counted as two, like the chat's (chatLength): "yes" and "right" are one character there.
+  it.each(['好', '对', '네'])('translates the one-character word "%s"', (word) => {
+    expect(decideComposeAction(word, undefined, undefined, 'en')).toBe('translate');
+  });
+  it.each(['草', '哈', 'ㅋ', 'ㅠ', 'é', '?'])('still skips "%s", which is no word', (sign) => {
+    expect(decideComposeAction(sign, undefined, undefined, 'en')).toMatch(/^skip-(?:noise|short)$/);
   });
 
   it('skips chat noise (laughter / emoji spam)', () => {
@@ -108,7 +178,9 @@ describe('decideComposeAction', () => {
 
   it('skips link/mention-only input', () => {
     expect(decideComposeAction('https://kick.com/foo', undefined, undefined, 'en')).toBe('skip-noise');
+    expect(decideComposeAction('discord.gg/abcXYZ', undefined, undefined, 'en')).toBe('skip-noise');
     expect(decideComposeAction('@alice @bob', undefined, undefined, 'en')).toBe('skip-noise');
+    expect(decideComposeAction('@alice faceit?', undefined, undefined, 'pt')).toBe('skip-noise');
   });
 
   it('skips pure streaming slang (gg/ez/poggers)', () => {
@@ -118,30 +190,105 @@ describe('decideComposeAction', () => {
 
 describe('maskProtected / unmaskProtected', () => {
   it('shields @handles and URLs, then restores them', () => {
-    const { masked, tokens } = maskProtected('hey @cool.user check https://kick.com/x nice');
+    const typed = 'hey @cool.user check https://kick.com/x nice';
+    const { masked, tokens } = maskProtected(typed);
     expect(masked).not.toContain('@cool.user');
     expect(masked).not.toContain('https://');
     expect(tokens).toEqual(['@cool.user', 'https://kick.com/x']);
     // A translator that keeps the placeholders → handles/links come back intact.
     const translated = masked.replace('hey', 'salut').replace('check', 'regarde').replace('nice', 'sympa');
-    const restored = unmaskProtected(translated, tokens);
+    const restored = unmaskProtected(translated, tokens, typed);
     expect(restored).toContain('@cool.user');
     expect(restored).toContain('https://kick.com/x');
   });
+  it('shields a link typed without https too', () => {
+    const typed = 'rejoins discord.gg/abcXYZ, ou www.example.com/chemin @cool.user';
+    const { masked, tokens } = maskProtected(typed);
+    expect(masked).not.toMatch(/discord|example|cool/);
+    expect(tokens).toEqual(['discord.gg/abcXYZ', 'www.example.com/chemin', '@cool.user']);
+    expect(unmaskProtected(masked, tokens, typed)).toBe(typed);
+  });
+  it('takes a link with https to the next space, without the punctuation of the sentence', () => {
+    const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
+    expect(tokens).toEqual(["https://example.com/wiki/Don't_Panic", 'https://example.com/a_(b)']);
+    // The same without https: what follows a sign of the address went to the engine.
+    expect(maskProtected("www.example.com/wiki/けいおん！の曲 見て www.example.com/Don't_Panic, ok").tokens).toEqual(['www.example.com/wiki/けいおん！の曲', "www.example.com/Don't_Panic"]);
+  });
+  it('leaves the question mark of an Arabic sentence to the engine', () => {
+    const { masked, tokens } = maskProtected('هل رأيت discord.gg/abc؟');
+    expect(tokens).toEqual(['discord.gg/abc']);
+    expect(masked).toMatch(/⟧؟$/);
+  });
   // Google's Cantonese answer, verbatim from the free endpoint.
   it('restores a placeholder the engine padded with spaces', () => {
-    expect(unmaskProtected('⟦ 0 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'])).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
+    expect(unmaskProtected('⟦ 2 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'], '@el.toro haha')).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
+  });
+  /** `typed` sent, then back from an engine that said `answer`, given the places it was sent. */
+  const through = (typed: string, answer: (...places: string[]) => string): string => {
+    const { masked, tokens } = maskProtected(typed);
+    return unmaskProtected(answer(...(masked.match(/⟦\d+⟧/g) ?? [])), tokens, typed);
+  };
+
+  it('puts a name the engine dropped in front, a link at the end, each once', () => {
+    expect(through('mira https://example.com/abc @some_user ahora', () => 'look now')).toBe('@some_user look now https://example.com/abc');
+    expect(through('hola @some_user, gracias @some_user', (a) => `hello ${a}, thanks`)).toBe('hello @some_user, thanks');
+    expect(through('hola @some_user. que tal', () => 'hello. how are you')).toBe('@some_user hello. how are you');
+  });
+  it('leaves no piece of a placeholder pulled apart, nor a hole where it was', () => {
+    expect(through('hola @some_user que tal', (a) => `hello ⟧ how are you ${a.slice(0, -1)}`)).toBe('@some_user hello how are you');
+  });
+  it('puts a space back between a place and the word it was glued to, and leaves lines apart', () => {
+    expect(through('mira https://example.com/abc ahora', (a) => `look${a}now`)).toBe('look https://example.com/abc now');
+    expect(through('mira a @some_user y @other_user', (a, b) => `look at ${a}${b}`)).toBe('look at @some_user @other_user');
+    expect(through('hola @some_user\nmira x.com/abc', (a, b) => `hello ${a}\nlook ${b}`)).toBe('hello @some_user\nlook x.com/abc');
+  });
+  // Its number is 1 in the chat: a name or a link numbered so came back as FACEIT.
+  it('keeps FACEIT beside names and links, in its place or at the end', () => {
+    expect(through('@some_user faceit is down, see x.com/abc', (a, b, c) => `${a} ${b} caiu, veja ${c}`)).toBe('@some_user FACEIT caiu, veja x.com/abc');
+    expect(through('i hate Faceit so much', (a) => `odeio ${a}tanto`)).toBe('odeio FACEIT tanto');
+    expect(through('i hate faceit so much', () => 'odeio tanto')).toBe('odeio tanto FACEIT');
+    // Not inside a link or a name, nor in a line with brackets of its own.
+    expect(maskProtected('@faceit faceit.com/abc').tokens).toEqual(['@faceit', 'faceit.com/abc']);
+    expect(through('i hate ⟦faceit⟧ and ⟦1⟧', () => 'odeio ⟦faceit⟧ e ⟦1⟧')).toBe('odeio ⟦faceit⟧ e ⟦1⟧');
+  });
+  // The name alone would take the place of the whole message.
+  it.each(['', '⟧ ⟦2', '⟦2⟧.'])('gives the message back when no word came: "%s"', (answer) => {
+    expect(through('@some_user no vas a ganar', () => answer)).toBe('@some_user no vas a ganar');
+  });
+  // A place there would come back as "friend @s".
+  it('takes an at sign inside a word for a letter of it', () => {
+    expect(maskProtected('hola amig@s, AMIG@S, compañer@s, cuota@1.85').tokens).toEqual([]);
+    expect(maskProtected('ありがとう@some_user (@other_user)').tokens).toEqual(['@some_user', '@other_user']);
+  });
+  it('still keeps a name typed against a word when it can be nothing else, or against another name', () => {
+    expect(maskProtected('gracias@some_user, hola@viewer23, gracias@someUser').tokens).toEqual(['@some_user', '@viewer23', '@someUser']);
+    // A capital, then small letters: a name, never the letter of a word.
+    expect(maskProtected('merci@Rose pour le raid, hola 1v1@Bob, -@Carlos').tokens).toEqual(['@Rose', '@Bob', '@Carlos']);
+    expect(maskProtected('gracias @some_user@bob').tokens).toEqual(['@some_user', '@bob']);
+    expect(through('gracias@some_user por venir', (a) => `thanks${a} for coming`)).toBe('thanks @some_user for coming');
+    expect(motsPourMoteur('gracias@someUser por venir')).toBe('gracias@someUser por venir');
+  });
+  // "hola@bob" is a name, "c@sino" a word: nobody can tell, so neither goes to an engine nor changes.
+  it('keeps a word whole when what follows its at sign may be a name', () => {
+    expect(maskProtected('hola@bob que tal, c@sino').tokens).toEqual(['hola@bob', 'c@sino']);
+    expect(through('hola@bob que tal', (a) => `${a} how are you`)).toBe('hola@bob how are you');
   });
   it('shields Korean nicknames, with either at sign', () => {
     const { masked, tokens } = maskProtected('@감자튀김 \uFF20별빛.123 안녕하세요');
     expect(tokens).toEqual(['@감자튀김', '\uFF20별빛.123']);
-    expect(masked).toBe('⟦0⟧ ⟦1⟧ 안녕하세요');
+    expect(masked).toBe('⟦2⟧ ⟦3⟧ 안녕하세요');
+  });
+  // The at sign is a letter of Latin words only ("amig@s"), and the full-width one of none.
+  it('keeps a Korean name typed against a word, and any name behind the full-width sign', () => {
+    expect(maskProtected('고마워@별빛123 hola@별빛, hola\uFF20bob').tokens).toEqual(['@별빛123', '@별빛', '\uFF20bob']);
+    expect(through('hola@별빛 que tal', (a) => `hello${a} how are you`)).toBe('hello @별빛 how are you');
+    expect(maskProtected('merci@Émile, merci@josé, hola@bob님').tokens).toEqual(['@Émile', 'merci@josé', 'hola@bob']);
   });
   it('is a no-op when there is nothing to protect', () => {
     const { masked, tokens } = maskProtected('bonjour tout le monde');
     expect(masked).toBe('bonjour tout le monde');
     expect(tokens).toEqual([]);
-    expect(unmaskProtected('hello everyone', tokens)).toBe('hello everyone');
+    expect(unmaskProtected('hello everyone', tokens, 'bonjour tout le monde')).toBe('hello everyone');
   });
 });
 
@@ -288,7 +435,7 @@ describe('handles beyond a-z in the composer', () => {
   it.each(['@viewer-one', '@josé_luis', '@たなか太郎', '@राहुल', '@el.toro'])('shields %s whole', (handle) => {
     const { masked, tokens } = maskProtected(`merci ${handle}. à plus https://x.io/a`);
     expect(tokens).toEqual([handle, 'https://x.io/a']);
-    expect(masked).toBe('merci ⟦0⟧. à plus ⟦1⟧');
+    expect(masked).toBe('merci ⟦2⟧. à plus ⟦3⟧');
   });
 
   it('treats a line of such handles as nothing to translate', () => {
@@ -299,8 +446,8 @@ describe('handles beyond a-z in the composer', () => {
 
 describe('the handle rule in the composer, after review', () => {
   it('shields only the handle when words are glued to it', () => {
-    expect(maskProtected('@viewer1ありがとう').masked).toBe('⟦0⟧ありがとう');
-    expect(maskProtected('@bob...merci beaucoup').masked).toBe('⟦0⟧...merci beaucoup');
+    expect(maskProtected('@viewer1ありがとう').masked).toBe('⟦2⟧ありがとう');
+    expect(maskProtected('@bob...merci beaucoup').masked).toBe('⟦2⟧...merci beaucoup');
     expect(isLinkOrMentionOnly('@viewer1ありがとう')).toBe(false);
     expect(isLinkOrMentionOnly('@bob...merci beaucoup')).toBe(false);
   });
@@ -312,12 +459,33 @@ describe('the handle rule in the composer, after review', () => {
 
 describe('the handle rule after the full-width at sign, in the composer', () => {
   it('shields only the handle when Korean words are glued to it', () => {
-    expect(maskProtected('\uFF20user안녕하세요').masked).toBe('⟦0⟧안녕하세요');
-    expect(maskProtected('@Bob...안녕').masked).toBe('⟦0⟧...안녕');
+    expect(maskProtected('\uFF20user안녕하세요').masked).toBe('⟦2⟧안녕하세요');
+    expect(maskProtected('@Bob...안녕').masked).toBe('⟦2⟧...안녕');
     expect(isLinkOrMentionOnly('\uFF20user안녕하세요')).toBe(false);
     expect(isLinkOrMentionOnly('\uFF20Bob...안녕')).toBe(false);
   });
   it('leaves a one character handle as text', () => {
     expect(maskProtected('\uFF205 고마워').tokens).toEqual([]);
+  });
+});
+
+describe('a real name shaped like an emote name', () => {
+  it('stays in the sentence the engine translates', () => {
+    for (const text of ['I use macOS every day', 'my youTube channel is live', 'we play gtaRP tonight', 'he was on afreecaTV before']) {
+      expect(motsPourMoteur(text)).toBe(text);
+    }
+    expect(motsPourMoteur('so funny pepeLaugh on youTube')).toBe('so funny on youTube');
+    expect(motsPourMoteur("macOS's update, youTube!")).toBe("macOS's update, youTube!");
+  });
+
+  it('is kept for a site, a game, a product, a person and a German plural', () => {
+    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen', 'gamingPCs', 'youTubers', 'liverpoolFC', 'characterAI'];
+    expect(names.filter((w) => motsPourMoteur(`I saw ${w} today`) !== `I saw ${w} today`)).toEqual([]);
+  });
+
+  it('still takes out an emote name that ends like a product or holds one', () => {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'wavePC', 'kekTV', 'omegaPC', 'pogOS']) {
+      expect(motsPourMoteur(`so funny ${w} really`), w).toBe('so funny really');
+    }
   });
 });

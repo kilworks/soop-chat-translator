@@ -266,16 +266,14 @@ describe('the engine default moved to cloud first', () => {
 
 // S-03 and S-04: what a shared file may carry in, and what it carries out.
 describe('what a settings file may change on this device', () => {
-  it('cannot switch on usage statistics, set the e-mail, or touch the watched channels', async () => {
-    await saveSettings({ usageStats: false, usageStatsAsked: false, myMemoryEmail: 'me@example.com', pausedChannels: ['mine'], channelLangs: { mine: 'fr' } });
+  it('cannot switch on usage statistics, or set the e-mail', async () => {
+    await saveSettings({ usageStats: false, usageStatsAsked: false, myMemoryEmail: 'me@example.com' });
     const s = await importSettings(
       JSON.stringify({
         ...defaultSettings(),
         usageStats: true,
         usageStatsAsked: true,
         myMemoryEmail: 'attacker@example.com',
-        pausedChannels: ['theirs'],
-        channelLangs: { theirs: 'de' },
         targetLang: 'ja',
       }),
     );
@@ -283,25 +281,21 @@ describe('what a settings file may change on this device', () => {
       usageStats: false,
       usageStatsAsked: false,
       myMemoryEmail: 'me@example.com',
-      pausedChannels: ['mine'],
-      channelLangs: { mine: 'fr' },
       targetLang: 'ja',
     });
   });
 
-  it('does not export the e-mail, the Lingva server or the channels watched', async () => {
+  it('does not export the e-mail, or the Lingva server', async () => {
     await saveSettings({
       myMemoryEmail: 'me@example.com',
       lingvaInstance: 'https://lingva.example/secret-token',
-      pausedChannels: ['mine'],
-      channelLangs: { mine: 'fr' },
       blockedKeywords: ['spoiler'],
       targetLang: 'fr',
       usageStats: true,
       usageStatsAsked: true,
     });
     const file = JSON.parse(await exportSettings()) as Record<string, unknown>;
-    expect(file).toMatchObject({ myMemoryEmail: '', lingvaInstance: '', pausedChannels: [], channelLangs: {}, usageStats: false, usageStatsAsked: defaultSettings().usageStatsAsked });
+    expect(file).toMatchObject({ myMemoryEmail: '', lingvaInstance: '', usageStats: false, usageStatsAsked: defaultSettings().usageStatsAsked });
     expect(file).toMatchObject({ blockedKeywords: ['spoiler'], targetLang: 'fr' });
   });
 });
@@ -323,5 +317,60 @@ describe('restrictStorageAccess', () => {
     expect(calls).toEqual(['TRUSTED_CONTEXTS']);
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+});
+
+describe('two saves at once', () => {
+  // The options page and a chat tab write through the same worker: each save read the settings
+  // before the other had written, and the last one put the first change back.
+  it('keeps both changes', async () => {
+    await Promise.all([saveSettings({ targetLang: 'fr' }), saveSettings({ showOriginal: false })]);
+    expect(await loadSettings()).toMatchObject({ targetLang: 'fr', showOriginal: false });
+  });
+
+  it('does not let one refused save block the next', async () => {
+    env.fail.syncSet = true;
+    const refused = saveSettings({ targetLang: 'fr' });
+    await expect(refused).rejects.toThrow('sync write failed');
+    env.fail.syncSet = false;
+    await saveSettings({ showOriginal: false });
+    expect(await loadSettings()).toMatchObject({ targetLang: 'auto', showOriginal: false });
+  });
+
+  it('a reset asked after a save is what stays', async () => {
+    await Promise.all([saveSettings({ targetLang: 'fr' }), resetSettings()]);
+    expect((await loadSettings()).targetLang).toBe('auto');
+  });
+});
+
+// The same file on Kick and on Twitch: the channels paused, and the language kept for each.
+describe('the channels in a settings file', () => {
+  const mine = { pausedChannels: ['mine'], channelLangs: { mine: 'fr' } };
+
+  it('leave with the export and come back with the import', async () => {
+    await saveSettings(mine);
+    const file = await exportSettings();
+    expect(JSON.parse(file)).toMatchObject(mine);
+    await resetSettings();
+    expect(await importSettings(file)).toMatchObject(mine);
+  });
+
+  it('bring no language we do not know, nor more channels than are kept here', async () => {
+    const many = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`chan_${i}`, 'de']));
+    const s = await importSettings(JSON.stringify({ ...defaultSettings(), channelLangs: { ...many, odd: 'zz', own: 'auto' } }));
+    expect(Object.keys(s.channelLangs)).toHaveLength(50);
+    expect(s.channelLangs).toMatchObject({ chan_79: 'de', own: 'auto' });
+    expect(s.channelLangs).not.toHaveProperty('odd');
+  });
+
+  it('are kept when an older file does not have them, with the switch that uses the languages', async () => {
+    await saveSettings({ ...mine, rememberChannelLang: true });
+    const { pausedChannels: _p, channelLangs: _c, rememberChannelLang: _r, ...without } = defaultSettings();
+    expect(await importSettings(JSON.stringify({ ...without, targetLang: 'ja' }))).toMatchObject({ ...mine, rememberChannelLang: true, targetLang: 'ja' });
+  });
+
+  it('are kept when a file has them blank, as older exports did', async () => {
+    await saveSettings(mine);
+    expect(await importSettings(JSON.stringify({ ...defaultSettings(), targetLang: 'de' }))).toMatchObject({ ...mine, targetLang: 'de' });
   });
 });

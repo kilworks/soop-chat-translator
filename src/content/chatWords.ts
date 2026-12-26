@@ -1,0 +1,33 @@
+import { LINK_RE } from '~/shared/links';
+import { HANDLE_SOURCE } from './handle';
+
+/** A nickname as handle.ts reads it, or a single letter. Not the "@" of an address. */
+const MENTION = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_.])[@\uFF20](?:${HANDLE_SOURCE}|[\\p{L}\\p{M}\\p{N}_]+)`, 'gu');
+
+/** "@bob-مرحبا": behind a Latin name, a sign then a letter of these scripts starts the sentence. */
+const SENTENCE_AFTER = /(?<=^.[\p{sc=Latin}\p{N}_].*)[.·-](?=[\p{sc=Arabic}\p{sc=Hebrew}]).*$/u;
+
+/**
+ * `setChatWords` of bidi.ts for SOOP, whose nicknames may hold a "-", a "." or a "·". The shared one
+ * reads a name of Kick or Twitch: of "@moon-light" it set "@moon" apart, and the "l" of "-light" turned
+ * the whole Arabic sentence left to right. As there, each name goes in a `<bdi>`, which `dir="auto"`
+ * skips, and the text itself does not change.
+ */
+export function setChatWords(el: HTMLElement, text: string): void {
+  el.dir = 'auto';
+  el.textContent = '';
+  const links = [...text.matchAll(LINK_RE)].map((l) => [l.index, l.index + l[0].length] as const);
+  let from = 0;
+  for (const m of text.matchAll(MENTION)) {
+    const typed = m[0].replace(SENTENCE_AFTER, '');
+    const end = m.index + typed.length;
+    // An address stays in one piece. "@moon.com" alone is read as one too, its at sign included: that is a name.
+    if (links.some(([a, b]) => a !== m.index && m.index < b && end > a)) continue;
+    if (m.index > from) el.append(text.slice(from, m.index));
+    const name = document.createElement('bdi');
+    name.textContent = typed;
+    el.append(name);
+    from = end;
+  }
+  if (from < text.length) el.append(text.slice(from));
+}

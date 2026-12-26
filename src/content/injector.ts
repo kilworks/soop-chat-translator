@@ -1,3 +1,4 @@
+import { setChatWords } from './chatWords';
 import injectCss from './inject.css?inline';
 import type { TranslationResult } from '~/shared/types';
 import type { Settings } from '~/shared/settings';
@@ -13,6 +14,7 @@ import { CHAT_PANEL_SELECTOR, findChatPanel } from './selectors';
 import { msg } from './msg';
 import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
+import { withoutNicknames } from './nicknames';
 import { channelFromPath as extractChannelSlug } from './platform';
 import { openReport } from './report';
 import type { ReportLine } from '~/shared/report';
@@ -62,12 +64,14 @@ export function showToast(message: string): void {
 
 /** #8, Copy translation text to clipboard on click. */
 function attachCopyHandler(el: HTMLElement, text: string): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     void navigator.clipboard.writeText(text).then(() => {
-      const orig = el.style.opacity;
+      clearTimeout(timer);
       el.style.opacity = '0.4';
-      setTimeout(() => (el.style.opacity = orig), 300);
+      // Nothing else sets it inline. Read before dimming, a second click found it already dimmed, for good.
+      timer = setTimeout(() => (el.style.opacity = ''), 300);
     });
   });
 }
@@ -407,10 +411,8 @@ function withBadges(text: string, flag: string, provider: string, detectedLang?:
     }
     frag.appendChild(f);
   }
-  // dir="auto" so RTL translations (Arabic/Hebrew/Persian) render correctly.
   const t = document.createElement('span');
-  t.dir = 'auto';
-  t.textContent = text;
+  setChatWords(t, text);
   frag.appendChild(t);
   if (provider) {
     const p = document.createElement('span');
@@ -441,7 +443,7 @@ function makeRetry(onRetry: () => void): HTMLElement {
 /** Same look and same rules as the retry control, beside it. */
 function makeReport(line: ReportLine): HTMLElement {
   return lineButton('kt-retry kt-report', String.fromCharCode(0x2691), msg('reportTip', 'Report this translation'), () =>
-    openReport(line),
+    openReport({ ...line, original: withoutNicknames(line.original), translated: withoutNicknames(line.translated) }),
   );
 }
 
@@ -533,8 +535,12 @@ const USAGE_ASK_ID = 'kt-usage-ask';
 /** Set while the question is open (Firefox asks in its install prompt, so never there). */
 let usageAnswer: ((share: boolean) => void) | undefined;
 
+/** The stats question was on this page: the bar can be remounted with the count already past the next one. */
+let usageAskShown = false;
+
 function showUsageAsk(bar: HTMLElement): void {
   if (document.getElementById(USAGE_ASK_ID)) return;
+  usageAskShown = true;
   const ask = document.createElement('section');
   ask.id = USAGE_ASK_ID;
   ask.className = 'kt-ask';
@@ -759,8 +765,10 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
 
   const count = document.createElement('span');
   count.className = 'kt-float-count';
-  count.dataset.n = '0';
-  count.style.display = 'none';
+  // The site threw the last bar away on the same channel: the lines counted there still count.
+  count.dataset.n = String(tally && tally.channel === extractChannelSlug(location.pathname) ? tally.n : 0);
+  if (count.dataset.n === '0') count.style.display = 'none';
+  else paintCount(count);
   bar.appendChild(count);
 
   const localChip = document.createElement('button');
@@ -806,7 +814,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   setBarEnabled(bar, label, settings.enabled, settings.targetLang, blockedHere(settings));
   usageAnswer = settings.usageStatsAsked ? undefined : h.onUsageAnswer;
   // Never on the page that asked about the stats: one question at a time.
-  helpAsked = settings.usageStatsAsked && !settings.helpAsked ? h.onHelpAsked : undefined;
+  helpAsked = settings.usageStatsAsked && !usageAskShown && !settings.helpAsked ? h.onHelpAsked : undefined;
 
   // Appended, shown on top by `order: -1`: the panel's first child stays the site's own.
   host.appendChild(bar);
@@ -1007,6 +1015,9 @@ export function updateActiveProvider(provider: string): void {
   label.title = msg('barVia', '$BASE$ · via $PROVIDER$', [base, provider]);
 }
 
+/** What the counter reached and on which channel, for the bar mounted after this one. */
+let tally: { channel: string; n: number } | undefined;
+
 /** Bump the session translation counter shown in the floating bar. */
 let countFrame: number | undefined;
 
@@ -1016,7 +1027,11 @@ export function incrementFloatingCount(): void {
   if (!bar || !count) return;
   // The number is kept at once, the five DOM writes it costs once per frame: the bar carries a
   // backdrop-filter, so each write restyles it, and a fast chat counted a line every few ms.
-  const n = Number(count.dataset.n ?? '0') + 1;
+  // From the tally: just after a channel change the bar still up is the last channel's.
+  const channel = extractChannelSlug(location.pathname);
+  const before = !channel ? Number(count.dataset.n ?? '0') : tally?.channel === channel ? tally.n : 0;
+  const n = before + 1;
+  tally = channel ? { channel, n } : undefined;
   count.dataset.n = String(n);
   if (usageAnswer && n >= USAGE_ASK_AFTER) showUsageAsk(bar);
   if (helpAsked && n >= HELP_ASK_AFTER) showHelpAsk(bar);
@@ -1024,14 +1039,17 @@ export function incrementFloatingCount(): void {
   countFrame = requestAnimationFrame(() => {
     countFrame = undefined;
     const live = findBar()?.querySelector<HTMLElement>('.kt-float-count');
-    if (!live) return;
-    const n = live.dataset.n ?? '0';
-    live.textContent = `· ${n}`;
-    const label = msg('barCount', 'Translated on this page: $N$', [n]);
-    live.title = label;
-    live.setAttribute('aria-label', label);
-    live.style.display = '';
+    if (live) paintCount(live);
   });
+}
+
+function paintCount(count: HTMLElement): void {
+  const n = count.dataset.n ?? '0';
+  count.textContent = `· ${n}`;
+  const label = msg('barCount', 'Translated on this page: $N$', [n]);
+  count.title = label;
+  count.setAttribute('aria-label', label);
+  count.style.display = '';
 }
 
 export function updateLocalChip(state: LocalChipState): void {

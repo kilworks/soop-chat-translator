@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  extractDisplayName,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
@@ -58,6 +60,18 @@ describe('extractMessageText', () => {
   it('keeps an emoticon and its hidden code out of a mixed message', () => {
     const row = mount(soopChat(messageRow('방송 잘 보고 있어요 ', '시청자1', `${emoji()} 최고`)));
     expect(extractMessageText(row)).toBe('방송 잘 보고 있어요 최고');
+  });
+
+  // Typed against the words around it, an emoticon glued them into one.
+  it('keeps the words on both sides of an emoticon apart', () => {
+    expect(extractMessageText(mount(soopChat(messageRow('안녕하세요', '시청자1', `${emoji()}반가워요`))))).toBe('안녕하세요 반가워요');
+    expect(extractMessageText(mount(soopChat(messageRow('hola ', '시청자1', `${emoji()}${emoji('/하트/')} amigo`))))).toBe('hola amigo');
+  });
+
+  it('reads one run of text the page split in two as one', () => {
+    const row = mount(soopChat(messageRow('')));
+    row.querySelector('.text-original')!.append('안녕', document.createComment(''), '하세요');
+    expect(extractMessageText(row)).toBe('안녕하세요');
   });
 
   it('reads nothing from a message made only of emoticons', () => {
@@ -201,5 +215,60 @@ describe('isShown', () => {
     const rects = vi.spyOn(el, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
     expect(isShown(el)).toBe(true);
     expect(rects).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Chat add-ons put a character nobody sees at the end of a message, so that the same words can be sent twice.
+describe('characters nobody sees', () => {
+  const read = (text: string): string => extractMessageText(mount(soopChat(messageRow(text))));
+
+  it('are not part of the message', () => {
+    for (const mark of ['\u{E0000}', '\u034F', '\u200B', '\u2060', '\u00AD']) {
+      expect(read(`KEKW ${mark}`)).toBe('KEKW');
+      expect(read(`ca${mark}sino`)).toBe('casino');
+      expect(read(`방송${mark} 잘 보고 있어요`)).toBe('방송 잘 보고 있어요');
+      expect(read(mark)).toBe('');
+    }
+  });
+
+  it('stay where they make an emoji or a Persian word', () => {
+    for (const text of ['🏳️‍🌈', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'می‌خوام']) expect(read(text)).toBe(text);
+  });
+});
+
+describe('the full-width at sign of the Korean keyboard', () => {
+  it('is read as the plain one where it calls someone, and still ends an address', () => {
+    const read = (text: string): string => extractMessageText(mount(soopChat(messageRow(text))));
+    expect(read('\uFF20king99 안녕')).toBe('@king99 안녕');
+    expect(read('고마워\uFF20king99')).toBe('고마워@king99');
+    expect(read('example.com/page\uFF20king99 봐')).toBe('example.com/page\uFF20king99 봐');
+    expect(read('https://example.com/\uFF20king99/live 봐')).toBe('https://example.com/\uFF20king99/live 봐');
+    // A slash alone makes no address.
+    expect(read('ㅋㅋ/\uFF20king99 hi')).toBe('ㅋㅋ/@king99 hi');
+    expect(read('1/2\uFF20king99 hi')).toBe('1/2 @king99 hi');
+    expect(read('123\uFF20example.com')).toBe('123@example.com');
+    expect(read('example.com/page ㅋㅋ/\uFF20king99 hi')).toBe('example.com/page ㅋㅋ/@king99 hi');
+  });
+});
+
+// SOOP's picture carries no name: the code a viewer types for it follows in a hidden span.
+describe('extractEmoteNames', () => {
+  it('names the emoticons of the message by the code beside each', () => {
+    const row = mount(soopChat(messageRow('안녕하세요 ', '시청자1', `${emoji('/샤방/')} 최고 ${emoji('/하트/')}`)));
+    expect(extractEmoteNames(row)).toEqual(['/샤방/', '/하트/']);
+    expect(extractEmoteNames(mount(soopChat(messageRow('안녕하세요'))))).toEqual([]);
+  });
+
+  it('takes no name from a sticker, whose picture only says that it is one', () => {
+    expect(extractEmoteNames(mount(soopChat(stickerRow())))).toEqual([]);
+  });
+});
+
+describe('extractDisplayName', () => {
+  it('reads the author with the capitals the username has lost', () => {
+    const row = mount(soopChat(messageRow('안녕', 'BlueMoon')));
+    expect(extractUsername(row)).toBe('bluemoon');
+    expect(extractDisplayName(row)).toBe('BlueMoon');
+    expect(extractDisplayName(mount(soopChat(arrivalRow())))).toBeUndefined();
   });
 });

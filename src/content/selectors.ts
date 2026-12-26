@@ -10,6 +10,7 @@ import {
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
+  EMOTE_NAME_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
   NOT_TEXT_SELECTOR,
@@ -21,6 +22,8 @@ import {
   USERNAME_ATTR,
   USERNAME_SELECTOR,
 } from './platform';
+import { LINK_RE } from '~/shared/links';
+import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
   containers: LIST_SELECTORS,
@@ -127,17 +130,23 @@ export function matchesMessageRow(el: Element): boolean {
   return el instanceof HTMLElement && el.matches(ROW_SELECTOR);
 }
 
-/** The text of a fragment, a line break read as a space, without what `NOT_TEXT_SELECTOR` names. */
+/**
+ * The text of a fragment, without what `NOT_TEXT_SELECTOR` names. A line break, an image or a part
+ * left out stands for a space, or two words typed against an emoticon were read as one.
+ */
 function readWords(el: Element): string {
   if (!el.firstElementChild) return el.textContent ?? '';
   let out = '';
   for (const n of el.childNodes) {
     if (!(n instanceof Element)) out += n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '') : '';
-    else if (n.tagName === 'BR') out += ' ';
-    else if (!n.matches(NOT_TEXT_SELECTOR)) out += readWords(n);
+    else out += n.matches('br, img') || n.matches(NOT_TEXT_SELECTOR) ? ' ' : readWords(n);
   }
   return out;
 }
+
+/** A word that ends with a digit and holds no letter. */
+const SCORE_BEFORE = /(?:^|\s)[^\s\p{L}]*\p{N}$/u;
+const DOMAIN_AFTER = /^\uFF20(?:[a-z0-9-]+\.)+[a-z]{2,}/i;
 
 /**
  * The message body as text: fragments, mentions and links, without the username, badges,
@@ -159,18 +168,41 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  const text = parts
-    .map(readWords)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  // The Korean keyboard's full-width at sign is read as the plain one, the only one the shared rules on names
+  // know. Not inside an address, nor right behind its path: it ends there, and would go on through a plain one.
+  const typed = asRead(parts.map(readWords).join(' '));
+  const links = typed.includes('\uFF20') ? [...typed.matchAll(LINK_RE)].map((l) => [l.index, l.index + l[0].length, /[/?#]/.test(l[0])] as const) : [];
+  const text = typed.replace(/\uFF20/g, (at, i: number) => {
+    if (links.some(([start, end, path]) => i >= start && (path ? i <= end : i < end))) return at;
+    // "1/2\uFF20name": those rules take a digit before the sign for a mail address, so a score is set apart. Not "123\uFF20mail.com".
+    return SCORE_BEFORE.test(typed.slice(0, i)) && !DOMAIN_AFTER.test(typed.slice(i)) ? ' @' : '@';
+  });
   return NOTICE_TEXT.test(text) ? '' : text;
 }
 
-/** The author of a row, as its button states it. SOOP shows names whole, signed out included. */
+/** The emoticons of the message, by name: the code a viewer types for each ("/name/"). */
+export function extractEmoteNames(row: Element): string[] {
+  return Array.from(row.querySelectorAll(EMOTE_NAME_SELECTOR), (code) => code.textContent?.trim() ?? '').filter(Boolean);
+}
+
+/**
+ * `name` as the shared filters must be given it, from the page and from the reader's lists alike. They take "-" and "_"
+ * for one sign, because Kick writes its addresses so. A SOOP nickname may hold either, and two people may differ by that
+ * sign alone: the "-" goes to them as U+2010, a hyphen that looks the same.
+ */
+export function nameForFilters(name: string): string {
+  return name.replaceAll('-', '\u2010');
+}
+
+/** The author of a row, as its button states it, spelled for the filters. SOOP shows names whole, signed out included. */
 export function extractUsername(row: Element): string | undefined {
-  const name = row.querySelector(USERNAME_SELECTOR)?.getAttribute(USERNAME_ATTR)?.trim();
-  return name ? name.toLowerCase() : undefined;
+  const name = extractDisplayName(row);
+  return name && nameForFilters(name.toLowerCase());
+}
+
+/** The author as the row shows them, capitals included. */
+export function extractDisplayName(row: Element): string | undefined {
+  return row.querySelector(USERNAME_SELECTOR)?.getAttribute(USERNAME_ATTR)?.trim() || undefined;
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */
