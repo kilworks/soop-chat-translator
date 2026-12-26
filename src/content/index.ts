@@ -567,12 +567,16 @@ async function main(): Promise<void> {
   );
 
   /**
-   * Whether the chat is to be read, asked before the marks of its lines are taken off: they say which live
-   * a line was read on. The address may name another one that the poll has not seen yet.
+   * The lines to read again, or undefined when the chat is not to be read. The address may name another live
+   * that the poll has not seen yet: caught up with first, while the marks still say where each line was read.
+   * A line that this has just read is left out: its answer is on the way.
    */
-  function caughtUpAndOn(): boolean {
+  function handledRows(root: ParentNode): HTMLElement[] | undefined {
+    const marks = new Map<HTMLElement, string | null>();
+    for (const row of root.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) marks.set(row, row.getAttribute('data-kt-id'));
     if (extractChannelSlug(location.pathname) !== currentSlug) attachForRoute();
-    return vueLocale().enabled;
+    if (!currentSlug || !vueLocale().enabled) return undefined;
+    return [...marks].filter(([row, mark]) => row.getAttribute('data-kt-id') === mark).map(([row]) => row);
   }
 
   /**
@@ -592,17 +596,18 @@ async function main(): Promise<void> {
    * to reach the same verdict.
    */
   function retryUntranslated(root: ParentNode, why: string): void {
-    if (!caughtUpAndOn()) return;
-    const retried = forgetUntranslated(root);
+    const handled = handledRows(root);
+    if (!handled) return;
+    const retried = forgetUntranslated(handled);
     if (retried === 0) return;
     log.debug(`${why}: retrying ${retried} untranslated rows`);
     readAgain();
   }
 
   /** Unmarks those rows, so that the next scan reads them; how many. */
-  function forgetUntranslated(root: ParentNode): number {
+  function forgetUntranslated(rows: Iterable<HTMLElement>): number {
     let retried = 0;
-    for (const row of root.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) {
+    for (const row of rows) {
       if (row.style.display === 'none') continue;
       if (row.querySelector(HANDLED_SELECTOR)) continue;
       if (pickInjectionTarget(row).hasAttribute('title')) continue;
@@ -646,7 +651,7 @@ async function main(): Promise<void> {
       stoppedWhileHidden = false;
       // Unmarked before the one scan below: a line that scan reads is still waiting for its answer,
       // so a retry after it took the same line for one left alone and read it a second time.
-      const retried = vueLocale().enabled && settings.pauseWhenHidden ? forgetUntranslated(document) : 0;
+      const retried = vueLocale().enabled && settings.pauseWhenHidden ? forgetUntranslated(document.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) : 0;
       // Whatever the settings say now: it was this handler that stopped it.
       // Started already when a setting changed meanwhile, and polling: it reads the lines now.
       if ((stopped && vueLocale().enabled) || retried > 0) {
@@ -726,8 +731,8 @@ async function main(): Promise<void> {
    * line from memory and reaches no engine.
    */
   function retranslateHandledRows(): void {
-    if (!caughtUpAndOn()) return;
-    const rows = document.querySelectorAll(`:is(${ROW_SELECTOR})[data-kt-id]`);
+    const rows = handledRows(document);
+    if (!rows) return;
     for (const row of rows) {
       removeAllArtifacts(pickInjectionTarget(row));
       row.removeAttribute('data-kt-id');
