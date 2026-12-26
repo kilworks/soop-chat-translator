@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A chat flooded with emoji costs less again: a message with no sign of an address is no longer searched for one.
 - An address with an apostrophe or a quote in it ("https://example.com/a'b?token=abc") stays whole, and so does one without https when more of it follows wide punctuation ("x.com/a，b?token=abc"). Their end was sent to the translation service. A sentence around a site is still translated.
 - In the writing preview, a name or an address right behind a laugh typed "www..." stays as typed ("www...@별빛"). It was sent to the translation service.
 - A nickname after @, or after the full-width ＠ the Korean keyboard types, is read whole in any script (Korean, Japanese, Hindi, Persian, with a dash, a dot or an accent): it stays out of the translation and is no longer translated as a word. The same goes for the message you write. A full stop right after the nickname stays outside it, and so do words written right after a Latin nickname in Korean, Japanese, Chinese or Thai ("@user안녕하세요" translates "안녕하세요").
