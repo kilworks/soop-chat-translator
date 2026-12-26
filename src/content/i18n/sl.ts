@@ -31,7 +31,6 @@ export const sl: Record<string, string> = {
   dropChannelBlocked: 'ta kanal je na vašem seznamu blokiranih',
   dropChannelNotAllowed: 'ta kanal ni na vašem seznamu dovoljenih',
   dropLangNotAllowed: 'njegov jezik ni na vašem seznamu dovoljenih',
-  dropLangUnknown: 'jezika ni bilo mogoče prepoznati',
   dropUserBlocked: 'ta uporabnik je na vašem seznamu blokiranih',
   errTranslateFailed: 'Prevajanje ni uspelo',
   flagFrom: 'iz jezika $LANG$',
@@ -50,6 +49,7 @@ export const sl: Record<string, string> = {
   skipNoModel: 'za njegov jezik še ni modela za napravo',
   skipNoise: 'vsebuje samo emojije, simbole ali smeh',
   skipPrefix: 'Ni prevedeno: $REASON$',
+  skipReadLang: 'njegov jezik že razumete',
   skipSame: 'prevod je enak izvirniku',
   skipSameLang: 'je že v vašem jeziku',
   skipSlang: 'vsebuje samo klepetalni sleng',
@@ -77,4 +77,5 @@ export const sl: Record<string, string> = {
   helpAskTitle: 'Si opazil napačen prevod?',
   helpAskBody: 'Pokaži na vrstico in klikni ⚑, da jo prijaviš na našem Discordu. Tako se sleng izboljšuje.',
   helpAskGo: 'Odpri Discord',
+  keptDeleted: 'Izbrisano',
 };

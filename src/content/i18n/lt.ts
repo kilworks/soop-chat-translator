@@ -31,7 +31,6 @@ export const lt: Record<string, string> = {
   dropChannelBlocked: 'šis kanalas yra tavo blokuojamų sąraše',
   dropChannelNotAllowed: 'šio kanalo nėra tavo leidžiamų sąraše',
   dropLangNotAllowed: 'žinutės kalbos nėra tavo leidžiamų kalbų sąraše',
-  dropLangUnknown: 'nepavyko nustatyti žinutės kalbos',
   dropUserBlocked: 'šis naudotojas yra tavo blokuojamų sąraše',
   errTranslateFailed: 'Išversti nepavyko',
   flagFrom: 'iš kalbos: $LANG$',
@@ -50,6 +49,7 @@ export const lt: Record<string, string> = {
   skipNoModel: 'jos kalbai dar nėra modelio įrenginyje',
   skipNoise: 'joje tik jaustukai, simboliai arba juokas',
   skipPrefix: 'Neišversta: $REASON$',
+  skipReadLang: 'jos kalbą jau moki',
   skipSame: 'vertimas sutapo su originalu',
   skipSameLang: 'ji jau tavo kalba',
   skipSlang: 'tai tik pokalbių slengas',
@@ -77,4 +77,5 @@ export const lt: Record<string, string> = {
   helpAskTitle: 'Matei blogą vertimą?',
   helpAskBody: 'Užvesk ant eilutės ir spausk ⚑, kad praneštum mūsų Discord. Taip taisomas žargonas.',
   helpAskGo: 'Atidaryti Discord',
+  keptDeleted: 'Ištrinta',
 };

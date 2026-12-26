@@ -35,6 +35,9 @@ export const TEXT_SELECTOR = '.message-text .text-original, [data-a-target="chat
  */
 export const NOT_TEXT_SELECTOR = 'button, .emoticon + span';
 
+/** The name of an emoticon: that same code. The picture carries no `alt` of its own, and a sticker says nothing more. */
+export const EMOTE_NAME_SELECTOR = '.message-text .emoticon + span';
+
 /** SOOP's notices have their own containers (above): no text needs telling apart. */
 export const NOTICE_TEXT = /(?!)/;
 
@@ -68,4 +71,10 @@ export function channelFromPath(pathname: string): string | undefined {
   const [streamer, broadcast, ...rest] = pathname.split('/').filter(Boolean);
   if (!streamer || rest.length > 0 || !/^\w+$/.test(streamer)) return undefined;
   return broadcast === undefined || /^\d+$/.test(broadcast) ? streamer : undefined;
+}
+
+/** The streamer in an entry of a channel list, often pasted as the address of a live. Anything else comes back as it is. */
+export function channelFromAddress(entry: string): string {
+  const path = /^(?:https?:\/\/)?play\.sooplive\.com(\/[^?#]*)/i.exec(entry)?.[1];
+  return (path && channelFromPath(path)) || entry;
 }

@@ -31,7 +31,6 @@ export const fr: Record<string, string> = {
   dropChannelBlocked: 'cette chaîne est dans ta liste de blocage',
   dropChannelNotAllowed: "cette chaîne n'est pas dans ta liste d'autorisation",
   dropLangNotAllowed: "sa langue n'est pas dans ta liste d'autorisation",
-  dropLangUnknown: "sa langue n'a pas pu être identifiée",
   dropUserBlocked: 'cet utilisateur est dans ta liste de blocage',
   errTranslateFailed: 'Échec de la traduction',
   flagFrom: "Langue d'origine : $LANG$",
@@ -50,6 +49,7 @@ export const fr: Record<string, string> = {
   skipNoModel: "il n'y a pas encore de modèle sur l'appareil pour sa langue",
   skipNoise: 'il ne contient que des emojis, des symboles ou des rires',
   skipPrefix: 'Non traduit : $REASON$',
+  skipReadLang: 'tu lis déjà sa langue',
   skipSame: "la traduction est identique à l'original",
   skipSameLang: 'il est déjà dans ta langue',
   skipSlang: "ce n'est que de l'argot de chat",
@@ -77,4 +77,5 @@ export const fr: Record<string, string> = {
   helpAskTitle: 'Tu as vu une mauvaise traduction ?',
   helpAskBody: 'Pointe la ligne et appuie sur ⚑ pour la signaler sur notre Discord. C\'est comme ça que l\'argot se corrige.',
   helpAskGo: 'Ouvrir Discord',
+  keptDeleted: 'Supprimé',
 };

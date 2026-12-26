@@ -31,7 +31,6 @@ export const no: Record<string, string> = {
   dropChannelBlocked: 'denne kanalen står på blokkeringslisten din',
   dropChannelNotAllowed: 'denne kanalen står ikke på listen over tillatte',
   dropLangNotAllowed: 'språket står ikke på listen over tillatte',
-  dropLangUnknown: 'språket kunne ikke identifiseres',
   dropUserBlocked: 'denne brukeren står på blokkeringslisten din',
   errTranslateFailed: 'Oversettelsen mislyktes',
   flagFrom: 'fra $LANG$',
@@ -50,6 +49,7 @@ export const no: Record<string, string> = {
   skipNoModel: 'det finnes ennå ingen modell på enheten for språket',
   skipNoise: 'den består bare av emoji, symboler eller latter',
   skipPrefix: 'Ikke oversatt: $REASON$',
+  skipReadLang: 'du leser allerede språket',
   skipSame: 'oversettelsen ble lik originalen',
   skipSameLang: 'den er allerede på språket ditt',
   skipSlang: 'den er bare chatslang',
@@ -77,4 +77,5 @@ export const no: Record<string, string> = {
   helpAskTitle: 'Sett en feil oversettelse?',
   helpAskBody: 'Pek på linjen og trykk på ⚑ for å rapportere den på Discorden vår. Slik blir slangen bedre.',
   helpAskGo: 'Åpne Discord',
+  keptDeleted: 'Slettet',
 };

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { CloudProviderId, Settings } from '~/shared/settings';
 import { send } from '~/shared/messages';
 import type { ProviderStatus } from '~/shared/types';
-import { useT } from '~/shared/i18nContext';
+import { I18nProvider, useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
 import { EngineCard } from './EngineCard';
 
@@ -11,6 +11,16 @@ const PROVIDER_LABELS: Record<CloudProviderId, string> = {
   deepl: 'DeepL (best quality, needs key)',
   mymemory: 'MyMemory (free, ~1000/day)',
   lingva: 'Lingva (Google Translate front end, configurable)',
+};
+
+/**
+ * The engine card is shared with the sister extensions, whose on-device only mode still sends drafts,
+ * retries and a few lines, and says so. Here the worker refuses them all: these take their place.
+ */
+const SAID_HERE: Record<string, string> = {
+  'On-device only (incoming chat)': 'On-device only (nothing sent online)',
+  'What you type, the lines you translate again, and a few lines your device hands back untranslated still go to the cloud engines.':
+    'On-device only: nothing is sent online, so the compose preview is off.',
 };
 
 /** What a row says about its provider, in words, so colour is never the only cue. */
@@ -30,34 +40,46 @@ interface Props {
 }
 
 /**
- * Ce qu'il reste du quota DeepL ce mois-ci.
+ * Ce que DeepL dit du quota de la cle : sa periode a lui, un mois pour les offres payantes, une seule fois pour l'offre gratuite.
  *
  * Demande une fois a l'ouverture : c'est un appel reseau vers l'API de DeepL,
  * pas une valeur locale, et le rafraichir en continu depenserait du quota pour
  * mesurer du quota.
  */
-function DeeplQuota({ configured }: { configured: boolean }) {
+function DeeplQuota({ apiKey, plan }: { apiKey: string; plan: Settings['deeplPlan'] }) {
   const t = useT();
+  const configured = apiKey !== '';
   const [usage, setUsage] = useState<{ count: number; limit: number } | undefined>(undefined);
 
   useEffect(() => {
+    // Another key is another account: its numbers replace these ones, or nothing does.
+    setUsage(undefined);
     if (!configured) return;
-    void (async () => {
-      const res = await send({ type: 'deepl.usage' });
-      if (res.type === 'deepl.usage' && res.payload.configured) setUsage(res.payload);
-    })().catch(() => undefined);
-  }, [configured]);
+    let stale = false;
+    // The key is saved letter by letter: ask DeepL once the typing stops.
+    const timer = setTimeout(() => {
+      void (async () => {
+        const res = await send({ type: 'deepl.usage' });
+        if (!stale && res.type === 'deepl.usage' && res.payload.configured) setUsage(res.payload);
+      })().catch(() => undefined);
+    }, 600);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [configured, apiKey, plan]);
 
   if (!configured) {
     return <p class="kt-hint">{t('No key yet, so DeepL is skipped and the chain moves on.')}</p>;
   }
-  if (usage === undefined) return null;
+  // No limit means DeepL did not say (a wrong key or plan, no network): "0 / 0" is not an answer.
+  if (usage === undefined || usage.limit <= 0) return null;
 
-  const pct = usage.limit > 0 ? Math.round((usage.count / usage.limit) * 100) : 0;
+  const pct = Math.round((usage.count / usage.limit) * 100);
   return (
     <div role="status">
       <div class="mb-1 flex items-baseline justify-between text-[12px]">
-        <span class="text-kick-muted">{t('used this month')}</span>
+        <span class="text-kick-muted">{t('characters used')}</span>
         <span class="tabular-nums text-kick-text">
           {usage.count.toLocaleString()} / {usage.limit.toLocaleString()} ({pct}%)
         </span>
@@ -161,7 +183,9 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
 
   return (
     <>
-      <EngineCard settings={settings} onPatch={onPatch} />
+      <I18nProvider value={(key) => t(SAID_HERE[key] ?? key)}>
+        <EngineCard settings={settings} onPatch={onPatch} />
+      </I18nProvider>
 
       <section class="kt-card">
         <h2 class="kt-section mb-3">{t('Cloud engines')}</h2>
@@ -250,7 +274,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
       <section class="kt-card space-y-3">
         <h2 class="kt-section">DeepL</h2>
         {/* Quota lives next to the key and plan so the reader sees remaining allowance where they configure it. */}
-        <DeeplQuota configured={hasKey} />
+        <DeeplQuota apiKey={settings.deeplApiKey} plan={settings.deeplPlan} />
         <div class="kt-row">
           <label class="kt-label" for={keyId}>{t('API key')}</label>
           <div class="flex items-center gap-2">
@@ -316,7 +340,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             // The switch's own hint, as on the on-device switch: a sibling
             // paragraph sat as close to the Plan select above as to this.
             hint={t(
-              'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.',
+              'What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.',
             )}
             reverse
           />

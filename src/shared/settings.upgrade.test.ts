@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_SETTINGS } from './constants';
 import { loadSettings } from './settings';
+import { channelBlockedBy } from '~/content/filters';
 
 /**
  * What a 1.1.1 reader has in storage when the update lands. Frozen on purpose:
@@ -112,5 +113,25 @@ describe('updating from 1.1.1', () => {
     expect(s.deeplApiKey).toBe('stuck-in-sync:fx');
     expect(local.get(STORAGE_KEY_DEEPL_KEY)).toBe('stuck-in-sync:fx');
     expect((sync.get(STORAGE_KEY_SETTINGS) as Record<string, unknown>).deeplApiKey).toBe('');
+  });
+});
+
+// The options of 1.0.0 kept a pasted address whole. It matched no channel, so an allowlist holding one stopped every translation.
+describe('a channel list saved with the address of a live in it', () => {
+  const withLists = (lists: object): void => void sync.set(STORAGE_KEY_SETTINGS, { ...BLOB_111, whitelistChannels: [], blacklistChannels: [], ...lists });
+
+  it('translates on the streamer it allows, and on no other', async () => {
+    withLists({ whitelistChannels: ['https://play.sooplive.com/one1/100000001?x=1', 'two2'] });
+    const s = await loadSettings();
+    expect(channelBlockedBy(s, 'one1')).toBeUndefined();
+    expect(channelBlockedBy(s, 'two2')).toBeUndefined();
+    expect(channelBlockedBy(s, 'three3')).toBe('channel_not_whitelisted');
+  });
+
+  it('leaves the streamer it blocks alone', async () => {
+    withLists({ blacklistChannels: ['play.sooplive.com/one1/100000001'] });
+    const s = await loadSettings();
+    expect(channelBlockedBy(s, 'one1')).toBe('channel_blacklisted');
+    expect(channelBlockedBy(s, 'two2')).toBeUndefined();
   });
 });

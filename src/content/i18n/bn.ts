@@ -31,7 +31,6 @@ export const bn: Record<string, string> = {
   dropChannelBlocked: 'চ্যানেলটি আপনার ব্লক তালিকায় আছে',
   dropChannelNotAllowed: 'চ্যানেলটি আপনার অনুমোদিত তালিকায় নেই',
   dropLangNotAllowed: 'এর ভাষা আপনার অনুমোদিত তালিকায় নেই',
-  dropLangUnknown: 'এর ভাষা শনাক্ত করা যায়নি',
   dropUserBlocked: 'এই ব্যবহারকারী আপনার ব্লক তালিকায় আছে',
   errTranslateFailed: 'অনুবাদ ব্যর্থ হয়েছে',
   flagFrom: '$LANG$ থেকে',
@@ -50,6 +49,7 @@ export const bn: Record<string, string> = {
   skipNoModel: 'এর ভাষার জন্য ডিভাইসে মডেল এখনো নেই',
   skipNoise: 'শুধু ইমোজি, চিহ্ন বা হাসি',
   skipPrefix: 'অনুবাদ হয়নি: $REASON$',
+  skipReadLang: 'এর ভাষা আপনি আগে থেকেই পড়তে পারেন',
   skipSame: 'অনুবাদ মূল লেখার মতোই এসেছে',
   skipSameLang: 'এটি আগে থেকেই আপনার ভাষায়',
   skipSlang: 'শুধু চ্যাটের স্ল্যাং',
@@ -77,4 +77,5 @@ export const bn: Record<string, string> = {
   helpAskTitle: 'ভুল অনুবাদ চোখে পড়েছে?',
   helpAskBody: 'লাইনটির ওপর যান এবং ⚑ চেপে আমাদের Discord-এ জানান। এভাবেই স্ল্যাং ঠিক হয়।',
   helpAskGo: 'Discord খুলুন',
+  keptDeleted: 'মুছে ফেলা হয়েছে',
 };
