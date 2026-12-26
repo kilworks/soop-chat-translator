@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  extractDisplayName,
   extractEmoteNames,
   extractMessageText,
   extractUsername,
@@ -245,5 +246,14 @@ describe('extractEmoteNames', () => {
 
   it('takes no name from a sticker, whose picture only says that it is one', () => {
     expect(extractEmoteNames(mount(soopChat(stickerRow())))).toEqual([]);
+  });
+});
+
+describe('extractDisplayName', () => {
+  it('reads the author with the capitals the username has lost', () => {
+    const row = mount(soopChat(messageRow('안녕', 'BlueMoon')));
+    expect(extractUsername(row)).toBe('bluemoon');
+    expect(extractDisplayName(row)).toBe('BlueMoon');
+    expect(extractDisplayName(mount(soopChat(arrivalRow())))).toBeUndefined();
   });
 });

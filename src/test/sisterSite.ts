@@ -28,6 +28,11 @@ if (testPath.endsWith('pipeline.filters.test.ts')) {
 // Has a line with an emote name in capitals, which they take out. SOOP draws its emoticons as
 // images: a word of that shape is a word there, and stays (emoteParser.ts).
 if (testPath.endsWith('pipeline.links.test.ts')) {
+  // Its rows show the author the way theirs do. SOOP's nickname is read in keptWords.row.test.ts.
+  vi.doMock('~/content/selectors', async (original) => ({
+    ...(await original<object>()),
+    extractDisplayName: (row: Element): string | undefined => row.querySelector('[data-a-target="chat-message-username"]')?.textContent?.trim(),
+  }));
   vi.doMock('~/content/emoteParser', async (original) => {
     const parser = await original<{ parseChatContent: (content: string, keep?: KeepWords) => ParsedContent }>();
     const withoutEmotes = (text: string): string =>

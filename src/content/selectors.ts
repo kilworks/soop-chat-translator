@@ -174,8 +174,12 @@ export function extractEmoteNames(row: Element): string[] {
 
 /** The author of a row, as its button states it. SOOP shows names whole, signed out included. */
 export function extractUsername(row: Element): string | undefined {
-  const name = row.querySelector(USERNAME_SELECTOR)?.getAttribute(USERNAME_ATTR)?.trim();
-  return name ? name.toLowerCase() : undefined;
+  return extractDisplayName(row)?.toLowerCase();
+}
+
+/** The author as the row shows them, capitals included. */
+export function extractDisplayName(row: Element): string | undefined {
+  return row.querySelector(USERNAME_SELECTOR)?.getAttribute(USERNAME_ATTR)?.trim() || undefined;
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */
