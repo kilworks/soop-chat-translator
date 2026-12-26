@@ -211,6 +211,8 @@ describe('maskProtected / unmaskProtected', () => {
   it('takes a link with https to the next space, without the punctuation of the sentence', () => {
     const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
     expect(tokens).toEqual(["https://example.com/wiki/Don't_Panic", 'https://example.com/a_(b)']);
+    // The same without https: what follows a sign of the address went to the engine.
+    expect(maskProtected("www.example.com/wiki/けいおん！の曲 見て www.example.com/Don't_Panic, ok").tokens).toEqual(['www.example.com/wiki/けいおん！の曲', "www.example.com/Don't_Panic"]);
   });
   it('leaves the question mark of an Arabic sentence to the engine', () => {
     const { masked, tokens } = maskProtected('هل رأيت discord.gg/abc؟');
