@@ -13,7 +13,7 @@ import {
 import { followBottom, type Follower } from './followBottom';
 import { markSkipped, removeAllArtifacts } from './injector';
 import { DELETED_SELECTOR, TEXT_SELECTOR } from './platform';
-import { noteGone, type Gone, type KeptLines } from './kept';
+import { KEPT_CLASS, noteGone, type Gone, type KeptLines } from './kept';
 import { rootLogger } from '~/shared/logger';
 import { createMetrics } from '~/shared/metrics';
 
@@ -286,6 +286,13 @@ export class ChatObserver {
       // What hangs under it stays: SOOP never gives a row to another message, so a row that lost its
       // words is still the same line, and the lines kept under it are other viewers'.
       this.wordless.add(row);
+      // Hidden by a filter, then shown again without its words: its deletion must not bring them back.
+      if (this.kept?.enabled && (row as HTMLElement).style.display === 'none') {
+        const target = pickInjectionTarget(row);
+        const hung = [...target.querySelectorAll(`.${KEPT_CLASS}`)];
+        this.kept.forget(row, target);
+        target.append(...hung);
+      }
       if (prev !== null) {
         this.clearLine(row);
         row.removeAttribute(PROCESSED_MARK);

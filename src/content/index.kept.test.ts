@@ -258,3 +258,54 @@ it.each([
   vi.unstubAllGlobals();
   await wait(600);
 });
+
+it('takes the kept lines away on the next broadcast of the same streamer', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres'), row('leo', 'cuatro')));
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['dos']);
+  goTo('/viewer01/290000002');
+  await wait(700);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('stays as it was when the address only gains the broadcast number', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres')), '/viewer01');
+  rowsOf()[1]!.remove();
+  await wait(20);
+  goTo('/viewer01/290000001');
+  await wait(700);
+  expect(words()).toEqual(['dos']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('shows the name as the chat did, and still hides it once blocked', async () => {
+  await open(chat(row('ana', 'uno'), row('Blue-Moon', 'dos'), row('eve', 'tres')));
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept-user')?.textContent).toBe('Blue-Moon');
+  apply({ ...on, blacklistUsers: ['blue-moon'], hideBlockedUsers: true });
+  expect(document.querySelector<HTMLElement>('.kt-kept')?.style.display).toBe('none');
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('does not bring a blocked word back when its line lost its words first', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres'), row('leo', 'cuatro')));
+  apply({ ...on, blockedKeywords: ['dos'] });
+  await wait(20);
+  expect(rowsOf()[1]!.style.display).toBe('none');
+  rowsOf()[1]!.querySelector('.text-original')!.remove();
+  await wait(20);
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  vi.unstubAllGlobals();
+  await wait(600);
+});
