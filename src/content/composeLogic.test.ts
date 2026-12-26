@@ -107,6 +107,12 @@ describe('decideComposeAction', () => {
     (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('skip-command'),
   );
 
+  // SOOP types an emoticon as "/name/": the same slash as a command, and a second one that no command has.
+  it.each(['/샤방/ hello everyone', '/헉/hello my friends', '/ㅋㅋ//샤방/ nice stream today'])('previews "%s", which starts with an emoticon', (text) => {
+    expect(splitCommand(text)).toEqual({ command: '', body: text });
+    expect(decideComposeAction(text, undefined, 'en', 'ko')).toBe('translate');
+  });
+
   it.each([
     ['/me saluda a todos los amigos', '/me ', 'saluda a todos los amigos'],
     ['/ME  hola', '/ME  ', 'hola'],

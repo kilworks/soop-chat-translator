@@ -156,6 +156,9 @@ export function rienAEchanger(source: string, traduit: string): boolean {
   return n(source) === n(traduit);
 }
 
+/** A SOOP emoticon at the head of the message, typed "/name/": no command has a second slash. */
+const EMOTICON_FIRST = /^\/[^\s/]+\//;
+
 /**
  * The command at the head of the message, kept as typed, and the sentence behind it, the
  * only part an engine may see. `undefined`: a command to leave whole, the site or a bot reads
@@ -164,7 +167,7 @@ export function rienAEchanger(source: string, traduit: string): boolean {
  */
 export function splitCommand(text: string): { command: string; body: string } | undefined {
   const full = text.trim();
-  const name = COMMAND.exec(full)?.[0];
+  const name = EMOTICON_FIRST.test(full) ? undefined : COMMAND.exec(full)?.[0];
   if (!name) return { command: '', body: full };
   // An emote picked right behind the command is not part of its name.
   const command = /^(?:(?!\[emote:)\S)+\s*/.exec(full)?.[0] ?? '';
