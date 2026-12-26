@@ -70,7 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Providers: the numbers of your DeepL key are named "characters used". They said "used this month", but the free plan of DeepL gives its characters once.
 - Back on a tab that was hidden, the lines that came in meanwhile are read once. They were read twice.
 - The bar and the statistics count a line once when a setting makes the extension read the chat again.
-- The name of someone who already wrote in this chat, typed without its @, stays as typed in the translation when it cannot be a word ("bob_99", or "bluemoon" for "BlueMoon", not "pepper" nor "gr8"). It could come back translated. Your own glossary still wins.
+- The name of someone who already wrote in this chat, typed without its @, stays as typed in the translation when it cannot be a word ("bob_99", "Shadow7", or "bluemoon" for "BlueMoon", not "pepper", "gr8" nor "honeycomb"). It could come back translated. Your own glossary still wins.
 - A laugh no longer decides the language of a line: "abi ne bu kkkkk" was taken for Portuguese and "no puedo mas wkwk" for Indonesian. The words are read without it.
 - Japanese typed in Latin letters, such as "nani kore yabai", is translated with Google. It came back as it was, or was read as Italian or Slovenian.
 - "donated 555" keeps its amount in the translation: 555 and 2333 are laughter beside Thai or Chinese only.
