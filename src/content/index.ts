@@ -31,6 +31,7 @@ import {
   SELECTORS,
   findChatPanel,
   findComposer,
+  nameForFilters,
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
@@ -166,7 +167,9 @@ async function main(): Promise<void> {
   // Manual start: this tab's channel is held back until the reader switches it on.
   const isWaiting = (): boolean => settings.startMode === 'manual' && !!currentSlug && !started.has(currentSlug);
   function vueLocale(base: Settings = settings, slug = currentSlug): Settings {
-    return vueDeChaine(base, slug, started);
+    const vue = vueDeChaine(base, slug, started);
+    // The names in the lists take the spelling of those read on the page.
+    return { ...vue, blacklistUsers: vue.blacklistUsers.map(nameForFilters), extraBots: vue.extraBots.map(nameForFilters) };
   }
 
   const pipeline = new TranslationPipeline(vueLocale());

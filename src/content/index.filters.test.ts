@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
 import { findAllRows } from './selectors';
-import { emoji, messageRow, soopChat } from './soopFixtures';
+import { emoji, messageRow, soopChat, stickerRow } from './soopFixtures';
 
 /** A filter changed in the options follows on the messages already on screen, both ways, with the real pipeline. */
 let apply: (next: Settings) => void = () => undefined;
@@ -165,4 +165,22 @@ it('translates a line hidden for its emoticon once the row shows the same words 
   await wait(60);
   expect(third.style.display).toBe('');
   expect(drawn()[2]).toBe(true);
+});
+
+// A SOOP nickname holds either sign, so these are two people. The shared filters take them for one: Kick writes its addresses so.
+it.each([['moon-light', 'moon_light'], ['moon_light', 'moon-light']])('tells %s, in a list, from %s, who is not', async (listed, other) => {
+  const shown = (): boolean[] => rowsOf().map((r) => (r as HTMLElement).style.display !== 'none');
+  document.body.innerHTML = chat(row(listed, 'otra vez yo por aqui'), row(other, 'hoy no juego con ustedes'), stickerRow(listed), stickerRow(other));
+  await wait(700);
+  expect(drawn().slice(0, 2)).toEqual([true, true]);
+
+  await change({ blacklistUsers: [listed] });
+  expect(drawn().slice(0, 2), 'blocked').toEqual([false, true]);
+
+  await change({ blacklistUsers: [listed], hideBlockedUsers: true });
+  expect(shown(), 'hidden').toEqual([false, true, false, true]);
+
+  await change({ ignoreBots: true, extraBots: [listed] });
+  expect(shown()).toEqual([true, true, true, true]);
+  expect(drawn().slice(0, 2), 'a bot').toEqual([false, true]);
 });

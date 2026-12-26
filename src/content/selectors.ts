@@ -174,9 +174,19 @@ export function extractEmoteNames(row: Element): string[] {
   return Array.from(row.querySelectorAll(EMOTE_NAME_SELECTOR), (code) => code.textContent?.trim() ?? '').filter(Boolean);
 }
 
-/** The author of a row, as its button states it. SOOP shows names whole, signed out included. */
+/**
+ * `name` as the shared filters must be given it, from the page and from the reader's lists alike. They take "-" and "_"
+ * for one sign, because Kick writes its addresses so. A SOOP nickname may hold either, and two people may differ by that
+ * sign alone: the "-" goes to them as U+2010, a hyphen that looks the same.
+ */
+export function nameForFilters(name: string): string {
+  return name.replaceAll('-', '\u2010');
+}
+
+/** The author of a row, as its button states it, spelled for the filters. SOOP shows names whole, signed out included. */
 export function extractUsername(row: Element): string | undefined {
-  return extractDisplayName(row)?.toLowerCase();
+  const name = extractDisplayName(row);
+  return name && nameForFilters(name.toLowerCase());
 }
 
 /** The author as the row shows them, capitals included. */
