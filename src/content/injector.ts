@@ -1,4 +1,4 @@
-import { setChatWords } from './bidi';
+import { setChatWords } from './chatWords';
 import injectCss from './inject.css?inline';
 import type { TranslationResult } from '~/shared/types';
 import type { Settings } from '~/shared/settings';

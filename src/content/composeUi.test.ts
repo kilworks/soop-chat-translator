@@ -32,6 +32,8 @@ describe('a mention in the preview', () => {
     const words = document.querySelector('.kt-compose-text');
     expect(words?.querySelector('bdi')?.textContent).toBe('@viewer_23');
     expect(words?.textContent).toBe('@viewer_23 مرحبا');
+    updateComposePreview({ kind: 'ready', text: '@moon-light مرحبا', provider: 'google' });
+    expect(words?.querySelector('bdi')?.textContent).toBe('@moon-light');
     unmountComposePreview();
   });
 });

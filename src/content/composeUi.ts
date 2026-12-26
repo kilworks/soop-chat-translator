@@ -7,7 +7,7 @@
  * state transitions keep the previous text on screen until the next one is ready,
  * so the panel never flashes empty while a request is in flight.
  */
-import { setChatWords } from './bidi';
+import { setChatWords } from './chatWords';
 import { getLang } from '~/shared/languages';
 import { flagEl } from '~/shared/flags';
 import { computePanelGeom } from './composeLogic';
