@@ -33,9 +33,17 @@ export type ComposeAction =
   | 'skip-unchanged';
 
 // Links and @handles the translator must leave untouched in YOUR outgoing message. A link typed
-// without https or www. is one where the chat reads one (LINK_RE). With it, it runs to the next space, as it
-// always did here: the chat's rule ends "https://example.com/wiki/Don't_Panic" at the apostrophe.
-const TYPED_LINK_RE = new RegExp(String.raw`(?:https?://|\bwww\.(?=[\p{L}\p{N}]))\S+|${LINK_RE.source}`, 'giu');
+// without https or www. is one where the chat reads one (LINK_RE). With them, it runs to the next space, as it
+// always did here: the chat's rule ends "https://example.com/a，太好笑了" at the wide comma.
+// A Japanese laugh typed "www..." keeps itself alone: what follows it is read as if it stood by itself, a name by NAME_RE.
+const TYPED_LINK_RE = new RegExp(
+  [
+    String.raw`(?:https?://|\bwww\.(?=[\p{L}\p{N}]))\S+`,
+    String.raw`\bwww(?=\.+(?:https?://|[^\s/?#=]{0,200}?[@\uFF20]|(?!\p{Script=Latin})[^\x00-\x7F]))`,
+    LINK_RE.source,
+  ].join('|'),
+  'giu',
+);
 // A name is what the chat takes for one (handle.ts), after @ or the full-width at sign.
 // It does not start inside a word, as in the chat (emoteParser.ts MENTION_RE): "amig@s" is one word.
 // Unless a space was forgotten: before what can be nothing else ("gracias@some_user", "hola@별빛"), or behind another name.

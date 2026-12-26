@@ -9,6 +9,8 @@ const SIGN = '[\\p{S}\\p{Cf}.・·\\-:#＃*()\\[\\]]';
 const LETTER = '[\\p{L}\\p{M}\\p{N}_]';
 // The chat's rule asks for two letters at least before a sign: "@별♥하늘" starts with one.
 const NICKNAME = new RegExp(`(?<![\\w.+-])[@\uFF20]${SIGN}*(?:${HANDLE_SOURCE}|${LETTER}+)(?:${SIGN}+${LETTER}+)*`, 'gu');
+/** The wide marks that end a bare site for the report form, where LINK_RE may read on: a name right behind one is a name. */
+const WIDE_END = /[\u3001-\u303F\uFF01-\uFF1F\uFF3B-\uFF65]/;
 const LETTERS_ONLY = new RegExp(`^.${LETTER}+$`, 'u');
 
 /**
@@ -19,6 +21,6 @@ const LETTERS_ONLY = new RegExp(`^.${LETTER}+$`, 'u');
 export function withoutNicknames(text: string): string {
   const links = [...text.matchAll(LINK_RE)].map((l) => [l.index, l.index + l[0].length] as const);
   return text.replace(NICKNAME, (name: string, at: number) =>
-    LETTERS_ONLY.test(name) || links.some(([start, end]) => at < end && at + name.length > start) ? name : '@user',
+    LETTERS_ONLY.test(name) || (!WIDE_END.test(text[at - 1] ?? '') && links.some(([start, end]) => at < end && at + name.length > start)) ? name : '@user',
   );
 }
