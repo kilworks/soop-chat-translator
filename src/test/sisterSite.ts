@@ -1,5 +1,5 @@
 import { expect, vi } from 'vitest';
-import type { ParsedContent } from '~/content/emoteParser';
+import type { KeepWords, ParsedContent } from '~/content/emoteParser';
 
 /**
  * Two test files shared with the sister extensions rely on what only Kick and Twitch do. For those
@@ -29,13 +29,13 @@ if (testPath.endsWith('pipeline.filters.test.ts')) {
 // images: a word of that shape is a word there, and stays (emoteParser.ts).
 if (testPath.endsWith('pipeline.links.test.ts')) {
   vi.doMock('~/content/emoteParser', async (original) => {
-    const parser = await original<{ parseChatContent: (content: string) => ParsedContent }>();
+    const parser = await original<{ parseChatContent: (content: string, keep?: KeepWords) => ParsedContent }>();
     const withoutEmotes = (text: string): string =>
       text.replace(/\b[A-Z]{2,}(?:LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\b/g, ' ').replace(/\s+/g, ' ').trim();
     return {
       ...parser,
-      parseChatContent: (content: string): ParsedContent => {
-        const read = parser.parseChatContent(content);
+      parseChatContent: (content: string, keep?: KeepWords): ParsedContent => {
+        const read = parser.parseChatContent(content, keep);
         return { ...read, realText: withoutEmotes(read.realText), linked: withoutEmotes(read.linked) };
       },
     };

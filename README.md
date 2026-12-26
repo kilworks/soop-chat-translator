@@ -155,6 +155,9 @@ Chat slang that an engine would take word for word is said plainly before the li
 (`he is cooked`, `no cap`) and about 110 in 12 other languages (`ㄹㅇ`, `que onda`). The message on screen does not change.
 Each was compared before and after on Google, by one reader, not on real SOOP chat.
 
+The name of someone who already wrote in this chat, typed without its `@`, stays as typed when it cannot be a word: `bob_99`
+does, `pepper` does not. Neither does a nickname with Korean letters, which may be a word.
+
 ## Settings
 
 Click the gear on the chat bar, or right-click the extension icon and choose Options.

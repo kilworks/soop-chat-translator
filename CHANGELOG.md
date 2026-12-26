@@ -70,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Providers: the numbers of your DeepL key are named "characters used". They said "used this month", but the free plan of DeepL gives its characters once.
 - Back on a tab that was hidden, the lines that came in meanwhile are read once. They were read twice.
 - The bar and the statistics count a line once when a setting makes the extension read the chat again.
+- The name of someone who already wrote in this chat, typed without its @, stays as typed in the translation when it cannot be a word ("bob_99", not "pepper"). It could come back translated. Your own glossary still wins.
 
 ### Changed
 
