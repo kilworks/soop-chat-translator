@@ -422,4 +422,15 @@ describe('a row with nothing to translate', () => {
     expect(told).toEqual([[boundList().lastElementChild, false]]);
     obs.stop();
   });
+
+  // `reused` says that the row held another message, which is how a line of the live before is told from one of the next.
+  it('comes back as the message it already was when it is read again unchanged', () => {
+    document.body.innerHTML = soopChat(messageRow('hola amigos', 'bob'));
+    const got: [string, boolean][] = [];
+    const obs = new ChatObserver((m) => void got.push([m.text, m.reused]), () => false, () => true);
+    obs.start();
+    obs.reset();
+    expect(got).toEqual([['hola amigos', false], ['hola amigos', false]]);
+    obs.stop();
+  });
 });

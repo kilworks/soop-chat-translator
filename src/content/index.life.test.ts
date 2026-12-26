@@ -321,6 +321,21 @@ describe('a setting changed when the page is already on a paused live', () => {
     await attendre(60);
     expect(recues.filter((x) => x.startsWith('oo:'))).toEqual(['oo:buenas noches a todos']);
   });
+
+  it('still knows the lines of the live before, on screen, as its own', async () => {
+    enPause = ['kt_pause'];
+    page(chat('kt_actif'));
+    await injecter('op');
+    history.replaceState(null, '', chat('kt_pause'));
+    // Unmarked by the redraw before the change of live is seen, they were taken for those of the paused one.
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(60);
+    recues.length = 0;
+    enPause = [];
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('op:'))).toEqual([]);
+  });
 });
 
 describe('a live paused with its translations on screen', () => {

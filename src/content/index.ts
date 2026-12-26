@@ -567,6 +567,15 @@ async function main(): Promise<void> {
   );
 
   /**
+   * Whether the chat is to be read, asked before the marks of its lines are taken off: they say which live
+   * a line was read on. The address may name another one that the poll has not seen yet.
+   */
+  function caughtUpAndOn(): boolean {
+    if (extractChannelSlug(location.pathname) !== currentSlug) attachForRoute();
+    return vueLocale().enabled;
+  }
+
+  /**
    * Hand back to the observer every line it marked but never translated.
    *
    * A row is marked as soon as the observer sees it, whatever the pipeline then
@@ -583,6 +592,7 @@ async function main(): Promise<void> {
    * to reach the same verdict.
    */
   function retryUntranslated(root: ParentNode, why: string): void {
+    if (!caughtUpAndOn()) return;
     const retried = forgetUntranslated(root);
     if (retried === 0) return;
     log.debug(`${why}: retrying ${retried} untranslated rows`);
@@ -716,6 +726,7 @@ async function main(): Promise<void> {
    * line from memory and reaches no engine.
    */
   function retranslateHandledRows(): void {
+    if (!caughtUpAndOn()) return;
     const rows = document.querySelectorAll(`:is(${ROW_SELECTOR})[data-kt-id]`);
     for (const row of rows) {
       removeAllArtifacts(pickInjectionTarget(row));
