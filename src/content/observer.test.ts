@@ -372,7 +372,7 @@ describe('a row with nothing to translate', () => {
   it('is told, with whether the line was deleted', () => {
     document.body.innerHTML = soopChat(messageRow('hola amigos', 'bob') + stickerRow('bob'));
     const told: [Element, boolean][] = [];
-    const obs = new ChatObserver(() => {}, () => false, (row, deleted) => told.push([row, deleted]));
+    const obs = new ChatObserver(() => {}, () => false, (row, deleted) => void told.push([row, deleted]));
     obs.start();
     expect(told).toEqual([[boundList().lastElementChild, false]]);
     obs.stop();

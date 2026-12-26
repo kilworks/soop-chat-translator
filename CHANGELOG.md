@@ -68,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 110 expressions: "oh la vache" came back as "oh the cow", "que onda" as "what a wave", "ないす" as "Noisu". The message on screen does not change.
 - An @name inside a sentence stays in its place in the translation. "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid". A name typed right after a Korean word ("고마워@name") is read as a name too. The translation service still never sees the name, and names that open a message stay in front.
 - Options, Providers: the numbers of your DeepL key are named "characters used". They said "used this month", but the free plan of DeepL gives its characters once.
+- Back on a tab that was hidden, the lines that came in meanwhile are read once. They were read twice.
+- The bar and the statistics count a line once when a setting makes the extension read the chat again.
 
 ### Changed
 

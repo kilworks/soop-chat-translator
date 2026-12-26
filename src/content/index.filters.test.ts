@@ -152,3 +152,17 @@ it('does not count again the lines a filter runs again', async () => {
   await change({ readLangs: ['es'] });
   expect(count()).toBe(before);
 });
+
+it('translates a line hidden for its emoticon once the row shows the same words without it', async () => {
+  await change({ blockedKeywords: ['샤방'] });
+  const made = document.createElement('template');
+  made.innerHTML = messageRow('que tal estan todos hoy', 'bea', emoji('/샤방/'));
+  rowsOf()[1]!.after(made.content);
+  await wait(60);
+  const third = rowsOf()[2] as HTMLElement;
+  expect(third.style.display).toBe('none');
+  for (const el of third.querySelectorAll('.emoticon, .emoticon + span')) el.remove();
+  await wait(60);
+  expect(third.style.display).toBe('');
+  expect(drawn()[2]).toBe(true);
+});
