@@ -153,6 +153,15 @@ describe('the chat list when translations make it taller', () => {
     expect(list.scrollTop).toBe(500);
   });
 
+  it('leaves a reader who scrolled up there when it is watched again, even at the end of a shorter list', () => {
+    scrollTo(200);
+    height = 660;
+    list.scrollTop = 160; // the translations went while nobody watched: the list is too short for 200
+    follower.watchedAgain();
+    grow(1000);
+    expect(list.scrollTop).toBe(160);
+  });
+
   it('lets go when stopped', () => {
     follower.stop();
     grow(1340);

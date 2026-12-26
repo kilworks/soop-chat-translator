@@ -153,7 +153,7 @@ export class ChatObserver {
     if (this.followed?.list !== container) {
       this.followed?.by.stop();
       this.followed = { list: container, by: followBottom(container as HTMLElement) };
-    } else this.followed.by.rowsChanged(container.children, []); // rows that came while detached
+    } else this.followed.by.watchedAgain();
 
     // Virtual scrollers recycle DOM nodes: when a row is reused its inner content
     // is REPLACED (a childList mutation on the subtree), or a lone text node is rewritten

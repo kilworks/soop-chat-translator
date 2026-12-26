@@ -241,6 +241,51 @@ describe('a reader on the newest message', () => {
     obs.stop();
     expect(live).toBe(0);
   });
+
+  it('stays there when every line was replaced while the tab was hidden', () => {
+    let resized: () => void = () => {};
+    const watched = new Set<Element>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resized = cb;
+        }
+        observe(el: Element): void {
+          watched.add(el);
+        }
+        unobserve(el: Element): void {
+          watched.delete(el);
+        }
+        disconnect(): void {}
+      },
+    );
+    const list = boundList() as HTMLElement;
+    let height = 1200;
+    let top = 700;
+    Object.defineProperties(list, {
+      scrollHeight: { get: () => height },
+      clientHeight: { get: () => 500 },
+      scrollTop: { get: () => top, set: (v: number) => (top = Math.min(v, height - 500)) },
+    });
+    const obs = new ChatObserver(() => {});
+    obs.start();
+    obs.pause();
+    // Hidden: the translated lines leave, new ones come, and the site takes its list back to the end.
+    list.innerHTML = messageRow('buenas tardes', 'ana');
+    height = 660;
+    list.scrollTop = height;
+    obs.start();
+    // Shown: translations already known land at once, then the browser tells the old scroll, then the sizes.
+    height = 1200;
+    list.dispatchEvent(new Event('scroll'));
+    resized();
+    expect(list.scrollTop).toBe(700);
+    // The lines that left are let go, the new one is watched.
+    expect([...watched].every((el) => el === list || el.parentNode === list)).toBe(true);
+    expect(watched.has(list.firstElementChild!)).toBe(true);
+    obs.stop();
+  });
 });
 
 describe('waiting for the list', () => {
