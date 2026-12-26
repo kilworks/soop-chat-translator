@@ -202,15 +202,16 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 characters, only emoji or laughter, or already in your reading language. If the tab shows nothing at all, the extension is
 not seeing the chat: run the live tool above, or open an issue.
 
-**What does a blocked word catch?** The whole word, in any case: `rat` does not hide `congrats`. A letter held three times
-or more still counts (`fiiish`). From four letters on, so do digits and signs used as letters (`f1sh`, `c@sino`), accents you
-did not type and digits stuck to the end (`casino777`), as long as one real letter is left. Capitals (`SCHEISSE` for
-`scheiße`) and bold or wide letters count as the plain ones. End a word with `*` to catch everything that starts the same:
-`viewbot*` hides `viewbots` and `viewbotting`. Several stars are taken as typed: `bit**` does not hide `bits`. In a name
-after `@`, only the exact word counts: `king` does not hide `@king99`. A comma separates two words: `fish, spam` hides
-both, and so does `bet365,1xbet`; an emoji can be one of them (`fish, 🐟`). The comma inside a number stays in it:
-`10,000 viewers` and `odds 2,5` are one entry each. The name of an emoticon hides the messages that use it: `샤방` hides
-those with `/샤방/`.
+**What does a blocked word catch?** The whole word, in any case: `rat` does not hide `congrats`. A letter held three
+times or more still counts (`fiiish`). From four letters on, so do digits and signs used as letters (`f1sh`, `c@sino`),
+accents you did not type and digits stuck to the end (`casino777`), as long as one real letter is left. Capitals
+(`SCHEISSE` for `scheiße`) and bold or wide letters count as the plain ones. End a word with `*` to catch everything
+that starts the same: `viewbot*` hides `viewbots` and `viewbotting`. Several stars are taken as typed: `bit**` does not
+hide `bits`. In a name after `@`, only the exact word counts: `king` does not hide `@king99`. That holds for the name up
+to its first dash or dot, and not for one typed right after a Korean word or a digit: `viewer` does hide `@viewer-1`,
+and `king` hides `고마워@king99`. A comma separates two words: `fish, spam` hides both, and so does `bet365,1xbet`; an
+emoji can be one of them (`fish, 🐟`). The comma inside a number stays in it: `10,000 viewers` and `odds 2,5` are one
+entry each. The name of an emoticon hides the messages that use it: `샤방` hides those with `/샤방/`.
 
 **A line in a language I did not allow was sent to the translation service.** When the extension cannot tell a line's
 language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your

@@ -67,4 +67,22 @@ describe('a blocked word inside the name a message is for', () => {
     expect(rows().map(shown)).toEqual([true, true, false]);
     p.dispose();
   });
+
+  // The slash of "ㅋㅋ/" or "1/2" is no address: the full-width at sign behind it was left as it is, and the word in the name hid the line.
+  it.each(['ㅋㅋ/\uFF20king99 hi', '1/2\uFF20king99 hi', 'vod.sooplive.com/player/123 ㅋㅋ/\uFF20king99 hi'])('leaves "%s" on screen', async (text) => {
+    document.body.innerHTML = soopChat(messageRow(text));
+    const p = new TranslationPipeline(settings({ blockedKeywords: ['king'] }));
+    for (const row of rows()) await read(p, row);
+    expect(rows().map(shown)).toEqual([true]);
+    p.dispose();
+  });
+
+  // Known limits of the shared rule, as the README states them: it reads a name up to its first dash or dot, and none glued to a Korean word.
+  it.each([['viewer', '@viewer-1 안녕'], ['viewer', '@viewer.kr 안녕'], ['king', '고마워@king99']])('takes "%s" for a word of "%s"', async (word, text) => {
+    document.body.innerHTML = soopChat(messageRow(text));
+    const p = new TranslationPipeline(settings({ blockedKeywords: [word] }));
+    for (const row of rows()) await read(p, row);
+    expect(rows().map(shown)).toEqual([false]);
+    p.dispose();
+  });
 });

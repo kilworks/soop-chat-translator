@@ -22,6 +22,7 @@ import {
   USERNAME_ATTR,
   USERNAME_SELECTOR,
 } from './platform';
+import { LINK_RE } from '~/shared/links';
 import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
@@ -143,6 +144,10 @@ function readWords(el: Element): string {
   return out;
 }
 
+/** A word that ends with a digit and holds no letter. */
+const SCORE_BEFORE = /(?:^|\s)[^\s\p{L}]*\p{N}$/u;
+const DOMAIN_AFTER = /^\uFF20(?:[a-z0-9-]+\.)+[a-z]{2,}/i;
+
 /**
  * The message body as text: fragments, mentions and links, without the username, badges,
  * timestamp, separator or emote images. Nothing inside our own artifacts is read. Empty for a
@@ -164,8 +169,14 @@ export function extractMessageText(row: Element): string {
     return true;
   });
   // The Korean keyboard's full-width at sign is read as the plain one, the only one the shared rules on names
-  // know. Not behind an address: it ends there, and would go on through a plain one.
-  const text = asRead(parts.map(readWords).join(' ')).replace(/(?<!\/\S*)\uFF20/g, '@');
+  // know. Not inside an address, nor right behind its path: it ends there, and would go on through a plain one.
+  const typed = asRead(parts.map(readWords).join(' '));
+  const links = typed.includes('\uFF20') ? [...typed.matchAll(LINK_RE)].map((l) => [l.index, l.index + l[0].length, /[/?#]/.test(l[0])] as const) : [];
+  const text = typed.replace(/\uFF20/g, (at, i: number) => {
+    if (links.some(([start, end, path]) => i >= start && (path ? i <= end : i < end))) return at;
+    // "1/2\uFF20name": those rules take a digit before the sign for a mail address, so a score is set apart. Not "123\uFF20mail.com".
+    return SCORE_BEFORE.test(typed.slice(0, i)) && !DOMAIN_AFTER.test(typed.slice(i)) ? ' @' : '@';
+  });
   return NOTICE_TEXT.test(text) ? '' : text;
 }
 

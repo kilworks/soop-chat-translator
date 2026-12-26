@@ -242,6 +242,12 @@ describe('the full-width at sign of the Korean keyboard', () => {
     expect(read('\uFF20king99 안녕')).toBe('@king99 안녕');
     expect(read('고마워\uFF20king99')).toBe('고마워@king99');
     expect(read('example.com/page\uFF20king99 봐')).toBe('example.com/page\uFF20king99 봐');
+    expect(read('https://example.com/\uFF20king99/live 봐')).toBe('https://example.com/\uFF20king99/live 봐');
+    // A slash alone makes no address.
+    expect(read('ㅋㅋ/\uFF20king99 hi')).toBe('ㅋㅋ/@king99 hi');
+    expect(read('1/2\uFF20king99 hi')).toBe('1/2 @king99 hi');
+    expect(read('123\uFF20example.com')).toBe('123@example.com');
+    expect(read('example.com/page ㅋㅋ/\uFF20king99 hi')).toBe('example.com/page ㅋㅋ/@king99 hi');
   });
 });
 
