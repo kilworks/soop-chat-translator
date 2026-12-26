@@ -151,6 +151,10 @@ The language of a line is settled by rules first, then by a small linear model t
 for this step. The measurements on Han-only lines, made on Twitch chat, are in
 [docs/han-detection.md](docs/han-detection.md).
 
+Chat slang that an engine would take word for word is said plainly before the line is sent: about 40 English expressions
+(`he is cooked`, `no cap`) and about 110 in 12 other languages (`ㄹㅇ`, `que onda`). The message on screen does not change.
+Each was compared before and after on Google, by one reader, not on real SOOP chat.
+
 ## Settings
 
 Click the gear on the chat bar, or right-click the extension icon and choose Options.
