@@ -22,7 +22,7 @@ import {
   USERNAME_ATTR,
   USERNAME_SELECTOR,
 } from './platform';
-import { LINK_RE } from '~/shared/links';
+import { linksIn } from '~/shared/links';
 import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
@@ -171,7 +171,7 @@ export function extractMessageText(row: Element): string {
   // The Korean keyboard's full-width at sign is read as the plain one, the only one the shared rules on names
   // know. Not inside an address, nor right behind its path: it ends there, and would go on through a plain one.
   const typed = asRead(parts.map(readWords).join(' '));
-  const links = typed.includes('\uFF20') ? [...typed.matchAll(LINK_RE)].map((l) => [l.index, l.index + l[0].length, /[/?#]/.test(l[0])] as const) : [];
+  const links = typed.includes('\uFF20') ? linksIn(typed).map((l) => [l.index, l.index + l[0].length, /[/?#]/.test(l[0])] as const) : [];
   const text = typed.replace(/\uFF20/g, (at, i: number) => {
     if (links.some(([start, end, path]) => i >= start && (path ? i <= end : i < end))) return at;
     // "1/2\uFF20name": those rules take a digit before the sign for a mail address, so a score is set apart. Not "123\uFF20mail.com".

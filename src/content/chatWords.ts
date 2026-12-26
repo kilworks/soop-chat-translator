@@ -1,4 +1,4 @@
-import { LINK_RE } from '~/shared/links';
+import { linksIn } from '~/shared/links';
 import { HANDLE_SOURCE } from './handle';
 
 /** A nickname as handle.ts reads it, or a single letter. Not the "@" of an address. */
@@ -16,7 +16,7 @@ const SENTENCE_AFTER = /(?<=^.[\p{sc=Latin}\p{N}_].*)[.·-](?=[\p{sc=Arabic}\p{s
 export function setChatWords(el: HTMLElement, text: string): void {
   el.dir = 'auto';
   el.textContent = '';
-  const links = [...text.matchAll(LINK_RE)].map((l) => [l.index, l.index + l[0].length] as const);
+  const links = linksIn(text).map((l) => [l.index, l.index + l[0].length] as const);
   let from = 0;
   for (const m of text.matchAll(MENTION)) {
     const typed = m[0].replace(SENTENCE_AFTER, '');

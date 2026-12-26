@@ -1,4 +1,4 @@
-import { LINK_RE } from '~/shared/links';
+import { linksIn } from '~/shared/links';
 import { HANDLE_SOURCE } from './handle';
 
 /**
@@ -19,7 +19,7 @@ const LETTERS_ONLY = new RegExp(`^.${LETTER}+$`, 'u');
  * "-light". It takes out the other names itself, and knows them again in the words the reader types.
  */
 export function withoutNicknames(text: string): string {
-  const links = [...text.matchAll(LINK_RE)].map((l) => [l.index, l.index + l[0].length] as const);
+  const links = linksIn(text).map((l) => [l.index, l.index + l[0].length] as const);
   return text.replace(NICKNAME, (name: string, at: number) =>
     LETTERS_ONLY.test(name) || (!WIDE_END.test(text[at - 1] ?? '') && links.some(([start, end]) => at < end && at + name.length > start)) ? name : '@user',
   );
