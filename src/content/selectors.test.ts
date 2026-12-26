@@ -236,6 +236,15 @@ describe('characters nobody sees', () => {
   });
 });
 
+describe('the full-width at sign of the Korean keyboard', () => {
+  it('is read as the plain one where it calls someone, and still ends an address', () => {
+    const read = (text: string): string => extractMessageText(mount(soopChat(messageRow(text))));
+    expect(read('\uFF20king99 안녕')).toBe('@king99 안녕');
+    expect(read('고마워\uFF20king99')).toBe('고마워@king99');
+    expect(read('example.com/page\uFF20king99 봐')).toBe('example.com/page\uFF20king99 봐');
+  });
+});
+
 // SOOP's picture carries no name: the code a viewer types for it follows in a hidden span.
 describe('extractEmoteNames', () => {
   it('names the emoticons of the message by the code beside each', () => {

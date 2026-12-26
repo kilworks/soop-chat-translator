@@ -163,7 +163,9 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  const text = asRead(parts.map(readWords).join(' '));
+  // The Korean keyboard's full-width at sign is read as the plain one, the only one the shared rules on names
+  // know. Not behind an address: it ends there, and would go on through a plain one.
+  const text = asRead(parts.map(readWords).join(' ')).replace(/(?<!\/\S*)\uFF20/g, '@');
   return NOTICE_TEXT.test(text) ? '' : text;
 }
 

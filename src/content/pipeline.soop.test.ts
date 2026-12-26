@@ -57,3 +57,14 @@ describe('hiding the messages of blocked users on SOOP', () => {
     p.dispose();
   });
 });
+
+// The Korean keyboard types a full-width at sign: the shared rule that leaves a name alone only knows "@".
+describe('a blocked word inside the name a message is for', () => {
+  it('leaves the message on screen, whichever at sign was typed', async () => {
+    document.body.innerHTML = soopChat(messageRow('@king99 안녕', '시청자1') + messageRow('\uFF20king99 안녕', '시청자2') + messageRow('\uFF20king 안녕', '시청자3'));
+    const p = new TranslationPipeline(settings({ blockedKeywords: ['king'] }));
+    for (const row of rows()) await read(p, row);
+    expect(rows().map(shown)).toEqual([true, true, false]);
+    p.dispose();
+  });
+});
