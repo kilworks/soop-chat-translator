@@ -338,6 +338,34 @@ describe('a setting changed when the page is already on a paused live', () => {
   });
 });
 
+describe('a setting changed before the address poll', () => {
+  it.each<[string, string, Partial<Settings>]>([
+    ['ou', 'a display setting', { displayStyle: 'inline' }],
+    ['ov', 'a blocked word', { blockedKeywords: ['zzz'] }],
+  ])('reads each line of the live just opened once (%s, %s)', async (copie, _quoi, over) => {
+    page('/kt_actif');
+    await injecter(copie);
+    recues.length = 0;
+    history.replaceState(null, '', '/kt_suite');
+    liste().innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+    annoncer({ ...reglages(), ...over });
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith(`${copie}:`))).toEqual([`${copie}:buenas noches a todos`, `${copie}:que buena partida`]);
+  });
+
+  it('leaves nothing reading a page that has no live', async () => {
+    page('/kt_actif');
+    await injecter('ow');
+    recues.length = 0;
+    history.replaceState(null, '', '/');
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(700);
+    liste().insertAdjacentHTML('beforeend', rangee('que buena partida', 6));
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('ow:'))).toEqual([]);
+  });
+});
+
 describe('a live paused with its translations on screen', () => {
   it('is still known as itself under the next one when a setting draws the lines again', async () => {
     page(chat('kt_pause'));
