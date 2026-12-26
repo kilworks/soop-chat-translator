@@ -1,6 +1,6 @@
 # Privacy Policy: SOOP Chat Translator
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-26_
 
 SOOP Chat Translator is an independent project. It is not affiliated with or endorsed by SOOP.
 
