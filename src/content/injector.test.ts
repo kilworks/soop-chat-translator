@@ -1321,3 +1321,27 @@ describe('the counter when the site drops the bar', () => {
     expect(document.querySelector('#kt-help-ask')).toBeNull();
   });
 });
+
+// The form is shared with the sister sites, whose names are letters, digits and "_". A SOOP nickname may hold any sign.
+describe('the report of a line that calls someone', () => {
+  const report = (original: string, translated: string): string[] => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    inject(target, result(translated), settingsWith('below'), () => undefined, original);
+    target.querySelector<HTMLElement>('.kt-report')!.click();
+    const said = document.querySelector<HTMLTextAreaElement>('#kt-report textarea')!.value.split('\n');
+    return [said[0]!.replace('Original line: ', ''), said[3]!.replace('What you got: ', '')];
+  };
+
+  it.each(['moon-light', '별빛-하늘', '달·빛', 'moon.light', '하늘♥별', '별빛:하늘', '[별빛]하늘', '♥별빛', '별♥하늘', '＃별빛'])('leaves nothing of the nickname %s', (name) => {
+    expect(report(`@${name} 안녕 친구`, `@${name} Hi friend`)).toEqual(['@user 안녕 친구', '@user Hi friend']);
+    expect(report(`고마워 \uFF20${name} 또 봐`, `Thanks @${name}, see you!`)).toEqual(['고마워 @user 또 봐', 'Thanks @user, see you!']);
+  });
+
+  it('keeps the words that touch the name, and a link behind an at sign stays a link', () => {
+    expect(report('고마워 @moon-light 내일 봐', 'ありがとう@moon-lightさん、また明日')[1]).toBe('ありがとう@userさん、また明日');
+    expect(report('고마워 @viewer1 내일 봐', 'ありがとう@viewer1さん、また明日')[1]).toBe('ありがとう@userさん、また明日');
+    expect(report('@moon-light!안녕 친구', '@moon-light! Hi friend')).toEqual(['@user!안녕 친구', '@user! Hi friend']);
+    expect(report('@stream.tv/moon-light 봐', '@stream.tv/moon-light look')).toEqual(['[link] 봐', '[link] look']);
+  });
+});

@@ -14,6 +14,7 @@ import { CHAT_PANEL_SELECTOR, findChatPanel } from './selectors';
 import { msg } from './msg';
 import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
+import { withoutNicknames } from './nicknames';
 import { channelFromPath as extractChannelSlug } from './platform';
 import { openReport } from './report';
 import type { ReportLine } from '~/shared/report';
@@ -442,7 +443,7 @@ function makeRetry(onRetry: () => void): HTMLElement {
 /** Same look and same rules as the retry control, beside it. */
 function makeReport(line: ReportLine): HTMLElement {
   return lineButton('kt-retry kt-report', String.fromCharCode(0x2691), msg('reportTip', 'Report this translation'), () =>
-    openReport(line),
+    openReport({ ...line, original: withoutNicknames(line.original), translated: withoutNicknames(line.translated) }),
   );
 }
 
