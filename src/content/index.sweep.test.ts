@@ -149,6 +149,27 @@ describe('"pause when hidden" turned off while the tab is hidden', () => {
     await vi.waitFor(() => expect(asked).toContain('buenas noches a todos los amigos'));
   });
 
+  it('stops noting the lines it now reads', async () => {
+    const noting = new Set<MutationObserver>();
+    class Noted extends MutationObserver {
+      override observe(node: Node, options?: MutationObserverInit): void {
+        if (node === document.body && options?.characterData) noting.add(this);
+        super.observe(node, options);
+      }
+      override disconnect(): void {
+        noting.delete(this);
+        super.disconnect();
+      }
+    }
+    vi.stubGlobal('MutationObserver', Noted);
+    await open('9308', 'hola amigo que tal estas');
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(noting.size).toBe(1);
+    announce({ ...settings(), pauseWhenHidden: false });
+    expect(noting.size).toBe(0);
+  });
+
   it('translates the lines that were read and left alone meanwhile', async () => {
     await open('9307', 'hola amigo que tal estas');
     announce({ ...settings(), pauseWhenHidden: false });

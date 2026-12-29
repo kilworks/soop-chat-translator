@@ -868,6 +868,7 @@ async function main(): Promise<void> {
     if (vue.enabled && wasEnabled && document.hidden && prev.pauseWhenHidden && !vue.pauseWhenHidden) {
       const handled = handledRows(document);
       if (handled) {
+        offWatch.disconnect();
         forgetUntranslated(handled);
         readAgain();
       }
