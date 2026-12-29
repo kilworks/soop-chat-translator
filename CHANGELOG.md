@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Japanese word glued to figures ("yabai123") is read as a name, not as a Japanese sentence.
 - Our Japanese and Korean text says its language to the browser: Japanese keeps the Japanese shape of its characters and a screen reader its voice, and a Korean word is no longer cut in the middle at the end of a line.
 - A browser set to Traditional Chinese with its script and region ("zh-Hant-TW") gets Traditional, not Simplified, and a language written another way in a settings file ("es-419", "pt-BR", "zh-CN") is kept instead of going back to automatic.
+- A settings file that writes the language of a channel as "zh-CN", "pt-BR" or "es-419" keeps it on import, where it was dropped.
 - An Arabic, Persian or Hebrew translation that starts with a Latin name ("Valorant ...", "GG ...") was drawn left to right, its punctuation on the wrong side. It now reads right to left when its words do.
 - An everyday Russian word on its own, such as "да", "топ" or "ясно", was taken for Bulgarian or Ukrainian: a reader who only allows Russian lost the line.
 - The Chinese chat initials "yyds" and "yysy" were read as Finnish because of their double y: a Finnish reader did not get the line translated.

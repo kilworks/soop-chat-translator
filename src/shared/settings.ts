@@ -489,7 +489,9 @@ export function parseSettingsJson(json: string): Settings {
  */
 function ownChannels(json: string, file: Settings, current: Settings): Partial<Settings> {
   const raw = JSON.parse(json) as object;
-  const langs = Object.entries(file.channelLangs).filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
+  const langs = Object.entries(file.channelLangs)
+    .map(([channel, lang]) => [channel, normalizeLang(lang)] as const)
+    .filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
   return {
     ...(file.pausedChannels.length === 0 && { pausedChannels: current.pausedChannels }),
     channelLangs: langs.length === 0 ? current.channelLangs : Object.fromEntries(langs.slice(-CHANNEL_LANG_MAX)),

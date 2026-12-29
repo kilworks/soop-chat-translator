@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings } from '~/shared/settings';
 import type { TranslationResult } from '~/shared/types';
+import { setChatWords } from './chatWords';
 import { inject } from './injector';
 
 /** The names set apart in the translation drawn under a message. */
@@ -42,5 +43,38 @@ describe('a SOOP nickname in an Arabic, Hebrew or Persian translation', () => {
     for (const text of ['mail me: some-one@my-site.com', 'شاهد https://example.com/@moon-light/live الآن', 'مرحبا @my-site.com/drop']) {
       expect(drawn(text)).toEqual({ names: [], text });
     }
+  });
+});
+
+// The cases of bidi.test.ts, for the module SOOP draws its translations with.
+describe('a right to left sentence that opens on a Latin name or an address', () => {
+  const dir = (text: string): string => {
+    const el = document.createElement('span');
+    setChatWords(el, text);
+    expect(el.textContent).toBe(text);
+    return el.dir;
+  };
+
+  it.each([
+    'Valorant لعبة رائعة!',
+    'GG يا شباب',
+    'Kappa این خیلی خوب بود.',
+    'Fortnite משחק ממש טוב!',
+    '@moon-light GTA ممتعة',
+    'https://example.com/a شاهد هذا الآن!',
+    '@moon.light x.com/abc שלום לכולם',
+  ])('reads right to left: "%s"', (text) => expect(dir(text)).toBe('rtl'));
+
+  it.each(['the word سلام means peace', '@مرحبا hello there', '@moon-light مرحبا بك', 'Valorant is great', 'Valorant plays very good عربي لعبة', ''])(
+    'leaves the direction to the words: "%s"',
+    (text) => expect(dir(text)).toBe('auto'),
+  );
+
+  it('says the language of the words, and takes it back without one', () => {
+    const el = document.createElement('span');
+    setChatWords(el, 'bonjour', 'fr');
+    expect(el.lang).toBe('fr');
+    setChatWords(el, 'bonjour');
+    expect(el.hasAttribute('lang')).toBe(false);
   });
 });
