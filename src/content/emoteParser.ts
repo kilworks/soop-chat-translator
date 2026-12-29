@@ -37,6 +37,10 @@ const REAL_NAMES = [
   'LeBron', 'DeBruyne', 'VanDijk', 'DiCaprio', 'McGregor', 'McLaren', 'DeRozan', 'DeNiro',
 ];
 
+/** The edges of a word: to `\b` alone, the "Ç" of "ÇokGüzel" is a space. Latin only: an emote glued to Korean is still one. */
+const WORD_START = String.raw`(?<![\u00C0-\u024F\u1E00-\u1EFF])\b`;
+const WORD_END = String.raw`\b(?![\u00C0-\u024F\u1E00-\u1EFF])`;
+
 /**
  * What a lowercase stem and a capital can be besides an emote, as a pattern without the
  * `i` flag (the composer splices it into a bigger one): a name of the list, or
@@ -44,7 +48,7 @@ const REAL_NAMES = [
  */
 function notAnEmote(): string {
   const anyCase = (name: string): string => name.replace(/[a-z]/gi, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
-  return String.raw`(?:(?:${REAL_NAMES.map(anyCase).join('|')})s?|[a-z]{4,}Innen)\b`;
+  return String.raw`(?:(?:${REAL_NAMES.map(anyCase).join('|')})(?:s|\d+)?|[a-z]{4,}Innen)\b`;
 }
 
 /**
@@ -53,7 +57,7 @@ function notAnEmote(): string {
  * Read by the composer only, which keeps these out of what the engine reads.
  */
 export const EMOTE_NAME_RE = new RegExp(
-  String.raw`\b(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()}|${SHOUTED_END})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
+  String.raw`${WORD_START}(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()}|${SHOUTED_END})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)${WORD_END}`,
   'g',
 );
 

@@ -163,6 +163,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
 - While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
 - The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
+- In the writing preview, a word with a capital inside is no longer cut at an accented letter ("ÇokGüzel bir oyun" went out as "Ç üzel bir oyun"), and "playStation5", "csGO2" or "eaFC26" stays in its sentence.
+- In an Arabic, Hebrew or Persian interface, the style preview in the options is laid out left to right, as the chat is.
+- A higher number typed when the options page closes is saved. A lower one is not: it may be half typed.
 
 ### Changed
 

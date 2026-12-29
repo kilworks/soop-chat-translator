@@ -58,6 +58,18 @@ describe('emotes in your own message', () => {
     expect(decideComposeAction('catJam monkaS', undefined, undefined, 'fr')).toBe('skip-empty');
   });
 
+  // "ÇokGüzel bir oyun" went out as "Ç üzel bir oyun", and "playStation5 is great" as "is great".
+  it.each(['ÇokGüzel bir oyun', 'el señorIto que tal', 'das ist überHype oder', 'playStation5 is great', 'csGO2 tonight', 'eaFC26 later'])(
+    'keeps a word with an accent, or a game with its number, in the sentence: "%s"',
+    (line) => expect(motsPourMoteur(line)).toBe(line),
+  );
+
+  it('still keeps out an emote beside an accented word, with a number, or glued to another script', () => {
+    expect(motsPourMoteur('é catJam à')).toBe('é à');
+    expect(motsPourMoteur('so funny peepoHappy2024 really')).toBe('so funny really');
+    expect(motsPourMoteur('진짜catJam 웃겨')).toBe('진짜 웃겨');
+  });
+
   it('leaves a mention or a link whole when a part of it reads like an emote name', () => {
     expect(motsPourMoteur('salut @pepeLaugh ca va')).toBe('salut @pepeLaugh ca va');
     const link = 'regarde https://play.sooplive.com/pepeLaugh';
