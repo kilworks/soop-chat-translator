@@ -285,4 +285,6 @@ export const ko: Record<string, string> = {
   "Correct the interface text": "화면 문구 고치기",
   "The browser refused the copy. Select the text and copy it yourself.": "브라우저가 복사를 거부했습니다. 글을 선택해 직접 복사하세요.",
   "Keep messages deleted by a moderator": "모더레이터가 삭제한 메시지 유지",
+  "Translate slang": "은어 번역",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "은어와 줄임말을 먼저 쉬운 말로 풀어 씁니다. \"tysm for the sub\"는 \"구독 정말 고마워요\"로 읽습니다. 끄면 메시지를 입력된 그대로 번역합니다.",
 };

@@ -283,5 +283,7 @@
   "Report a bug",
   "Correct the interface text",
   "The browser refused the copy. Select the text and copy it yourself.",
-  "Keep messages deleted by a moderator"
+  "Keep messages deleted by a moderator",
+  "Translate slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed."
 ]

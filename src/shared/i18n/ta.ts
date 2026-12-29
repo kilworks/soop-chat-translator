@@ -285,4 +285,6 @@ export const ta: Record<string, string> = {
   "Correct the interface text": "இடைமுக உரைகளைத் திருத்து",
   "The browser refused the copy. Select the text and copy it yourself.": "உலாவி நகலெடுக்க மறுத்தது. உரையைத் தேர்ந்தெடுத்து நீங்களே நகலெடுக்கவும்.",
   "Keep messages deleted by a moderator": 'மாடரேட்டர் நீக்கிய செய்திகளை வைத்திருக்கவும்',
+  "Translate slang": "கொச்சையை மொழிபெயர்",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "கொச்சைச் சொற்களும் சுருக்கங்களும் முதலில் எளிய சொற்களில் எழுதப்படும்: \"tysm for the sub\" என்பது \"சந்தாவுக்கு மிக்க நன்றி\" என்று படிக்கப்படும். அணைத்தால், செய்திகள் தட்டச்சு செய்தபடியே மொழிபெயர்க்கப்படும்.",
 };

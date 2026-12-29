@@ -285,4 +285,6 @@ export const lv: Record<string, string> = {
   "Correct the interface text": "Labot saskarnes tekstus",
   "The browser refused the copy. Select the text and copy it yourself.": "Pārlūks neļāva kopēt. Atlasi tekstu un nokopē to pats.",
   "Keep messages deleted by a moderator": "Saglabāt moderatora dzēstās ziņas",
+  "Translate slang": "Tulkot slengu",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slengs un saīsinājumi vispirms tiek uzrakstīti vienkāršos vārdos: “tysm for the sub” tiek lasīts kā “liels paldies par abonementu”. Ja izslēgts, ziņas tiek tulkotas tā, kā uzrakstītas.",
 };

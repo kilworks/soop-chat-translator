@@ -155,9 +155,11 @@ The language of a line is settled by rules first, then by a small linear model t
 for this step. The measurements on Han-only lines, made on Twitch chat, are in
 [docs/han-detection.md](docs/han-detection.md).
 
-Chat slang that an engine would take word for word is said plainly before the line is sent: about 40 English expressions
-(`he is cooked`, `no cap`) and about 110 in 12 other languages (`ㄹㅇ`, `que onda`). The message on screen does not change.
-Each was compared before and after on Google, by one reader, not on real SOOP chat.
+Chat slang and abbreviations are said plainly before the line is sent, in every language that has a table (English, Korean,
+Japanese, Chinese and fourteen others): "tysm for the sub" leaves as "thank you so much for the subscription". The words, their
+sources and the ones left out are in [docs/chat-abbreviations.md](docs/chat-abbreviations.md). The message on screen does not
+change, and "Translate slang", in the popup and in Filters, turns this off. The tables were measured on other chats, not on
+real SOOP chat.
 
 The name of someone who already wrote in this chat, typed without its `@`, stays as typed when it cannot be a word: `bob_99`
 does, and so does `bluemoon` for `BlueMoon`; `pepper` does not, nor does `gr8`. Neither does a nickname with Korean letters,
@@ -171,7 +173,7 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
   default), on-device first, or on-device only (the compose preview is then off, it only knows the cloud engines)
 - **Display**: target language, display style, original text and language badge, keeping messages deleted by a moderator (off by default), text size, line spacing, typeface, accent
   colour, chat theme, the compose preview (with its "not tested" note), and whether channels start on their own or on demand
-- **Filters**: bots, the languages you already read, users and a switch to hide their messages, channels, blocked words,
+- **Filters**: the slang switch, bots, the languages you already read, users and a switch to hide their messages, channels, blocked words,
   source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-channel rate limit, backup and restore (the file never
   holds your DeepL key, your MyMemory email or your Lingva server; it does hold channel names, the paused ones and the
@@ -230,6 +232,11 @@ allowlist, the line is left as it is.
 it is sure of the language, and otherwise follows the translation service's answer. In on-device only mode no service
 answers, so a line whose language is only guessed is still translated.
 
+**The chat bar says "Chat in your language".** The first lines needed no translation. It goes back to "Translating" by itself.
+
+**The chat bar says "Translation failed".** No translation service answers. The extension tries again by itself, every 40 seconds
+on a quiet chat.
+
 **The chat bar says "Not translated here".** Your channel lists leave this one out. The popup has a button to Filters.
 
 **A small filter mark appeared in the chat bar.** Your source language allowlist left 3 of the last 10 lines untranslated.
@@ -253,7 +260,7 @@ npm run icons            # the PNG icons, from the SVG
 
 Stack: Manifest V3, Vite 8, TypeScript 7, Preact 11, Tailwind 4, built on Node 26.
 
-Beyond the unit tests, 45 offline gates load the built extension into a real browser, drive it and assert what it does, with
+Beyond the unit tests, 47 offline gates load the built extension into a real browser, drive it and assert what it does, with
 a SOOP page and the translation engine both answered locally (`test/e2e/soop-dom.mjs`, cut from a real page). They need
 Playwright, which is deliberately not a dependency: point `UX_KIT` at a folder whose `node_modules` holds it, or run
 `npm i -D playwright`.
@@ -270,7 +277,7 @@ live: it adds made-up rows the extension reads like real ones.
 
 ### Files shared with the sister extensions
 
-The 346 files listed in [sister.txt](sister.txt) are meant to be the same byte for byte in Twitch Chat Translator: engines,
+The 355 files listed in [sister.txt](sister.txt) are meant to be the same byte for byte in Twitch Chat Translator: engines,
 cache, language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the
 two (also on every pull request, `.github/workflows/sister.yml`). Fixes brought from Kick Chat Translator on 2026-12-29
 came without its new features, so some listed files differ from Twitch's until both hold the same code, and the check is red
