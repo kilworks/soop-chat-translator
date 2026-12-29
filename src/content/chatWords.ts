@@ -11,10 +11,12 @@ const SENTENCE_AFTER = /(?<=^.[\p{sc=Latin}\p{N}_].*)[.·-](?=[\p{sc=Arabic}\p{s
  * `setChatWords` of bidi.ts for SOOP, whose nicknames may hold a "-", a "." or a "·". The shared one
  * reads a name of Kick or Twitch: of "@moon-light" it set "@moon" apart, and the "l" of "-light" turned
  * the whole Arabic sentence left to right. As there, each name goes in a `<bdi>`, which `dir="auto"`
- * skips, and the text itself does not change.
+ * skips, and the text itself does not change. `lang` is the language of the words, as there.
  */
-export function setChatWords(el: HTMLElement, text: string): void {
+export function setChatWords(el: HTMLElement, text: string, lang?: string): void {
   el.dir = 'auto';
+  if (lang) el.lang = lang;
+  else el.removeAttribute('lang');
   el.textContent = '';
   const links = linksIn(text).map((l) => [l.index, l.index + l[0].length] as const);
   let from = 0;
