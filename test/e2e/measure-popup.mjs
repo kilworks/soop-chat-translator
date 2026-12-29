@@ -14,7 +14,7 @@
  *
  * Usage, after `npm run build`:
  *   node test/e2e/measure-popup.mjs
- * Exits 1 if any state x language overflows, 2 if a state's required card
+ * Exits 1 if any state x language overflows, in height or out of a card's side, 2 if a state's required card
  * did not render (that state was not measured).
  *
  * Needs playwright, which lives with the UX kit rather than in this repo:
@@ -94,6 +94,13 @@ const STATES = {
   // An update is offered: its link takes the place of the day's numbers (the
   // engines stay), and the stats question waits (both on top: 612 to 642px).
   update: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
+  // A saved DeepL key: its quota adds a row under the engines (up to 624px).
+  deepl: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, deepl: true, needs: ['quota'] },
+  // The other text of the kept-out card: on the blocked list.
+  blacklisted: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, blacklisted: true, needs: ['filters'] },
+  // The same key and an update, on a page that is kept out or paused (up to 648px).
+  blockedupdate: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, blocked: true, deepl: true, update: true, needs: ['filters'] },
+  pausedupdate: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: true, fresh: false, deepl: true, update: true, needs: ['resume'] },
 };
 
 // Every key the schema defines, from the schema itself, as snapshot.mjs does:
@@ -117,12 +124,12 @@ function shim([locale, st, defaults]) {
     showSourceBadge: true, showProviderBadge: false, showFloatingBar: true,
     showComposerChip: true, composeEnabled: true, composeTargetLang: 'auto',
     composeInsertMode: 'insert', popupShowsStats: true, uiLang: locale,
-    providerOrder: ['google', 'mymemory', 'lingva'], favoriteLangs: [],
-    deeplApiKey: '', deeplPlan: 'free',
+    providerOrder: st.deepl ? ['google', 'deepl', 'mymemory', 'lingva'] : ['google', 'mymemory', 'lingva'], favoriteLangs: [],
+    deeplApiKey: st.deepl ? 'kt:fx' : '', deeplPlan: 'free',
     usageStats: false, usageStatsAsked: st.asked,
     sourceLangAllowlist: st.langBlocked ? ['ko'] : [],
     pausedChannels: st.paused ? ['ktstreamer1'] : [],
-    whitelistChannels: st.blocked ? ['ktstreamer2'] : [], blacklistChannels: [],
+    whitelistChannels: st.blocked ? ['ktstreamer2'] : [], blacklistChannels: st.blacklisted ? ['ktstreamer1'] : [],
   };
   const stats = st.fresh
     ? { totalRequests: 0, totalCacheHits: 0, totalErrors: 0, byLang: {}, byProvider: {},
@@ -135,12 +142,13 @@ function shim([locale, st, defaults]) {
       case 'settings.get': return { type: 'settings', payload: settings };
       case 'settings.set':
         if (m.payload && 'usageStatsAsked' in m.payload) seen.push('ask');
-        if (m.payload && 'pausedChannels' in m.payload) seen.push('resume');
+        if (m.pause) seen.push('resume');
         return { type: 'ok' };
       case 'providers.status': return { type: 'providers', payload: [
         { id: 'google', available: true }, { id: 'mymemory', available: true }, { id: 'lingva', available: false, lastError: 'cooldown' }] };
       case 'stats.get': return { type: 'stats', payload: stats };
-      case 'deepl.usage': return { type: 'deepl', payload: { configured: false, count: 0, limit: 0 } };
+      case 'deepl.usage': return { type: 'deepl.usage', payload: st.deepl
+        ? { configured: true, count: 487654, limit: 500000 } : { configured: false, count: 0, limit: 0 } };
       case 'update.status': return st.update
         ? { type: 'update.info', payload: { current: '3.6.0', latest: '3.6.1', updateAvailable: true, releaseUrl: 'https://example.com/r' } }
         : { type: 'ok' };
@@ -171,6 +179,33 @@ function shim([locale, st, defaults]) {
   };
 }
 
+/** What sticks out sideways: a control out of its card (or of the page's margins), a text out of its control or card. */
+function outside() {
+  const page = document.querySelector('header').parentElement;
+  const found = [];
+  const check = (what, rects, box) => {
+    const b = box.getBoundingClientRect();
+    const css = getComputedStyle(box);
+    // A control holds its text up to its border, a card and the page up to their padding.
+    const inner = box.matches('button, a') ? [0, 0] : [parseFloat(css.paddingLeft), parseFloat(css.paddingRight)];
+    const by = Math.max(...[...rects].map((r) => Math.max(b.left + inner[0] - r.left, r.right - b.right + inner[1])));
+    if (by > 1) found.push(`"${what.trim().slice(0, 30)}" by ${Math.round(by)}px`);
+  };
+  for (const e of page.querySelectorAll('button, a, select, .kt-switch-rail')) {
+    if (e.checkVisibility()) check(e.textContent || e.getAttribute('aria-label') || e.tagName, [e.getBoundingClientRect()], e.parentElement.closest('.kt-card') ?? page);
+  }
+  const texts = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  for (let n; (n = texts.nextNode()); ) {
+    const at = n.parentElement;
+    // An ellipsis and a text for screen readers only are clipped on purpose.
+    if (!n.data.trim() || !at.checkVisibility() || at.closest('select, .truncate, .sr-only')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    check(n.data, range.getClientRects(), at.closest('button, a, .kt-card') ?? page);
+  }
+  return found;
+}
+
 const browser = await chromium.launch();
 const over = [];
 const muettes = [];
@@ -188,6 +223,9 @@ async function measure([name, st, locale]) {
     await page.goto(`http://localhost:${port}/src/popup/index.html`);
     await page.waitForTimeout(1300);
     const h = await page.evaluate(() => document.body.scrollHeight);
+    for (const o of new Set(await page.evaluate(outside))) over.push(`${name}/${locale} lets out ${o}`);
+    // The quota has no button to press: its bar on screen is the proof the state was measured.
+    if (await page.locator('.h-1\\.5').count()) await page.evaluate(() => globalThis.__ktSeen.push('quota'));
     if (SHOTS) {
       fs.mkdirSync(SHOTS, { recursive: true });
       await page.mouse.move(0, 1199);
@@ -237,7 +275,7 @@ if (muettes.length) {
   process.exit(2);
 }
 if (over.length) {
-  console.error(`\nFAIL: ${over.length} state/language pair(s) overflow: ${over.join(', ')}`);
+  console.error(`\nFAIL: ${over.length} overflow(s) in height or width:\n  ${over.join('\n  ')}`);
   process.exit(1);
 }
 console.log('\nOK: every state fits without a scrollbar in every interface language.');

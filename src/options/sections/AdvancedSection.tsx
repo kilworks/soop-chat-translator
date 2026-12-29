@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { exportSettings, importSettings, type Settings } from '~/shared/settings';
 import { send } from '~/shared/messages';
+import { localNumber } from '~/shared/i18n';
 import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
-import { numberField } from '../numberField';
+import { NumberInput } from '../components/NumberInput';
 
 import type { CacheStats, UsageStats } from '~/shared/types';
 
@@ -36,7 +37,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
   const remplissage =
     cacheStats === undefined
       ? undefined
-      : `${t('Entries:')} ${cacheStats.entries.toLocaleString()} · ${t('Cap used:')} ${Math.round(
+      : `${t('Entries:')} ${localNumber(cacheStats.entries, settings.uiLang)} · ${t('Cap used:')} ${Math.round(
           (cacheStats.entries / Math.max(1, settings.cacheMaxEntries)) * 100,
         )}%`;
 
@@ -48,9 +49,9 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
 
   const reseau = stats ? stats.totalRequests - stats.totalCacheHits : undefined;
   const bloques = stats?.throttled ?? 0;
-  const [confirmClear, setConfirmClear] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [confirmResetAll, setConfirmResetAll] = useState(false);
+  const [confirmClear, setConfirmClear] = useArmed();
+  const [confirmReset, setConfirmReset] = useArmed();
+  const [confirmResetAll, setConfirmResetAll] = useArmed();
   const [importFailed, setImportFailed] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -106,16 +107,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
           hint={t('Larger = more hits across sessions, more disk space.')}
           live={remplissage}
           input={
-            <input
-              aria-label={t('Cache max entries')}
-              type="number"
-              class="kt-input"
-              min={100}
-              max={20000}
-              step={100}
-              value={settings.cacheMaxEntries}
-              {...numberField(100, 20000, settings.cacheMaxEntries, (n) => onPatch({ cacheMaxEntries: n }))}
-            />
+            <NumberInput label={t('Cache max entries')} min={100} max={20000} step={100} value={settings.cacheMaxEntries} onCommit={(v) => onPatch({ cacheMaxEntries: v })} />
           }
         />
         <Row
@@ -123,15 +115,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
           hint={t('Older translations are dropped and fetched again when needed.')}
           live={plusVieille}
           input={
-            <input
-              aria-label={t('Keep translations for (hours)')}
-              type="number"
-              class="kt-input"
-              min={1}
-              max={720}
-              value={settings.cacheTtlHours}
-              {...numberField(1, 720, settings.cacheTtlHours, (n) => onPatch({ cacheTtlHours: n }))}
-            />
+            <NumberInput label={t('Keep translations for (hours)')} min={1} max={720} value={settings.cacheTtlHours} onCommit={(v) => onPatch({ cacheTtlHours: v })} />
           }
         />
         <Row
@@ -140,18 +124,10 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
           live={
             reseau === undefined
               ? undefined
-              : `${t('Requests sent through this limit:')} ${reseau.toLocaleString()}`
+              : `${t('Requests sent through this limit:')} ${localNumber(reseau, settings.uiLang)}`
           }
           input={
-            <input
-              aria-label={t('Concurrent translations')}
-              type="number"
-              class="kt-input"
-              min={1}
-              max={16}
-              value={settings.concurrency}
-              {...numberField(1, 16, settings.concurrency, (n) => onPatch({ concurrency: n }))}
-            />
+            <NumberInput label={t('Concurrent translations')} min={1} max={16} value={settings.concurrency} onCommit={(v) => onPatch({ concurrency: v })} />
           }
         />
         <Row
@@ -164,18 +140,10 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
               ? undefined
               : bloques === 0
                 ? t('never reached so far')
-                : `${t('Messages held back by this cap:')} ${bloques.toLocaleString()}`
+                : `${t('Messages held back by this cap:')} ${localNumber(bloques, settings.uiLang)}`
           }
           input={
-            <input
-              aria-label={t('Per-channel budget (req/min)')}
-              type="number"
-              class="kt-input"
-              min={10}
-              max={2000}
-              value={settings.perChannelBudgetPerMin}
-              {...numberField(10, 2000, settings.perChannelBudgetPerMin, (n) => onPatch({ perChannelBudgetPerMin: n }))}
-            />
+            <NumberInput label={t('Per-channel budget (req/min)')} min={10} max={2000} value={settings.perChannelBudgetPerMin} onCommit={(v) => onPatch({ perChannelBudgetPerMin: v })} />
           }
         />
       </section>
@@ -185,7 +153,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
         <p class="text-xs text-kick-muted">
           {t('Save your configuration to a JSON file, or restore it on another browser.')}
         </p>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button class="kt-btn-ghost" onClick={() => void runExport()}>
             {t('Export settings')}
           </button>
@@ -228,7 +196,6 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
             onClick={() => {
               if (!confirmClear) {
                 setConfirmClear(true);
-                setTimeout(() => setConfirmClear(false), 2500);
                 return;
               }
               // Counted again after: the old number stayed, as if nothing had been cleared.
@@ -243,7 +210,6 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
             onClick={() => {
               if (!confirmReset) {
                 setConfirmReset(true);
-                setTimeout(() => setConfirmReset(false), 2500);
                 return;
               }
               void send({ type: 'stats.reset' })
@@ -259,7 +225,6 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
             onClick={() => {
               if (!confirmResetAll) {
                 setConfirmResetAll(true);
-                setTimeout(() => setConfirmResetAll(false), 2500);
                 return;
               }
               setConfirmResetAll(false);
@@ -277,6 +242,20 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
       </section>
     </>
   );
+}
+
+/** A button waiting for its second press, for 2.5 s from the first: an older timer no longer cuts that short. */
+function useArmed(): [boolean, (armed: boolean) => void] {
+  const [armed, setArmed] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  return [
+    armed,
+    (next) => {
+      clearTimeout(timer.current);
+      setArmed(next);
+      if (next) timer.current = setTimeout(() => setArmed(false), 2500);
+    },
+  ];
 }
 
 /**
@@ -301,8 +280,8 @@ function Row({
   live?: string;
 }) {
   return (
-    <div class="grid grid-cols-[1fr_140px] gap-3 items-start">
-      <div>
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,96px)] sm:grid-cols-[minmax(0,1fr)_minmax(0,140px)] gap-3 items-start">
+      <div class="wrap-anywhere">
         <div class="text-sm">{label}</div>
         <div class="text-xs text-kick-muted">{hint}</div>
         {live !== undefined && (
