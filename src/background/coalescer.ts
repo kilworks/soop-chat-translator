@@ -30,6 +30,9 @@ export interface CoalescerDeps {
   stats: StatsTracker;
 }
 
+/** Requests with distinct source hints (e.g. channel-language retries) stay apart. */
+const dedupKey = (cacheKey: string, hint?: string): string => (hint ? `${cacheKey}::${hint}` : cacheKey);
+
 /**
  * Buffers translate requests for a short window, dedups identical text in-flight,
  * groups by target language and dispatches as a batch (DeepL) or concurrency-capped
@@ -105,17 +108,16 @@ export class TranslationCoalescer {
   }
 
   /** True when this line adds no request: the same text is already asked, or a group for its language is still filling. */
-  joins(key: string, targetLang: string): boolean {
-    return this.byKey.has(key) || this.pending.some((e) => e.req.targetLang === targetLang);
+  joins(cacheKey: string, targetLang: string, sourceLangHint?: string): boolean {
+    return this.byKey.has(dedupKey(cacheKey, sourceLangHint)) || this.pending.some((e) => e.req.targetLang === targetLang);
   }
 
-  /** `knownKey` is the cache key the caller already computed for this line (normalising it is not free). */
-  submit(req: TranslationRequest, knownKey = this.deps.cache.key(req.text, req.targetLang)): Promise<TranslationOutcome> {
+  /** `knownKey` is the cache key the caller already computed for this line (normalising it is not free). `scarce`: requests are running out, the group this line opens stays open for the longest window. */
+  submit(req: TranslationRequest, knownKey = this.deps.cache.key(req.text, req.targetLang), scarce = false): Promise<TranslationOutcome> {
     const cacheKey = knownKey;
     // A draft (formal) wants its own words back: the cache key folds case and the ends of a line.
     // Chat lines keep the folded key, the one joins() answers for.
-    const asked = req.formal ? `=${req.targetLang}::${req.text}` : cacheKey;
-    const key = req.sourceLangHint ? `${asked}::${req.sourceLangHint}` : asked;
+    const key = dedupKey(req.formal ? `=${req.targetLang}::${req.text}` : cacheKey, req.sourceLangHint);
     const existing = this.byKey.get(key);
     if (existing) {
       return new Promise((resolve) => existing.resolvers.push(resolve));
@@ -132,7 +134,7 @@ export class TranslationCoalescer {
     if (this.pending.length >= BATCH_MAX_ITEMS) {
       void this.flush();
     } else if (!this.timer) {
-      this.timer = setTimeout(() => void this.flush(), this.adaptiveWindowMs());
+      this.timer = setTimeout(() => void this.flush(), Math.max(this.adaptiveWindowMs(), scarce ? MAX_BATCH_WINDOW_MS : 0));
     }
     return p;
   }
