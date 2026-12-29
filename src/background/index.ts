@@ -194,7 +194,10 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
   // around. Second, so the lines one loud channel is refused do not use up the other tabs' share.
   const { channel } = req;
   const joins = coalescer.joins(key, req.targetLang, req.sourceLangHint);
-  if ((channel && !joins && !bucketFor(channel).tryTake()) || !globalBucket.tryTake()) {
+  const own = channel && !joins ? bucketFor(channel) : undefined;
+  const allowed = !own || own.tryTake();
+  if (!allowed || !globalBucket.tryTake()) {
+    if (allowed) own?.giveBack();
     // Compte le refus : sans lui, le reglage qui plafonne ce seau ne peut pas
     // dire s'il a deja servi a quelque chose, et le lecteur regle un nombre a
     // l'aveugle.
@@ -441,13 +444,14 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
     case 'compose.write': {
       if (typeof msg.text !== 'string' || msg.text.length > MAX_TEXT_LENGTH) return NOT_ALLOWED;
       if (typeof msg.before !== 'string' || msg.before.length > MAX_TEXT_LENGTH) return NOT_ALLOWED;
+      if (typeof msg.box !== 'string' || msg.box.length > 64) return NOT_ALLOWED;
       const tabId = sender.tab?.id;
       if (tabId === undefined) return { type: 'error', payload: { message: 'no tab' } };
       const [res] = await chrome.scripting.executeScript({
         target: { tabId, frameIds: [sender.frameId ?? 0] },
         world: 'MAIN',
         func: writeToSOOPComposer,
-        args: [msg.text, msg.before],
+        args: [msg.text, msg.before, msg.box],
       });
       return res?.result === true ? { type: 'ack' } : { type: 'error', payload: { message: 'no editor' } };
     }
