@@ -598,6 +598,8 @@ function showHelpAsk(bar: HTMLElement): void {
   const ask = document.createElement('section');
   ask.id = HELP_ASK_ID;
   ask.className = 'kt-ask';
+  ask.dir = chatDir();
+  ask.lang = chatLang();
   const title = document.createElement('strong');
   title.textContent = msg('helpAskTitle', 'Seen a wrong translation?');
   ask.setAttribute('aria-label', title.textContent);

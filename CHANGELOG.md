@@ -77,7 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
 - When every translation service was down, the lines refused meanwhile stayed without translation. Once a service answers, each one still on screen is asked again, one after the other.
 - An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right. It now reads right to left.
-- After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded.
+- After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded. A question left under the bar by the version before goes away too.
 - A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. An old one no longer brings back the old default engine.
 - On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - SOOP emoticon codes (`/name/`) in a message you write are no longer sent to the translation engine, and stay as typed.
@@ -167,6 +167,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The lines refused to one very busy chat no longer use up the share of your other tabs.
 - The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
 - In the writing preview, a word with a capital inside is no longer cut at an accented letter ("ÇokGüzel bir oyun" went out as "Ç üzel bir oyun"), and "playStation5", "csGO2" or "eaFC26" stays in its sentence.
+- In an Arabic, Hebrew or Persian interface, the form that reports a translation and the question that offers it are written right to left. In Japanese and Korean, they say their language to the browser.
 - In an Arabic, Hebrew or Persian interface, the style preview in the options is laid out left to right, as the chat is.
 - A higher number typed when the options page closes is saved. A lower one is not: it may be half typed.
 

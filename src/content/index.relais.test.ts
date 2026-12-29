@@ -212,4 +212,13 @@ describe("ce que laisse la copie coupee par une mise a jour", () => {
     await attendre(400);
     expect(montees).toHaveLength(1);
   });
+
+  it('emporte ses questions, dont les boutons ne repondent plus', async () => {
+    ouvrir();
+    await injecter('avant');
+    const bandeau = document.querySelector('#kt-floating-bar')!;
+    bandeau.insertAdjacentHTML('afterend', '<section id="kt-usage-ask"></section><section id="kt-help-ask"></section>');
+    await injecter('apres');
+    expect(document.querySelectorAll('#kt-usage-ask, #kt-help-ask')).toHaveLength(0);
+  });
 });

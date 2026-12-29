@@ -7,12 +7,14 @@ import { mountComposePreview, setComposeTargetLang, unmountComposePreview, updat
 import { inject, mountFloatingBar, showToast, unmountFloatingBar } from './injector';
 import { KeptLines, translateKept } from './kept';
 import { setChatTable } from './msg';
+import { openReport } from './report';
 
 /**
  * The page says it is in its own language. Without one of their own, our Japanese sentences took the
  * Chinese shape of their characters and a screen reader's voice for the page, and Korean broke mid-word.
  */
 const noop = () => {};
+const line = { original: 'hello', translated: 'x', from: 'en', to: 'ja', provider: 'google' } as const;
 
 describe.each(['ja', 'ko'])('text in %s', (lang) => {
   beforeEach(() => {
@@ -47,11 +49,12 @@ describe.each(['ja', 'ko'])('text in %s', (lang) => {
     expect(document.querySelector('.kt-compose')!.getAttribute('lang')).toBe(lang);
   });
 
-  it('says the language of the notice, the bar and its list', () => {
+  it('says the language of the notice, the report box, the bar and its list', () => {
     document.body.innerHTML = soopChat('');
-    mountFloatingBar(document.querySelector('#chat_area')!, defaultSettings(), { onToggle: noop, onTargetLang: noop, onOpenOptions: noop, onEnableLocal: noop, onUsageAnswer: noop });
+    mountFloatingBar(document.querySelector('#chat_area')!, defaultSettings(), { onToggle: noop, onTargetLang: noop, onOpenOptions: noop, onEnableLocal: noop, onUsageAnswer: noop, onHelpAsked: noop });
     showToast('x');
-    for (const box of ['.kt-toast > div', '.kt-float', '#kt-float-lang-menu']) expect(document.querySelector(box)!.getAttribute('lang'), box).toBe(lang);
+    openReport({ ...line });
+    for (const box of ['.kt-toast > div', '#kt-report', '.kt-float', '#kt-float-lang-menu']) expect(document.querySelector(box)!.getAttribute('lang'), box).toBe(lang);
   });
 
   it('says it on the translation kept of a deleted line, drawn before the deletion or after', () => {

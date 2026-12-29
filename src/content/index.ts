@@ -127,7 +127,7 @@ async function main(): Promise<void> {
   // onglet ou le service worker vient de reinjecter celui-ci. Ses pieces ont
   // perdu leurs ecouteurs, et le montage ci-dessous prendrait le bandeau pour le
   // sien. Le menu de langue, attache a la page, restait en double sous le meme id.
-  for (const mort of document.querySelectorAll('#kt-floating-bar, #kt-lang-menu')) mort.remove();
+  for (const mort of document.querySelectorAll('#kt-floating-bar, #kt-lang-menu, #kt-usage-ask, #kt-help-ask')) mort.remove();
   rootLogger.setEnabled(settings.debug);
   // Before anything is drawn. Every label the chat and the bar put on screen
   // reads this, and so do the language names in the chip menu.
