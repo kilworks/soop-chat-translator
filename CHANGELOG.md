@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The tooltip of a line left for being too short is written in the language of the chat, and no longer in English.
 - One stored setting this version cannot read, written by a newer version on another synced device or damaged, no longer resets all the others. It stays in sync as it was until you change that setting.
 - Damaged counters no longer stop translations: what cannot be read counts from zero.
+- The switches of the popup and its "order in options" link are easier to press with a finger: 24 px high instead of 20 and 16, at the same popup size.
+- Japanese and Korean chat: `ﾅｲｽ` handed back as `ナイス` is no longer shown as a translation, an English line with `(づ￣ ³￣)づ` or `ヾ(´〇`)ノ` is no longer taken for Japanese, a name such as `yabai123` stays as typed inside a line of Japanese in Latin letters, and a Korean particle typed right after a link with a query goes back to the sentence.
+- Firefox: closing the options with a number half typed saved it. 190 on the way to 19000 in the cache size deleted most of the cache. Like in Chrome, only a higher number is kept then.
+- Firefox: every page, popup and chat opened left a "blocked eval" error in the console. The settings reader no longer tries it.
+- Firefox, in Korean, on a very narrow options page: the title of the engine card was cut in two.
 - The bar's power button works while translation is off everywhere, and says that it turns it on everywhere. What you paused stays paused. In manual start it also turns on what you had paused before.
 - When the browser refuses to save a change made on the bar, the bar shows what is really on, and no longer "Translating".
 - The options page shows what another tab or device changed while it is open, and leaving a list you did not edit no longer writes its old content back.
@@ -80,6 +85,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded. A question left under the bar by the version before goes away too.
 - A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. An old one no longer brings back the old default engine.
 - A JSON file that is no settings file ("{"foo":1}") is refused with a message. It was accepted, and put every setting back to its default.
+- When Google refused and the next service had nothing to say about a line (too long for it, or left blank), the bar went on saying "Translating" over a chat left as it was. The refusal is now what counts.
+- Pausing translation while a translation was still being written into the message box did not stop it: the text could change after the pause.
+- A file of another program that shares one setting name with ours ("targetLang", "enabled") was accepted as a settings file, and put every other setting back to its default. It is refused; the files exported by every published version still come in.
 - On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - SOOP emoticon codes (`/name/`) in a message you write are no longer sent to the translation engine, and stay as typed.
 - The play button of the chat bar now translates when the extension was switched off from the popup, the options or the shortcut.
@@ -164,7 +172,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Once a day, the clean-up of old translations held the chat's new lines for 1 to 3 seconds, longer on a large store. They no longer wait for it.
 - Enter, or a click on the site's send button, while the translation was still being written into the box sent the line untranslated. Both are now held until the write answers, three seconds at most.
 - A translation that took longer than that to reach the box was written there all the same, over whatever you had typed since. It is now dropped the moment you change the words, and after three seconds it is copied instead, with a notice.
-- With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
+- With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead, and only as long as the budget asks for.
 - While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
 - The lines refused to one very busy chat no longer use up the share of your other tabs.
 - The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
