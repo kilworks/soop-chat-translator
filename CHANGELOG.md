@@ -161,7 +161,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Chinese visitor on a Japanese channel is translated as Chinese: "加油" came back in English as "Added oil" and "恭喜" as "Kyouki", and a Japanese reader got no translation of them at all. Now "come on" and "Congratulations".
 - A number with its unit, such as "x2", "1.5x", "200k" or "1080p", stays as typed. It got a translation that said the same ("1,5x") and the badge of a language nobody wrote.
 - Once a day, the clean-up of old translations held the chat's new lines for 1 to 3 seconds, longer on a large store. They no longer wait for it.
-- Enter pressed while the translation was still being written into the box sent the line untranslated. The key is now held until the write answers, three seconds at most.
+- Enter, or a click on the site's send button, while the translation was still being written into the box sent the line untranslated. Both are now held until the write answers, three seconds at most.
+- A translation that took longer than that to reach the box was written there all the same, over whatever you had typed since. It is now dropped the moment you change the words, and after three seconds it is copied instead, with a notice.
 - With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
 - While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
 - The lines refused to one very busy chat no longer use up the share of your other tabs.
@@ -170,6 +171,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In an Arabic, Hebrew or Persian interface, the form that reports a translation and the question that offers it are written right to left. In Japanese and Korean, they say their language to the browser.
 - In an Arabic, Hebrew or Persian interface, the style preview in the options is laid out left to right, as the chat is.
 - A higher number typed when the options page closes is saved. A lower one is not: it may be half typed.
+- "that steak place ($$$)" lost its "($$$)", and "he called me a (***)" its censored word: one sign repeated between brackets was taken for a face. The bow "m(_ _)m" left its second "m" as a word when others followed.
+- When Google went blank on a group of lines, then refused lines asked alone, it was asked again at once. It now rests, and the next service answers.
+- After a change of interface language, the bar, its language lists and the mark of a deleted line still told a screen reader the old one, and two buttons of the bar kept their old names.
+- Searching a language by its Korean name found nothing until each syllable was whole.
+- Korean text of the site itself was broken at its spaces only, a rule meant for our own text.
+- One damaged language in the stored settings put every setting back to its default.
+- With translation off everywhere, the tooltip of the power button said paused channels stay paused, while the one being watched is turned back on: it now says the other ones do.
+- After a change of interface language, the preview of a message kept its old language for a screen reader and in its tooltips.
+- The options page stayed empty when the settings could not be read at first: it now asks again until they come.
+- A face drawn with one sign was sent as words when it had arms, "m(**)m" or "＼(**)／", and a bow right after a Japanese or Korean word left its second "m".
+- "(★★★☆☆)", "($$/$$$)", "($$$+)" and "(+/-)" were taken for faces and left out of the translation.
+- Searching a language by its Korean name found nothing on the first consonant of a syllable.
+- Two quick changes of interface language could leave the bar in the first one, marked as the second.
+- A line refused because all channels together had reached the limit still used up one request of its own channel.
 
 ### Changed
 

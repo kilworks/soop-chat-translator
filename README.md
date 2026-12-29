@@ -111,6 +111,7 @@ written from real lives read signed out on 2026-12-18 and from SOOP's own chat s
 | Where the translation goes | `.message-text`, so "same line" and "in place" stay on the author's line |
 | The channel | the streamer id in the address, `play.sooplive.com/<streamer>/<broadcast>`. Its language is taken as Korean |
 | The message box | `#write_area`, an editable block, left alone while SOOP shows its login button |
+| The send button | `#btn_send`: a click on it is held while a translation is being written into the box, three seconds at most |
 
 Stickers, gifts, whispers and the signed-in message box did not come by on the lives read: their shapes come from SOOP's
 script. The raw captures behind these choices show viewers' names, so they are not in this repository.

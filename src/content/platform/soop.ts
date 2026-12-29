@@ -56,6 +56,8 @@ export const CHAT_PANEL_SELECTOR = '#chatbox';
 
 /** The message box, an editable block. Drawn signed out too, holding a sign-in notice. */
 export const COMPOSE_SELECTORS = ['#write_area[contenteditable="true"]'];
+/** The button that sends the box. Read on a real live, signed out, where the site draws it all the same. */
+export const SEND_BUTTON = '#btn_send';
 
 /** The sign-in button of the page header: nobody can write while it is there. */
 export const SIGNED_OUT_SELECTOR = '.serviceUtil .btn-login';
