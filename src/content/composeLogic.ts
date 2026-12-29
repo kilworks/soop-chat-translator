@@ -98,10 +98,13 @@ export function isLinkOrMentionOnly(text: string): boolean {
 
 // Kick's emote markup, as readComposerText writes the composer's emote images.
 const EMOTE_TOKEN_RE = /\[emote:\d+:[^\]\s]+\]/g;
+// A SOOP emoticon, typed "/name/" and drawn by the site: a name holds a letter, and nothing Latin
+// or numeric runs into its first slash ("win/lose/draw", "12/05/2026").
+const SOOP_CODE_SOURCE = String.raw`(?<![A-Za-z\u00c0-\u024f0-9])\/(?![\d.,:-]*\/)[^\s/]+\/`;
 // The same, plus emote names typed as words (7TV turns "pepe" + Tab into
 // "PepePls" as plain text). Google mangles those 44% of the time (peepoJoyeux).
 // Read on marked text (markKept), so never inside a link or a mention: taking the part out sent "@" alone and broke the link.
-const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|${EMOTE_NAME_RE.source}`, 'g');
+const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|${SOOP_CODE_SOURCE}|${EMOTE_NAME_RE.source}`, 'g');
 
 /**
  * What the engine is asked to translate: the words, without the emotes, line

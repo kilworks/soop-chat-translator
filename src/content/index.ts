@@ -364,10 +364,17 @@ async function main(): Promise<void> {
             // Hors d'une chaine il n'y a rien a mettre en pause localement, donc
             // le bouton retombe sur l'interrupteur general.
             if (!slug) return void patchSettings({ enabled });
-            // Manual start: the bar switches the open channel on or off for this tab. Nothing is written to the settings.
-            if (settings.startMode === 'manual') return void startHere(slug, enabled);
+            // Play with the general switch off (popup, options): nothing translates here unless it goes back on.
+            const general = enabled && !settings.enabled ? { enabled } : undefined;
+            // Manual start: the bar switches the open channel on or off for this tab. Only the general switch is ever written.
+            if (settings.startMode === 'manual') {
+              startHere(slug, enabled);
+              if (general) void patchSettings(general);
+              return;
+            }
             const sansElle = settings.pausedChannels.filter((c) => c !== slug);
             void patchSettings({
+              ...general,
               pausedChannels: enabled
                 ? sansElle
                 : [slug, ...sansElle].slice(0, PAUSED_CHANNELS_MAX),
