@@ -11,13 +11,15 @@ describe('a SOOP emoticon code in a draft', () => {
     ['hello everyone /nice/', 'hello everyone', '/nice/'],
     ['/샤방/ hello everyone', 'hello everyone', '/샤방/'],
     ['안녕/하트/ 여러분', '안녕 여러분', '/하트/'],
+    ['/헉/hello my friends', 'hello my friends', '/헉/'],
+    ['/샤방/안녕하세요 여러분', '안녕하세요 여러분', '/샤방/'],
   ])('keeps the code of "%s" from the engine and puts it back', (draft, sent, code) => {
     expect(motsPourMoteur(draft)).toBe(sent);
     expect(remettreEmotes('TRADUIT', draft)).toContain(code);
     expect(remettreEmotes('TRADUIT', draft)).toContain('TRADUIT');
   });
 
-  it.each(['on 12/05/2026 we play', 'win/lose/draw today', 'see https://example.com/abc/def now'])('takes no code out of "%s"', (draft) => {
+  it.each(['on 12/05/2026 we play', 'win/lose/draw today', '승/무/패 예측', '오늘/내일/모레/글피 방송', 'check /r/soccer today', 'hi /@bob/ there', 'see https://example.com/abc/def now'])('takes no code out of "%s"', (draft) => {
     expect(motsPourMoteur(draft)).toBe(draft);
   });
 });

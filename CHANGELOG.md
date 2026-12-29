@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- SOOP emoticon codes (`/name/`) in a message you write are no longer sent to the translation engine, and stay as typed.
+- The play button of the chat bar now translates when the extension was switched off from the popup, the options or the shortcut.
 - A chat flooded with emoji costs less again: a message with no sign of an address is no longer searched for one.
 - An address with an apostrophe or a quote in it ("https://example.com/a'b?token=abc") stays whole, and so does one without https when more of it follows wide punctuation ("x.com/a，b?token=abc"). Their end was sent to the translation service. A sentence around a site is still translated.
 - In the writing preview, a name or an address right behind a laugh typed "www..." stays as typed ("www...@별빛"). It was sent to the translation service.
