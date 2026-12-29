@@ -285,4 +285,6 @@ export const ar: Record<string, string> = {
   "Correct the interface text": "تصحيح نصوص الواجهة",
   "The browser refused the copy. Select the text and copy it yourself.": "رفض المتصفح النسخ. حدد النص وانسخه بنفسك.",
   "Keep messages deleted by a moderator": "الاحتفاظ بالرسائل التي حذفها مشرف",
+  "Translate slang": "ترجمة العامية",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "تُكتب العامية والاختصارات بكلمات واضحة أولًا: «tysm for the sub» تُقرأ «شكرًا جزيلًا على الاشتراك». عند الإيقاف، تُترجم الرسائل كما كُتبت.",
 };

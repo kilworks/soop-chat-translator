@@ -285,4 +285,6 @@ export const ca: Record<string, string> = {
   "Correct the interface text": "Corregeix els textos de la interfície",
   "The browser refused the copy. Select the text and copy it yourself.": "El navegador ha rebutjat la còpia. Selecciona el text i copia'l tu.",
   "Keep messages deleted by a moderator": "Conserva els missatges suprimits per un moderador",
+  "Translate slang": "Tradueix l'argot",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "L'argot i les abreviatures es passen primer a paraules clares: «tysm for the sub» es llegeix com «moltes gràcies per la subscripció». Si està desactivat, els missatges es tradueixen tal com s'han escrit.",
 };

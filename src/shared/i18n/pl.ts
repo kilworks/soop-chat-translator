@@ -320,4 +320,6 @@ export const pl: Record<string, string> = {
   "Correct the interface text": "Popraw teksty interfejsu",
   "The browser refused the copy. Select the text and copy it yourself.": 'Przeglądarka zablokowała kopiowanie. Zaznacz tekst i skopiuj go ręcznie.',
   "Keep messages deleted by a moderator": "Zachowaj wiadomości usunięte przez moderatora",
+  "Translate slang": "Tłumacz slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang i skróty są najpierw zapisywane zwykłymi słowami: „tysm for the sub” jest czytane jako „bardzo dziękuję za subskrypcję”. Po wyłączeniu wiadomości są tłumaczone tak, jak je napisano.",
 };
