@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A draft whose command is glued to its sentence ("!tts:hola amigo", "!加油，大家") kept the first words, or all of it, out of the translation. The command now ends where its letters do.
 - The preview of your draft jumped to the top of the page while our own language menu was open. It stays on the message box.
 - Options, Providers: DeepL read "Needs a key" or "Paused" until the page was opened again, even once its key was saved or corrected.
 - "thats ure problem" and "is that ure dog" were read as "you're". They now give "your".
