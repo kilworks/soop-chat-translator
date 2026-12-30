@@ -10,12 +10,27 @@ const ui = vi.hoisted(() => ({
   inserted: [] as string[],
   onInsert: undefined as (() => void) | undefined,
   mounted: true,
+  /** The language button is in the box. */
   chipUp: false,
   /** The write into the editor, when it goes through the worker. */
   write: undefined as Promise<void> | undefined,
   abandoned: 0,
 }));
-const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, gate: undefined as Promise<void> | undefined, echo: false, answer: undefined as ((asked: string) => string) | undefined, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined, provider: 'google' }));
+const net = vi.hoisted(() => ({
+  asked: [] as string[],
+  last: undefined as unknown,
+  gate: undefined as Promise<void> | undefined,
+  /** The engine hands back what it was asked. */
+  echo: false,
+  /** The source language given with each request, and what the engine says it read. */
+  hints: [] as (string | undefined)[],
+  detects: undefined as string | undefined,
+  /** The answer to a request that names French, when it is not the usual one. */
+  second: undefined as (() => Promise<unknown>) | undefined,
+  /** What the engine says to the words it is asked, when a test is about that. */
+  answer: undefined as ((asked: string) => string) | undefined,
+  provider: 'google',
+}));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
@@ -89,8 +104,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   ui.state = 'hidden';
   ui.inserted = [];
-  ui.mounted = true;
   ui.write = undefined;
+  ui.mounted = true;
   net.asked = [];
   net.gate = undefined;
   net.echo = false;
