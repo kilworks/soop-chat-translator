@@ -5,6 +5,7 @@ import {
   RateLimiter,
   Sequencer,
   computePanelGeom,
+  overlayCoversPanel,
   decideComposeAction,
   isLinkOrMentionOnly,
   maskProtected,
@@ -38,6 +39,7 @@ describe('emotes in your own message', () => {
     expect(remettreEmotes('hello', 'bonjour')).toBe('hello');
   });
 
+  // "noOOOO way he missed" was sent as "way he missed", and "letsGOOOO" was not translated at all.
   it('keeps a word shouted at its end, in lower case, outside links and names', () => {
     expect(motsPourMoteur('letsGOOO on gagne')).toBe('letsgooo on gagne');
     expect(remettreEmotes("let's go we win", 'letsGOOO on gagne')).toBe("let's go we win");
@@ -149,6 +151,8 @@ describe('decideComposeAction', () => {
     ['!tts @some_user hola amigo como estas', '!tts ', '@some_user hola amigo como estas'],
     ['!tts 今日はとてもいい天気ですね', '!tts ', '今日はとてもいい天気ですね'],
     ['!tts-es hola amigo como estas hoy', '!tts-es ', 'hola amigo como estas hoy'],
+    ['!tts:hola amigo como estas hoy', '!tts', ':hola amigo como estas hoy'],
+    ['!加油，大家一起努力吧朋友们', '!加油', '，大家一起努力吧朋友们'],
   ])('keeps the command of "%s" apart from its sentence', (text, command, body) => {
     expect(splitCommand(text)).toEqual({ command, body });
     expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('translate');
@@ -574,8 +578,32 @@ describe('a real name shaped like an emote name', () => {
   });
 
   it('still takes out an emote name that ends like a product or holds one', () => {
-    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'wavePC', 'kekTV', 'omegaPC', 'pogOS']) {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'wavePC', 'kekTV', 'omegaPC', 'pogOS', 'monkaS', 'monkaSSS', 'catJAM', 'peepoHAPPYYY', 'letsGO', 'kekWWW', 'sadgeEEE', 'hahaHAAAA', 'ratJAMMM', 'abCCCdE']) {
       expect(motsPourMoteur(`so funny ${w} really`), w).toBe('so funny really');
     }
+  });
+});
+
+describe('overlayCoversPanel', () => {
+  // The chat in its own window, 402 px wide: the box to write in is near its foot.
+  const composer = { left: 56, top: 512, width: 280 };
+  const covers = (left: number, top: number, width: number, height: number) =>
+    overlayCoversPanel({ left, top, right: left + width, bottom: top + height }, composer, 470);
+
+  it('is true for a popup standing on the composer', () => {
+    expect(covers(20, 200, 360, 306)).toBe(true);
+  });
+
+  it('is false for our language menu at the top of the chat', () => {
+    expect(covers(4, 60, 394, 340)).toBe(false);
+  });
+
+  it('is false for a dialog beside the composer, however low it ends', () => {
+    expect(covers(340, 76, 60, 430)).toBe(false);
+  });
+
+  it('is false for what opens below the composer or over it', () => {
+    expect(covers(56, 530, 280, 60)).toBe(false);
+    expect(covers(0, 48, 402, 540)).toBe(false);
   });
 });

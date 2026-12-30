@@ -192,8 +192,8 @@ export function splitCommand(text: string): { command: string; body: string } | 
   const full = text.trim();
   const name = EMOTICON_FIRST.test(full) ? undefined : COMMAND.exec(full)?.[0];
   if (!name) return { command: '', body: full };
-  // An emote picked right behind the command is not part of its name.
-  const command = /^(?:(?!\[emote:)\S)+\s*/.exec(full)?.[0] ?? '';
+  // Its name ends where the letters do, or its suffix ("!tts-es"): "!好，大家" has no space before its sentence.
+  const command = `${name}${/^(?:-[\p{L}\p{M}\d_]+)*\s*/u.exec(full.slice(name.length))![0]}`;
   const body = full.slice(command.length);
   // Counted like the incoming side: a name, a link or an emote is not a word of the sentence.
   const words = withoutMarks(markKept(body).marked).replace(ANY_EMOTE_RE, ' ');
@@ -339,6 +339,28 @@ export function computePanelGeom(
   bottom = Math.min(bottom, vp.innerHeight - COMPOSE_PANEL_TOP_MARGIN);
   bottom = Math.max(bottom, keyboardFloor);
   return { left, width, bottom };
+}
+
+/**
+ * Whether an open popup takes the place the preview would use: standing on the
+ * composer, over its width. Anything else leaves the preview where it is. Only
+ * the vertical side was asked before, so our own language menu at the top of
+ * the chat, or a dialog beside it, pulled the preview up there.
+ *
+ * @param panelTop viewport Y the preview's top edge has with no popup open
+ */
+export function overlayCoversPanel(
+  box: { left: number; right: number; top: number; bottom: number },
+  composer: { left: number; top: number; width: number },
+  panelTop: number,
+): boolean {
+  return (
+    box.top < composer.top &&
+    box.bottom <= composer.top + 8 &&
+    box.bottom > panelTop &&
+    box.left < composer.left + composer.width &&
+    box.right > composer.left
+  );
 }
 
 /** Sliding-window rate limiter. */

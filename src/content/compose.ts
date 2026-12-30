@@ -125,8 +125,8 @@ export class ComposeController {
   private readonly limiter = new RateLimiter(COMPOSE_MAX_PER_MIN, 60_000);
   /**
    * Translations of this page's drafts, by their exact words. The caches of the chat fold case and the
-   * punctuation or emoji at the ends: from them, "hola!!" was answered with the translation of "hola",
-   * and Tab took the "!!" out of the box.
+   * punctuation or emoji at the ends: from them, "hola 😂" was answered with the translation of "hola",
+   * and Tab took the emoji out of the box.
    */
   private readonly drafts = new Map<string, MemEntry>();
   /** The translation on its way into the box, when the editor is written from the page's world. */
