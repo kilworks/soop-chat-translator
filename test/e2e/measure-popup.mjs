@@ -96,8 +96,10 @@ const STATES = {
   update: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
   // A saved DeepL key: its quota adds a row under the engines (up to 624px).
   deepl: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, deepl: true, needs: ['quota'] },
-  // The other text of the kept-out card: on the blocked list.
+  // The other text of the kept-out card: on the blocked list. Then the other text of the pause
+  // card: manual start, this channel not started.
   blacklisted: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, blacklisted: true, needs: ['filters'] },
+  waiting: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, waiting: true, needs: ['start'] },
   // The same key and an update, on a page that is kept out or paused (up to 648px).
   blockedupdate: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: false, fresh: false, blocked: true, deepl: true, update: true, needs: ['filters'] },
   pausedupdate: { url: 'https://play.sooplive.com/ktstreamer1/100000001', asked: true, paused: true, fresh: false, deepl: true, update: true, needs: ['resume'] },
@@ -128,6 +130,7 @@ function shim([locale, st, defaults]) {
     deeplApiKey: st.deepl ? 'kt:fx' : '', deeplPlan: 'free',
     usageStats: false, usageStatsAsked: st.asked,
     sourceLangAllowlist: st.langBlocked ? ['ko'] : [],
+    startMode: st.waiting ? 'manual' : defaults.startMode,
     pausedChannels: st.paused ? ['ktstreamer1'] : [],
     whitelistChannels: st.blocked ? ['ktstreamer2'] : [], blacklistChannels: st.blacklisted ? ['ktstreamer1'] : [],
   };
@@ -168,6 +171,8 @@ function shim([locale, st, defaults]) {
       // SOOP room from the URL: proof that an on-site state was measured on site.
       sendMessage: async (_id, m) => {
         seen.push('onsite');
+        if (m?.type === 'start.set') seen.push('start');
+        if (m?.type === 'start.state') return { waiting: !!st.waiting };
         return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined;
       },
       create: async (o) => {
