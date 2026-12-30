@@ -308,7 +308,7 @@ export const zh_tw: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": '請輸入有效的電子郵件地址，例如 name@example.com。',
   "No public server is built in. Enter your own https:// Lingva server to use it.": '沒有內建公用伺服器。如要使用，請輸入你自己的 https:// Lingva 伺服器。',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "尚未使用真實帳號測試：在SOOP聊天室發言需要SOOP帳號。",
-  "Not started on this channel": "此頻道尚未開始",
+  "Not started on this channel": "此直播間尚未開始",
   "Start": "開始",
   "Keep messages deleted by a moderator": "保留管理員刪除的訊息",
   "Help out": "幫個忙",
