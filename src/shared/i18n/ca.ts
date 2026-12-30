@@ -279,6 +279,8 @@ export const ca: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": 'Introdueix una adreça electrònica vàlida, com ara nom@example.com.',
   "No public server is built in. Enter your own https:// Lingva server to use it.": "No hi ha cap servidor públic integrat. Introdueix l'adreça https:// del teu propi servidor Lingva per fer-lo servir.",
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "No s'ha provat amb un compte real: per escriure al xat de SOOP cal un compte de SOOP.",
+  "Not started on this channel": "Encara no iniciat en aquest canal",
+  "Start": "Inicia",
   "Keep messages deleted by a moderator": "Conserva els missatges suprimits per un moderador",
   "Help out": "Dona un cop de mà",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Cada botó copia un formulari i obre Discord. No s'envia res fins que l'enganxes allà en una publicació.",

@@ -279,6 +279,8 @@ export const lt: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": 'Įvesk galiojantį el. pašto adresą, pvz., vardas@example.com.',
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Integruoto viešojo serverio nėra. Kad galėtum naudotis, įvesk savo https:// Lingva serverį.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Neišbandyta su tikra paskyra: norint rašyti „SOOP“ pokalbyje reikia „SOOP“ paskyros.",
+  "Not started on this channel": "Šiame kanale dar nepaleista",
+  "Start": "Paleisti",
   "Keep messages deleted by a moderator": "Palikti moderatoriaus ištrintas žinutes",
   "Help out": "Prisidėk",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Kiekvienas mygtukas nukopijuoja formą ir atidaro Discord. Niekas nesiunčiama, kol neįklijuoji jos ten į įrašą.",

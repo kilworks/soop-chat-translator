@@ -308,6 +308,8 @@ export const yue: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": '請輸入有效嘅電郵地址，例如 name@example.com。',
   "No public server is built in. Enter your own https:// Lingva server to use it.": '冇內置公用伺服器。要用嘅話，請輸入你自己嘅 https:// Lingva 伺服器。',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "未用真實帳號測試過：喺SOOP聊天室打字要有SOOP帳號。",
+  "Not started on this channel": "呢個頻道仲未開始",
+  "Start": "開始",
   "Keep messages deleted by a moderator": "保留管理員刪除咗嘅訊息",
   "Help out": "幫手",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "每個掣都會複製一份表格同開 Discord。未貼去嗰邊嘅帖之前，唔會送出任何嘢。",

@@ -217,9 +217,9 @@ export function App() {
         {/* This card and the two below: the button goes under the text only when the longest word leaves it no room (Tamil). */}
         {heldHere && (
           <section class="kt-card flex flex-wrap items-center justify-between gap-2" role="status">
-            <span class="grow basis-[min-content] text-xs text-kick-text">{t('Paused on this channel')}</span>
+            <span class="grow basis-[min-content] text-xs text-kick-text">{pausedHere ? t('Paused on this channel') : t('Not started on this channel')}</span>
             <button class="kt-btn" onClick={() => void resumeHere()}>
-              {t('Resume')}
+              {pausedHere ? t('Resume') : t('Start')}
             </button>
           </section>
         )}

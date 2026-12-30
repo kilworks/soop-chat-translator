@@ -280,6 +280,8 @@ export const fi: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Valmista julkista palvelinta ei ole. Jos haluat käyttää Lingvaa, anna oman Lingva-palvelimesi https://-osoite.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Ei testattu oikealla tilillä: SOOP:n chattiin kirjoittaminen vaatii SOOP-tilin.",
   "Help out": 'Osallistu',
+  "Not started on this channel": "Ei vielä käynnistetty tällä kanavalla",
+  "Start": "Käynnistä",
   "Keep messages deleted by a moderator": "Säilytä moderaattorin poistamat viestit",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Kumpikin painike kopioi lomakkeen ja avaa Discordin. Mitään ei lähetetä, ennen kuin liität sen julkaisuun siellä.",
   "Report a bug": "Ilmoita virheestä",

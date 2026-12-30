@@ -279,6 +279,8 @@ export const el: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": 'Γράψε μια έγκυρη διεύθυνση email, όπως name@example.com.',
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Δεν υπάρχει ενσωματωμένος δημόσιος διακομιστής. Γράψε τον δικό σου διακομιστή Lingva https:// για να τη χρησιμοποιήσεις.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Δεν έχει δοκιμαστεί με πραγματικό λογαριασμό: για να γράψεις στη συνομιλία του SOOP χρειάζεται λογαριασμός SOOP.",
+  "Not started on this channel": "Δεν έχει ξεκινήσει σε αυτό το κανάλι",
+  "Start": "Έναρξη",
   "Keep messages deleted by a moderator": "Διατήρηση μηνυμάτων που διέγραψε συντονιστής",
   "Help out": "Βοήθησε κι εσύ",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Κάθε κουμπί αντιγράφει μια φόρμα και ανοίγει το Discord. Τίποτα δεν στέλνεται μέχρι να την επικολλήσεις εκεί σε δημοσίευση.",

@@ -279,6 +279,8 @@ export const vi: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Nhập địa chỉ email hợp lệ, như name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Không có máy chủ công khai nào được tích hợp sẵn. Hãy nhập máy chủ Lingva https:// của riêng bạn để sử dụng.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Chưa thử với tài khoản thật: cần có tài khoản SOOP để viết trong khung chat SOOP.",
+  "Not started on this channel": "Chưa bắt đầu ở kênh này",
+  "Start": "Bắt đầu",
   "Keep messages deleted by a moderator": "Giữ tin nhắn bị người kiểm duyệt xóa",
   "Help out": "Góp một tay",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Mỗi nút sao chép một biểu mẫu và mở Discord. Không có gì được gửi cho đến khi bạn dán nó vào bài đăng ở đó.",

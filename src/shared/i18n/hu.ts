@@ -279,6 +279,8 @@ export const hu: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": 'Adj meg egy érvényes e-mail-címet, például nev@example.com.',
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Nincs beépített nyilvános szerver. A használatához add meg a saját https:// Lingva-szerveredet.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Valódi fiókkal nem teszteltük: a SOOP-chatbe íráshoz SOOP-fiók kell.",
+  "Not started on this channel": "Még nincs elindítva ezen a csatornán",
+  "Start": "Indítás",
   "Keep messages deleted by a moderator": "A moderátor által törölt üzenetek megtartása",
   "Help out": "Segíts te is",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Mindkét gomb kimásol egy űrlapot, és megnyitja a Discordot. Semmi sem megy el, amíg ott be nem illeszted egy bejegyzésbe.",

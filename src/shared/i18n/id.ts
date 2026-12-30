@@ -279,6 +279,8 @@ export const id: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Masukkan alamat email yang valid, seperti nama@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Tidak ada server publik bawaan. Masukkan server Lingva https:// Anda sendiri untuk memakainya.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Belum diuji dengan akun asli: menulis di chat SOOP memerlukan akun SOOP.",
+  "Not started on this channel": "Belum dimulai di channel ini",
+  "Start": "Mulai",
   "Keep messages deleted by a moderator": "Simpan pesan yang dihapus moderator",
   "Help out": "Ikut membantu",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": 'Setiap tombol menyalin formulir dan membuka Discord. Tidak ada yang dikirim sampai Anda menempelkannya di postingan di sana.',

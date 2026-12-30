@@ -285,6 +285,8 @@ export const ru: Record<string, string> = {
   "Correct the interface text": "Исправить тексты интерфейса",
   "The browser refused the copy. Select the text and copy it yourself.": 'Браузер не дал скопировать. Выделите текст и скопируйте его вручную.',
   "Keep messages deleted by a moderator": 'Сохранять сообщения, удалённые модератором',
+  "Not started on this channel": "Ещё не запущено на этом канале",
+  "Start": "Запустить",
   "Translate slang": "Переводить сленг",
   "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Сленг и сокращения сначала записываются обычными словами: «tysm for the sub» читается как «огромное спасибо за подписку». Если выключено, сообщения переводятся так, как набраны.",
 };

@@ -279,6 +279,8 @@ export const nl: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Voer een geldig e-mailadres in, zoals naam@voorbeeld.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Er is geen openbare server ingebouwd. Voer je eigen Lingva-server (https://) in om Lingva te gebruiken.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Niet getest met een echt account: om in de SOOP-chat te schrijven heb je een SOOP-account nodig.",
+  "Not started on this channel": "Nog niet gestart op dit kanaal",
+  "Start": "Starten",
   "Keep messages deleted by a moderator": "Berichten bewaren die een moderator heeft verwijderd",
   "Help out": "Meehelpen",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Elke knop kopieert een formulier en opent Discord. Er wordt niets verstuurd tot je het daar in een bericht plakt.",
