@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- With "Translate a channel only after I switch it on in the bar", the popup said "Paused on this channel" about a channel you had simply not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
 - Popup: in the longest languages (Tamil), a button could stick out of its card, cut by the popup's edge, and the popup could pass its 600 px and scroll. Options, About: a long word no longer runs out of its card at high zoom.
 - A draft whose command is glued to its sentence ("!tts:hola amigo", "!加油，大家") kept the first words, or all of it, out of the translation. The command now ends where its letters do.
 - The preview of your draft jumped to the top of the page while our own language menu was open. It stays on the message box.

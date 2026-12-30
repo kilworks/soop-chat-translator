@@ -279,6 +279,8 @@ export const ko: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "name@example.com과 같은 유효한 이메일 주소를 입력하세요.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": '공용 서버는 내장되어 있지 않습니다. 사용하려면 본인의 https:// Lingva 서버 주소를 입력하세요.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "실제 계정으로 테스트하지 않았습니다. SOOP 채팅에 글을 쓰려면 SOOP 계정이 필요합니다.",
+  "Not started on this channel": "이 채널에서는 아직 시작되지 않음",
+  "Start": "시작",
   "Keep messages deleted by a moderator": "모더레이터가 삭제한 메시지 유지",
   "Help out": "도와주기",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "버튼을 누르면 양식이 복사되고 Discord가 열립니다. 게시물에 붙여 넣기 전에는 아무것도 전송되지 않습니다.",

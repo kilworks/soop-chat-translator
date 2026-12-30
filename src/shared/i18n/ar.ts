@@ -279,6 +279,8 @@ export const ar: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "أدخل عنوان بريد إلكتروني صالحًا، مثل name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'لا يوجد خادم عام مدمج. أدخل عنوان https:// لخادم Lingva الخاص بك لاستخدامه.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "لم يُختبر بحساب حقيقي: الكتابة في دردشة SOOP تتطلب حساب SOOP.",
+  "Not started on this channel": "لم تبدأ بعد في هذه القناة",
+  "Start": "بدء",
   "Keep messages deleted by a moderator": "الاحتفاظ بالرسائل التي حذفها مشرف",
   "Help out": "ساعدنا",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "كل زر ينسخ نموذجًا ويفتح Discord. لا يُرسل شيء حتى تلصقه في منشور هناك.",

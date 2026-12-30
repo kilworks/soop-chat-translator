@@ -279,6 +279,8 @@ export const bn: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "একটি বৈধ ইমেল ঠিকানা লিখুন, যেমন name@example.com।",
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'কোনো পাবলিক সার্ভার আগে থেকে দেওয়া নেই। ব্যবহার করতে আপনার নিজের Lingva সার্ভারের https:// ঠিকানা লিখুন।',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "আসল অ্যাকাউন্ট দিয়ে পরীক্ষা করা হয়নি: SOOP চ্যাটে লিখতে একটি SOOP অ্যাকাউন্ট লাগে।",
+  "Not started on this channel": "এই চ্যানেলে এখনও শুরু হয়নি",
+  "Start": "শুরু করুন",
   "Keep messages deleted by a moderator": "মডারেটরের মুছে ফেলা মেসেজ রাখুন",
   "Help out": "সাহায্য করুন",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "প্রতিটি বোতাম একটি ফর্ম কপি করে Discord খোলে। সেখানে পোস্টে পেস্ট না করা পর্যন্ত কিছু পাঠানো হয় না।",

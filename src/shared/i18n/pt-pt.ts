@@ -279,6 +279,8 @@ export const pt_pt: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": 'Introduz um endereço de e-mail válido, como nome@exemplo.com.',
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Não há nenhum servidor público integrado. Introduz o endereço https:// do teu próprio servidor Lingva para o usar.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Não testado com uma conta real: para escrever no chat do SOOP é preciso ter uma conta SOOP.",
+  "Not started on this channel": "Ainda não iniciado neste canal",
+  "Start": "Iniciar",
   "Keep messages deleted by a moderator": "Manter as mensagens eliminadas por um moderador",
   "Help out": "Dar uma ajuda",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Cada botão copia um formulário e abre o Discord. Nada é enviado até o colares lá numa publicação.",

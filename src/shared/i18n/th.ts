@@ -279,6 +279,8 @@ export const th: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "ป้อนที่อยู่อีเมลที่ถูกต้อง เช่น name@example.com",
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'ไม่มีเซิร์ฟเวอร์สาธารณะในตัว ใส่เซิร์ฟเวอร์ Lingva แบบ https:// ของคุณเองเพื่อใช้งาน',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "ยังไม่ได้ทดสอบกับบัญชีจริง: การเขียนในแชต SOOP ต้องมีบัญชี SOOP",
+  "Not started on this channel": "ยังไม่ได้เริ่มในช่องนี้",
+  "Start": "เริ่ม",
   "Keep messages deleted by a moderator": "เก็บข้อความที่ถูกลบโดยผู้ดูแล",
   "Help out": "มาช่วยกัน",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "แต่ละปุ่มจะคัดลอกแบบฟอร์มแล้วเปิด Discord ไม่มีการส่งอะไรจนกว่าคุณจะวางลงในโพสต์ที่นั่น",

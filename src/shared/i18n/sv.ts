@@ -464,6 +464,8 @@ export const sv: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Ange en giltig e-postadress, som namn@exempel.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Ingen offentlig server är inbyggd. Ange din egen Lingva-server (https://) för att använda Lingva.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Inte testat med ett riktigt konto: du behöver ett SOOP-konto för att skriva i SOOP-chatten.",
+  "Not started on this channel": "Inte startad på den här kanalen",
+  "Start": "Starta",
   "Keep messages deleted by a moderator": "Behåll meddelanden som en moderator har raderat",
   "Help out": "Hjälp till",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Varje knapp kopierar ett formulär och öppnar Discord. Inget skickas förrän du klistrar in det i ett inlägg där.",

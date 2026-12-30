@@ -279,6 +279,8 @@ export const da: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Indtast en gyldig e-mailadresse, f.eks. navn@eksempel.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Der er ikke indbygget en offentlig server. Indtast din egen Lingva-server (https://) for at bruge Lingva.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Ikke testet med en rigtig konto: du skal have en SOOP-konto for at skrive i SOOP-chatten.",
+  "Not started on this channel": "Ikke startet i denne kanal",
+  "Start": "Start",
   "Keep messages deleted by a moderator": "Behold beskeder slettet af en moderator",
   "Help out": "Hjælp til",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Hver knap kopierer en formular og åbner Discord. Intet sendes, før du indsætter den i et opslag dér.",

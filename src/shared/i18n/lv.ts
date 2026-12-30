@@ -279,6 +279,8 @@ export const lv: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": 'Ievadi derīgu e-pasta adresi, piemēram, vards@example.com.',
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Publiskais serveris nav iebūvēts. Lai lietotu Lingva, ievadi savu https:// Lingva serveri.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Nav pārbaudīts ar īstu kontu: lai rakstītu SOOP tērzēšanā, vajadzīgs SOOP konts.",
+  "Not started on this channel": "Šajā kanālā vēl nav palaists",
+  "Start": "Palaist",
   "Keep messages deleted by a moderator": "Saglabāt moderatora dzēstās ziņas",
   "Help out": "Palīdzi",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Katra poga nokopē veidlapu un atver Discord. Nekas netiek nosūtīts, līdz tu to tur ielīmē ierakstā.",

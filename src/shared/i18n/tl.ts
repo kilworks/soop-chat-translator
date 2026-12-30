@@ -279,6 +279,8 @@ export const tl: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": 'Maglagay ng valid na email address, tulad ng name@example.com.',
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Walang built-in na pampublikong server. Ilagay ang sarili mong https:// na Lingva server para magamit ito.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Hindi pa nasusubukan sa totoong account: kailangan ng SOOP account para makapagsulat sa chat ng SOOP.",
+  "Not started on this channel": "Hindi pa nasisimulan sa channel na ito",
+  "Start": "Simulan",
   "Keep messages deleted by a moderator": "Panatilihin ang mga mensaheng binura ng moderator",
   "Help out": "Tumulong",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Kinokopya ng bawat button ang isang form at binubuksan ang Discord. Walang ipinapadala hangga't hindi mo ito pini-paste sa post doon.",

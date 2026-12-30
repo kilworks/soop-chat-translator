@@ -285,6 +285,8 @@ export const sl: Record<string, string> = {
   "Correct the interface text": "Popravi besedila vmesnika",
   "The browser refused the copy. Select the text and copy it yourself.": 'Brskalnik je zavrnil kopiranje. Izberite besedilo in ga kopirajte ročno.',
   "Keep messages deleted by a moderator": "Ohrani sporočila, ki jih je izbrisal moderator",
+  "Not started on this channel": "Na tem kanalu še ni zagnano",
+  "Start": "Zaženi",
   "Translate slang": "Prevajaj sleng",
   "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Sleng in okrajšave se najprej zapišejo z običajnimi besedami: »tysm for the sub« se prebere kot »najlepša hvala za naročnino«. Ko je izklopljeno, se sporočila prevedejo, kot so napisana.",
 };

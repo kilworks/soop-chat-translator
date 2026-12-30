@@ -314,6 +314,8 @@ export const cs: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": 'Zadej platnou e-mailovou adresu, například jmeno@example.com.',
   "No public server is built in. Enter your own https:// Lingva server to use it.": 'Žádný veřejný server není vestavěný. Pokud chceš Lingvu používat, zadej adresu vlastního serveru https://.',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "Netestováno se skutečným účtem: psaní do chatu SOOP vyžaduje účet SOOP.",
+  "Not started on this channel": "Na tomto kanálu zatím nespuštěno",
+  "Start": "Spustit",
   "Keep messages deleted by a moderator": "Ponechat zprávy smazané moderátorem",
   "Help out": "Pomoz nám",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Každé tlačítko zkopíruje formulář a otevře Discord. Nic se neodešle, dokud ho tam nevložíš do příspěvku.",

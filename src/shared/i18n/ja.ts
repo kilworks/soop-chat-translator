@@ -279,6 +279,8 @@ export const ja: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "name@example.com のような有効なメールアドレスを入力してください。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": '公開サーバーは組み込まれていません。使うには、ご自身の https:// Lingva サーバーを入力してください。',
   "Not tested with a real account: writing in SOOP chat requires a SOOP account.": "実際のアカウントでは未検証です。SOOPのチャットに書き込むにはSOOPアカウントが必要です。",
+  "Not started on this channel": "このチャンネルではまだ開始していません",
+  "Start": "開始",
   "Keep messages deleted by a moderator": "モデレーターが削除したメッセージを残す",
   "Help out": "協力する",
   "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "どちらのボタンもフォームをコピーして Discord を開きます。投稿に貼り付けるまで何も送信されません。",
