@@ -60,8 +60,9 @@ const TYPED_LINK_RE = new RegExp(
 // Unless a space was forgotten: before what can be nothing else ("gracias@some_user", "hola@별빛"), or behind another name.
 // "hola@bob" may be either, like "c@sino": the whole word stays as typed, and no name reaches an engine.
 const NAME = String.raw`[@\uFF20]${HANDLE_SOURCE}`;
-const IN_WORD = String.raw`[\p{sc=Latin}\p{M}\p{N}_+%-]`;
+const IN_WORD = String.raw`(?:[\p{sc=Latin}\p{N}_+%-]|(?<=\p{sc=Latin}\p{M}{0,8})\p{M})`;
 const SURE = String.raw`\uFF20|@(?:\p{Lu}[\p{L}\p{N}_]*\p{Ll}|[\p{N}\p{Lu}_]*\p{Ll}[\p{L}\p{N}_]*[\p{N}\p{Lu}_]|(?!\p{sc=Latin})\p{L})`;
+// IN_WORD takes a mark only behind a Latin letter: the one that ends an emoji (FE0F) or a Thai word is no part of the name typed against it.
 const NAME_RE = new RegExp(
   [
     // The sign first: what stands before it is read there only, not at every letter of a long paste.
@@ -192,8 +193,9 @@ export function splitCommand(text: string): { command: string; body: string } | 
   const full = text.trim();
   const name = EMOTICON_FIRST.test(full) ? undefined : COMMAND.exec(full)?.[0];
   if (!name) return { command: '', body: full };
-  // Its name ends where the letters do, or its suffix ("!tts-es"): "!好，大家" has no space before its sentence.
-  const command = `${name}${/^(?:-[\p{L}\p{M}\d_]+)*\s*/u.exec(full.slice(name.length))![0]}`;
+  // After a colon only a language: "!tts:no way" is a sentence.
+  // Its name ends where the letters do, or its suffix ("!tts-es", "!tts:fr"): "!好，大家" has no space before its sentence.
+  const command = `${name}${/^(?:-[\p{L}\p{M}\d_]+|(?::(?:fr|en|de|es|pt|ja|jp|ko|kr|zh|cn|ru|pl|tr|nl|ar)|\.[a-z]{2})(?=[\s-]))*\s*/iu.exec(full.slice(name.length))![0]}`;
   const body = full.slice(command.length);
   // Counted like the incoming side: a name, a link or an emote is not a word of the sentence.
   const words = withoutMarks(markKept(body).marked).replace(ANY_EMOTE_RE, ' ');
